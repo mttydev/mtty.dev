@@ -30,7 +30,8 @@ export default defineConfig({
       favicon: "/favicon.png",
       customCss: [
         "@fontsource-variable/bodoni-moda/wght.css",
-        "@fontsource-variable/instrument-sans/wght.css",
+        "@fontsource-variable/plus-jakarta-sans/wght.css",
+        "@fontsource-variable/noto-sans-sc/wght.css",
         "@fontsource-variable/jetbrains-mono/wght.css",
         "./src/styles/tokens.css",
         "./src/styles/starlight.css",
