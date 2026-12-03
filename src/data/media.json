@@ -1,221 +1,208 @@
 {
   "/shots/miao.webp": {
     "type": "image",
-    "width": 1600,
-    "height": 905,
+    "width": 798,
+    "height": 638,
     "small": "/shots/miao-640.webp",
-    "bytes": 208068
+    "bytes": 50196
   },
   "/shots/miao-home.webp": {
     "type": "image",
-    "width": 1280,
-    "height": 724,
+    "width": 798,
+    "height": 638,
     "small": "/shots/miao-home-640.webp",
-    "bytes": 33370
+    "bytes": 11246
   },
   "/shots/miao-providers.webp": {
     "type": "image",
-    "width": 1280,
-    "height": 724,
+    "width": 798,
+    "height": 638,
     "small": "/shots/miao-providers-640.webp",
-    "bytes": 55100
+    "bytes": 25128
   },
   "/shots/miao-permission.webp": {
     "type": "image",
-    "width": 1280,
-    "height": 724,
+    "width": 798,
+    "height": 638,
     "small": "/shots/miao-permission-640.webp",
-    "bytes": 75472
+    "bytes": 33130
   },
   "/shots/miao-mini.webp": {
     "type": "image",
-    "width": 1280,
-    "height": 724,
+    "width": 798,
+    "height": 638,
     "small": "/shots/miao-mini-640.webp",
-    "bytes": 63062
+    "bytes": 53346
   },
   "/shots/miao-web.webp": {
     "type": "image",
-    "width": 1280,
-    "height": 800,
+    "width": 798,
+    "height": 638,
     "small": "/shots/miao-web-640.webp",
-    "bytes": 31224
-  },
-  "/shots/mtty.webp": {
-    "type": "image",
-    "width": 1600,
-    "height": 1000,
-    "small": "/shots/mtty-640.webp",
-    "bytes": 143390
-  },
-  "/shots/mtty-editor.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-editor-640.webp",
-    "bytes": 99438
-  },
-  "/shots/mtty-workspace.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-workspace-640.webp",
-    "bytes": 65512
-  },
-  "/shots/mtty-hosts.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-hosts-640.webp",
-    "bytes": 56590
-  },
-  "/shots/mtty-review.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-review-640.webp",
-    "bytes": 85860
-  },
-  "/shots/mtty-splits.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-splits-640.webp",
-    "bytes": 65272
-  },
-  "/shots/mtty-tasks.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-tasks-640.webp",
-    "bytes": 31772
-  },
-  "/shots/mtty-queue.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-queue-640.webp",
-    "bytes": 34946
-  },
-  "/shots/mtty-vim.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-vim-640.webp",
-    "bytes": 39236
-  },
-  "/shots/mtty-palette.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-palette-640.webp",
-    "bytes": 74540
-  },
-  "/shots/mtty-states.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-states-640.webp",
-    "bytes": 30832
-  },
-  "/shots/mtty-panels.webp": {
-    "type": "image",
-    "width": 1280,
-    "height": 800,
-    "small": "/shots/mtty-panels-640.webp",
-    "bytes": 29692
-  },
-  "/shots/mtty-states.mp4": {
-    "type": "video",
-    "width": 1280,
-    "height": 800,
-    "poster": "/shots/mtty-states.webp",
-    "seconds": 12.13,
-    "bytes": 47621
-  },
-  "/shots/mtty-review.mp4": {
-    "type": "video",
-    "width": 1280,
-    "height": 800,
-    "poster": "/shots/mtty-review.webp",
-    "seconds": 9.5,
-    "bytes": 66330
-  },
-  "/shots/mtty-editor.mp4": {
-    "type": "video",
-    "width": 1280,
-    "height": 800,
-    "poster": "/shots/mtty-editor.webp",
-    "seconds": 11.75,
-    "bytes": 107409
-  },
-  "/shots/mtty-palette.mp4": {
-    "type": "video",
-    "width": 1280,
-    "height": 800,
-    "poster": "/shots/mtty-palette.webp",
-    "seconds": 9.63,
-    "bytes": 74458
-  },
-  "/shots/miao-providers.mp4": {
-    "type": "video",
-    "width": 1280,
-    "height": 724,
-    "poster": "/shots/miao-providers.webp",
-    "seconds": 15.88,
-    "bytes": 65989
-  },
-  "/shots/miao-session.mp4": {
-    "type": "video",
-    "width": 1280,
-    "height": 724,
-    "poster": "/shots/miao.webp",
-    "seconds": 13.5,
-    "bytes": 104276
-  },
-  "/shots/miao-mini.mp4": {
-    "type": "video",
-    "width": 1280,
-    "height": 724,
-    "poster": "/shots/miao-mini.webp",
-    "seconds": 15.13,
-    "bytes": 124973
-  },
-  "/shots/miao-web.mp4": {
-    "type": "video",
-    "width": 1280,
-    "height": 800,
-    "poster": "/shots/miao-web.webp",
-    "seconds": 7.25,
-    "bytes": 89631
-  },
-  "/shots/mtty-panels.mp4": {
-    "type": "video",
-    "width": 1280,
-    "height": 800,
-    "poster": "/shots/mtty-panels.webp",
-    "seconds": 14.38,
-    "bytes": 61692
-  },
-  "/shots/miao-win.webp": {
-    "type": "image",
-    "width": 1600,
-    "height": 855,
-    "small": "/shots/miao-win-640.webp",
-    "bytes": 68774
+    "bytes": 35550
   },
   "/shots/miao-mtty-session.webp": {
     "type": "image",
-    "width": 1600,
-    "height": 898,
+    "width": 1100,
+    "height": 720,
     "small": "/shots/miao-mtty-session-640.webp",
-    "bytes": 144838
+    "bytes": 50444
   },
-  "/shots/mtty-win.webp": {
+  "/shots/mtty.webp": {
     "type": "image",
-    "width": 1600,
-    "height": 770,
-    "small": "/shots/mtty-win-640.webp",
-    "bytes": 23810
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-640.webp",
+    "bytes": 29782
+  },
+  "/shots/mtty-editor.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-editor-640.webp",
+    "bytes": 22750
+  },
+  "/shots/mtty-workspace.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-workspace-640.webp",
+    "bytes": 29776
+  },
+  "/shots/mtty-hosts.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-hosts-640.webp",
+    "bytes": 14490
+  },
+  "/shots/mtty-review.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-review-640.webp",
+    "bytes": 31254
+  },
+  "/shots/mtty-splits.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-splits-640.webp",
+    "bytes": 28756
+  },
+  "/shots/mtty-queue.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-queue-640.webp",
+    "bytes": 8310
+  },
+  "/shots/mtty-vim.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-vim-640.webp",
+    "bytes": 26606
+  },
+  "/shots/mtty-palette.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-palette-640.webp",
+    "bytes": 29010
+  },
+  "/shots/mtty-states.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-states-640.webp",
+    "bytes": 29760
+  },
+  "/shots/mtty-panels.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/mtty-panels-640.webp",
+    "bytes": 14726
+  },
+  "/shots/miao-mtty-session.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/miao-mtty-session.webp",
+    "seconds": 10.62,
+    "bytes": 219063
+  },
+  "/shots/miao-session.mp4": {
+    "type": "video",
+    "width": 798,
+    "height": 638,
+    "poster": "/shots/miao.webp",
+    "seconds": 6.75,
+    "bytes": 115334
+  },
+  "/shots/miao-providers.mp4": {
+    "type": "video",
+    "width": 798,
+    "height": 638,
+    "poster": "/shots/miao-providers.webp",
+    "seconds": 8.0,
+    "bytes": 64956
+  },
+  "/shots/miao-mini.mp4": {
+    "type": "video",
+    "width": 798,
+    "height": 638,
+    "poster": "/shots/miao-mini.webp",
+    "seconds": 8.12,
+    "bytes": 99849
+  },
+  "/shots/miao-web.mp4": {
+    "type": "video",
+    "width": 798,
+    "height": 638,
+    "poster": "/shots/miao-web.webp",
+    "seconds": 8.12,
+    "bytes": 116868
+  },
+  "/shots/mtty-states.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/mtty-states.webp",
+    "seconds": 8.12,
+    "bytes": 59434
+  },
+  "/shots/mtty-review.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/mtty-review.webp",
+    "seconds": 6.12,
+    "bytes": 56219
+  },
+  "/shots/mtty-editor.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/mtty-editor.webp",
+    "seconds": 5.62,
+    "bytes": 44060
+  },
+  "/shots/mtty-palette.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/mtty-palette.webp",
+    "seconds": 6.62,
+    "bytes": 72294
+  },
+  "/shots/mtty-panels.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/mtty-panels.webp",
+    "seconds": 8.5,
+    "bytes": 84150
   }
 }

@@ -1,31 +1,23 @@
 # Product screenshots and demos
 
-Refreshed **2026-10-04**. The website uses 18 responsive stills and nine silent
-H.264 demos. All full-size assets and 640 px variants together are **2.52 MB**;
-legacy GIF URLs add about 0.29 MB but are not embedded in website pages.
+Refreshed **2026-12-03**. The website uses 18 responsive stills and ten silent
+H.264 demos. All full-size assets and 640 px variants together are **1.90 MB**;
+legacy GIF URLs remain untouched for external links and are not embedded in
+website pages.
 
 ## Capture provenance
 
-- **miao terminal and browser:** released v0.1.0, in an isolated example project.
-  The example review session was imported through `miao import` and displayed
-  through the real terminal and browser UIs. It is illustrative, not a record of
-  a paid model run; the session itself and its captions say so.
-- **miao mini:** v0.1.1 development checkout, using the application's built-in
-  `--mini --demo` mode. This covers task rows, edit diffs, multi-select questions
-  and edit permission prompts. The gallery and READMEs label it a development
-  preview.
-- **mtty:** v0.1.3 development checkout. Build compilation was offloaded; a
-  separate capture executable used the application's existing GPU capture path
-  to write frames, including the real terminal, native editor and chrome.
-  The application source and installed daily binary were not changed for media.
-- **Fixtures:** a temporary Git repository, Markdown/Mermaid source, Rust code,
-  local HTTP server and example SSH hosts. Agent states and edit proposals were
-  driven through the real MTP control plane. No actual host addresses or keys
-  appear in the published assets.
-- **Details-panel tour:** a timed sequence of seven fresh still captures, not a
-  continuous mouse recording. Its captions describe it as a capture sequence.
-- **Browser tour:** three screenshots from the real browser interface while
-  expanding the diff and opening review. Its captions describe those actions.
+- **miao terminal (`v0.5.29`):** captured from the released native Rust binary
+  running in an isolated example repository (`beacon-api`) against a local mock
+  OpenAI-compatible endpoint so every tool call, inline diff, test run, todo
+  list, approval prompt and telemetry sidebar is rendered by the real TUI with
+  no personal paths or credentials.
+- **miao in mtty (`miao-mtty-session.mp4`):** the same `miao v0.5.29` workflow
+  captured live inside native `mtty v0.3`, displayed in the homepage showcase.
+- **mtty (`v0.3`):** captured from the native binary under Xvfb with real MTP
+  control-plane events (`mtty-cli state`, `mtty-cli edit`, `mtty-cli file write`,
+  `mtty-cli pane run`) and timed palette scripts (`MTTY_QA_COMMANDS`). All SSH
+  hosts use `*.example.internal` placeholder addresses.
 
 ## Feature coverage
 
