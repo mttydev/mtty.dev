@@ -21,6 +21,7 @@ const OUT = join(ROOT, "public/og")
 const WIDTH = 1200
 const HEIGHT = 630
 const MARK = 56
+const CAT_MARK = 72
 
 interface Card {
   file: string
@@ -91,9 +92,9 @@ const faces = (
     ),
   ])
 ).join("\n")
-const miaoMark = await pngMark("public/miao/mark.png", MARK)
+const miaoMark = await pngMark("public/miao/mark.png", CAT_MARK)
 const mttyMark = await markFrom("src/components/site/MttyMark.astro", MARK)
-const siteMark = await pngMark("public/miao/mark.png", MARK)
+const siteMark = await pngMark("public/miao/mark.png", CAT_MARK)
 
 const cards: Card[] = [
   {
