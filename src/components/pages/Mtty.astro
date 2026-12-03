@@ -102,7 +102,7 @@ const copy = {
     screensLabel: "the screens",
     screensH: "In the real app.",
     screensBody:
-      "Captures from the 2026-10-04 development build, using an isolated example project: agent badges, live preview, inline edit review, hosts, splits and the details panels. Agent-state events and edit proposals are driven through the real control plane; the host addresses are examples.",
+      "Captures from the current mtty v0.3 release series, using an isolated example project: agent badges, live Markdown/Mermaid preview, inline edit review, hosts, splits and overlays. Agent-state events and edit proposals are driven through the real MTP control plane; the host addresses are examples.",
     screens: [
       ["/shots/mtty-workspace.webp", "Tabs that know their agent", "Three example sessions with processing, awaiting and idle badges, a code change in the terminal and Git details beside it."],
       ["/shots/mtty-editor.mp4", "Editor and live preview", "A Markdown edit updates its preview in the same workspace. Mermaid, tables and code blocks render beside the source."],
@@ -111,9 +111,9 @@ const copy = {
       ["/shots/mtty-hosts.webp", "Your hosts, in the workspace", "A grouped host library with SSH destinations, jump-host configuration, file access and saved port forwards. Addresses shown are examples."],
       ["/shots/mtty-splits.webp", "Recursive splits", "Git changes and an actual local HTTP server run side by side in one tab; both panes use the same workspace."],
       ["/shots/mtty-palette.mp4", "Commands within reach", "Open the command palette over the current workspace: terminal, editor and agent actions in one place."],
-      ["/shots/mtty-queue.webp", "Keep the next prompts ready", "The Queue panel holds follow-up prompts for the active agent pane while it is processing."],
-      ["/shots/mtty-vim.webp", "Vim and folds", "The editor in opt-in Normal mode, with syntax-tree folds collapsed in the line-number gutter."],
-      ["/shots/mtty-panels.mp4", "A tour of the details panels", "A short sequence of current captures: Info, Agent, command history, Git, Files, Ports and Queue, beside the same pane."],
+      ["/shots/mtty-queue.webp", "Compose and queue the next prompt", "The multi-line Composer sends directly or queues follow-up prompts while the active agent pane is processing."],
+      ["/shots/mtty-vim.webp", "Native editor with syntax folds", "The native Rust editor with tree-sitter highlighting and foldable blocks in the gutter."],
+      ["/shots/mtty-panels.mp4", "Hosts, Composer and Command Palette", "A live walkthrough of mtty's workspace overlays—SSH hosts, Composer and Command Palette—over the active terminal."],
     ],
     agentLabel: "agent state",
     agentH: "It knows what the agent in each pane is doing.",
@@ -229,7 +229,7 @@ const copy = {
     screensLabel: "界面",
     screensH: "实景。",
     screensBody:
-      "使用独立示例项目，从 2026-10-04 的开发构建采集：代理徽章、实时预览、行内改动审阅、主机库、分屏和详情面板。代理状态事件与改动提议通过真实控制面驱动；主机地址为示例。",
+      "使用独立示例项目，从当前 mtty v0.3 版本采集：代理徽章、Markdown/Mermaid 实时预览、行内改动审阅、主机库、递归分屏和工作台面板。代理状态事件与改动提议通过真实 MTP 控制面驱动；主机地址均为示例。",
     screens: [
       ["/shots/mtty-workspace.webp", "知道代理状态的标签", "三个示例会话标注 processing、awaiting 与 idle；终端展示代码改动，旁边是 Git 详情。"],
       ["/shots/mtty-editor.mp4", "编辑器与实时预览", "Markdown 改动实时更新同一工作区中的预览；Mermaid、表格和代码块直接在源码旁渲染。"],
@@ -238,9 +238,9 @@ const copy = {
       ["/shots/mtty-hosts.webp", "主机，也在工作区里", "分组主机库展示 SSH 目标、跳板配置、文件入口和已保存的端口转发；地址都是示例。"],
       ["/shots/mtty-splits.webp", "递归分屏", "Git 改动与实际运行的本地 HTTP 服务并排，共用同一个工作区。"],
       ["/shots/mtty-palette.mp4", "操作，随手可达", "在当前工作区打开命令面板，终端、编辑器和代理操作都在同一个入口。"],
-      ["/shots/mtty-queue.webp", "下一条提示，先准备好", "代理窗格处于 processing 时，队列面板保留后续要发送的提示。"],
-      ["/shots/mtty-vim.webp", "vim 与折叠", "编辑器处于可选的 Normal 模式，语法树折叠在行号栏中收起。"],
-      ["/shots/mtty-panels.mp4", "详情面板，一轮看完", "当前界面的短截图序列：信息、Agent、命令历史、Git、文件、端口和队列，始终在同一个窗格旁边。"],
+      ["/shots/mtty-queue.webp", "编写并排队下一条提示", "多行 Composer 编辑器可直接发送，或在代理窗格忙碌时将后续提示排入队列。"],
+      ["/shots/mtty-vim.webp", "原生编辑器与语法折叠", "内置 Rust 编辑器提供语法高亮与行号栏代码块折叠。"],
+      ["/shots/mtty-panels.mp4", "主机库、Composer 与命令面板", "同一工作区下快速切换 SSH 主机库、Composer 提示框与命令面板的实景演示。"],
     ],
     agentLabel: "代理状态",
     agentH: "它知道每个窗格里的代理在做什么。",

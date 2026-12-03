@@ -33,15 +33,19 @@ const copy = {
 
     discover: "Discover miao",
     campaignAlt:
-      "A real miao session inside mtty: a run of file edits shown as diffs, with sessions on the left and tokens, cost, context and todos on the right.",
-    campaignCaption: "A real session · miao in mtty",
+      "A live miao v0.5 session inside mtty: reading a file, applying an inline diff, running tests, and updating the 24-hour usage, context and todo sidebar.",
+    campaignCaption: "Live session · miao in mtty",
+    campaignH: "Edits, diffs and cost in one window.",
+    campaignBody:
+      "miao runs natively inside mtty: session tabs and agent states on the left, live edits and inline diffs in the centre, and 24-hour usage, context share and todos beside it.",
+    campaignMtty: "Discover mtty",
     selectionLabel: "The selection",
     selectionH: "What it does.",
     tiles: [
-      ["/shots/miao.webp", "Code", "Reads the repo, edits in place, runs the checks, shows the diff.", "miao"],
-      ["/shots/miao-providers.webp", "Your models", "Any provider. Tokens and cost per turn.", "miao"],
-      ["/shots/miao-web.webp", "Beyond code", "Researches, reads images, drafts documents, runs long jobs, wakes on a schedule.", "miao"],
-      ["/shots/mtty.webp", "mtty", "A Rust terminal and editor that knows when an agent needs you.", "mtty"],
+      ["/shots/miao-session.mp4", "Code", "Reads the repo, edits in place, runs the checks, shows the diff.", "miao"],
+      ["/shots/miao-providers.mp4", "Your models", "Any provider. Tokens and cost per turn.", "miao"],
+      ["/shots/miao-web.mp4", "Beyond code", "Researches, reads images, drafts documents, runs long jobs, wakes on a schedule.", "miao"],
+      ["/shots/mtty-states.mp4", "mtty", "A Rust terminal and editor that knows when an agent needs you.", "mtty"],
     ],
     tileMore: "More",
     beyondLabel: "Beyond the code",
@@ -84,15 +88,19 @@ const copy = {
       "读仓库、改代码、跑检查；调研、写作、跑长任务、按计划醒来。上下文与费用逐轮可见。",
 
     discover: "了解 miao",
-    campaignAlt: "mtty 里的真实 miao 会话：一串文件编辑以 diff 呈现，左侧是会话列表，右侧是 token、费用、上下文与待办。",
-    campaignCaption: "真实会话 · mtty 中的 miao",
+    campaignAlt: "mtty 里的实时 miao v0.5 会话：读文件、行内 diff 编辑、跑测试，并实时更新 24 小时用量、上下文占比与待办侧栏。",
+    campaignCaption: "实时会话 · mtty 中的 miao",
+    campaignH: "改代码、看 diff、盯用量，同处一窗。",
+    campaignBody:
+      "miao 原生运行在 mtty 工作台里：左侧管理多会话与代理状态，中间流式输出与行内 diff，右侧同步呈现 24 小时用量、上下文占比与待办进度。",
+    campaignMtty: "了解 mtty",
     selectionLabel: "精选",
     selectionH: "能做什么。",
     tiles: [
-      ["/shots/miao.webp", "编码", "读仓库、改代码、跑检查，给出 diff。", "miao"],
-      ["/shots/miao-providers.webp", "你的模型", "模型任选，token 与费用逐轮记录。", "miao"],
-      ["/shots/miao-web.webp", "不止编码", "调研、读图、写文档、跑长任务、按计划醒来。", "miao"],
-      ["/shots/mtty.webp", "mtty", "Rust 终端与编辑器，知道代理何时需要你。", "mtty"],
+      ["/shots/miao-session.mp4", "编码", "读仓库、改代码、跑检查，给出 diff。", "miao"],
+      ["/shots/miao-providers.mp4", "你的模型", "模型任选，token 与费用逐轮记录。", "miao"],
+      ["/shots/miao-web.mp4", "不止编码", "调研、读图、写文档、跑长任务、按计划醒来。", "miao"],
+      ["/shots/mtty-states.mp4", "mtty", "Rust 终端与编辑器，知道代理何时需要你。", "mtty"],
     ],
     tileMore: "了解更多",
     beyondLabel: "代码之外",
@@ -144,11 +152,26 @@ const copy = {
     </div>
   </section>
 
-  <figure class="campaign" data-reveal>
-
-    <ProductMedia src="/shots/miao-mtty-session.webp" alt={copy.campaignAlt} eager sizes="100vw" />
-    <figcaption>{copy.campaignCaption}</figcaption>
-  </figure>
+  <section class="wrap chapter showcase" data-reveal>
+    <div class="showcase-media">
+      <ProductMedia
+        src="/shots/miao-mtty-session.mp4"
+        alt={copy.campaignAlt}
+        eager
+        gif
+        sizes="(max-width: 960px) 100vw, 56vw"
+      />
+    </div>
+    <div class="showcase-copy">
+      <p class="eyebrow">{copy.campaignCaption}</p>
+      <h2 class="chapter-title showcase-title">{copy.campaignH}</h2>
+      <p class="showcase-lede">{copy.campaignBody}</p>
+      <div class="showcase-links">
+        <a class="link" href={`${prefix}/miao`}>{copy.discover}</a>
+        <a class="link" href={`${prefix}/mtty`}>{copy.campaignMtty}</a>
+      </div>
+    </div>
+  </section>
 
   <section class="wrap chapter" data-reveal>
     <header class="chapter-head">
@@ -161,7 +184,7 @@ const copy = {
           <li>
             <a class="tile" href={`${prefix}/${product}`}>
               <span class="tile-media">
-                <ProductMedia src={src} alt="" sizes="(max-width: 760px) 100vw, 25vw" />
+                <ProductMedia src={src} alt="" gif sizes="(max-width: 760px) 100vw, 25vw" />
               </span>
               <span class="tile-name">{name}</span>
               <span class="tile-line">{line}</span>
@@ -340,17 +363,54 @@ const copy = {
     margin-top: 28px;
   }
 
-  /* --- Campaign image: full bleed, the one moment of colour ---------------- */
+  /* --- Showcase: compact left demo beside editorial copy ------------------- */
 
-  .campaign {
-    margin: 0;
-    background: #0b0b0b;
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 72px);
+    border-top: 1px solid var(--border);
   }
 
-  /* The page's reveal is a pull-down: the campaign and every chapter start
-     just above their resting place and settle down as they enter, so the
-     first screen still stays type and buttons. */
-  .campaign.reveal-pending,
+  .showcase-media {
+    max-width: 680px;
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    background: #0b0b0b;
+    overflow: hidden;
+  }
+
+  .showcase-copy {
+    text-align: left;
+  }
+
+  .showcase-copy .eyebrow {
+    margin-bottom: 18px;
+  }
+
+  .showcase-title {
+    text-wrap: balance;
+  }
+
+  .showcase-lede {
+    max-width: 42ch;
+    margin: 22px 0 0;
+    color: var(--fg-muted);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .showcase-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 28px;
+    margin-top: 28px;
+  }
+
+  /* The page's reveal is a pull-down: every chapter starts just above its
+     resting place and settles down as it enters, so the first screen stays
+     focused on type, install command and actions. */
   .chapter.reveal-pending,
   .beyond.reveal-pending {
     transform: translateY(-28px);
@@ -359,35 +419,16 @@ const copy = {
       transform 900ms var(--ease);
   }
 
-  .campaign.reveal-pending.is-revealed,
   .chapter.reveal-pending.is-revealed,
   .beyond.reveal-pending.is-revealed {
     transform: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .campaign.reveal-pending,
     .chapter.reveal-pending,
     .beyond.reveal-pending {
       transform: none;
     }
-  }
-
-
-  .campaign :global(.product-media) {
-    width: min(100%, 1600px);
-    margin-inline: auto;
-  }
-
-  .campaign figcaption {
-    padding: 16px var(--gutter);
-    background: var(--bg);
-    color: var(--fg-faint);
-    font-size: 0.66rem;
-    font-weight: 550;
-    letter-spacing: 0.24em;
-    text-align: center;
-    text-transform: uppercase;
   }
 
   /* --- Chapters ------------------------------------------------------------ */
@@ -454,6 +495,10 @@ const copy = {
     object-fit: contain;
     object-position: center;
     transition: transform 900ms var(--ease);
+  }
+
+  .tile-media :global(video) {
+    pointer-events: none;
   }
 
   .tile:hover .tile-media :global(.product-media) {
@@ -601,8 +646,9 @@ const copy = {
     line-height: 1.75;
   }
 
-  :lang(zh-CN) .chapter-lede {
-    font-size: 1.25rem;
+  :lang(zh-CN) .chapter-lede,
+  :lang(zh-CN) .showcase-lede {
+    font-size: 1.18rem;
   }
 
   :lang(zh-CN) .tile-line {
@@ -678,6 +724,15 @@ const copy = {
   /* --- Narrow screens ------------------------------------------------------ */
 
   @media (max-width: 1100px) {
+    .showcase {
+      grid-template-columns: 1fr;
+    }
+
+    .showcase-media {
+      max-width: 720px;
+      margin-inline: auto;
+    }
+
     .selection {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
