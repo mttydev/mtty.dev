@@ -39,7 +39,8 @@ const account = `${prefix}/account/sign-in`
 
     <a class="brand" href={prefix || "/"} aria-label="mtty.dev">
       <span class="brand-mark">
-        <img src="/miao/mark.png" width="28" height="28" alt="" />
+        <img class="mark-light" src="/miao/mark.png" width="28" height="28" alt="" />
+        <img class="mark-dark" src="/miao/mark-dark.png" width="28" height="28" alt="" />
       </span>
       <span class="wordmark">MTTY<em>.DEV</em></span>
     </a>
@@ -147,8 +148,16 @@ const account = `${prefix}/account/sign-in`
     object-fit: contain;
   }
 
-  :global(:root[data-theme="dark"]) .brand-mark img {
-    filter: invert(1);
+  .brand-mark .mark-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .brand-mark .mark-light {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .brand-mark .mark-dark {
+    display: block;
   }
 
   .wordmark {

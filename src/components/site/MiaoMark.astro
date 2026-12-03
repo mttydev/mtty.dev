@@ -1,7 +1,7 @@
 ---
-// miao's mark: the hand-drawn line portrait, used as the brand glyph. It is
-// black ink on transparency, so dark mode inverts the bitmap rather than
-// shipping a second asset.
+// miao's mark: the cat portrait with its vermilion hat band. Dark mode swaps
+// to a dedicated asset so the ink lines invert cleanly while the red band
+// keeps its hue instead of inverting to cyan.
 interface Props {
   size?: number
 }
@@ -9,8 +9,18 @@ const { size = 32 } = Astro.props
 ---
 
 <img
-  class="miao-mark"
+  class="miao-mark miao-mark-light"
   src="/miao/mark.png"
+  width={size}
+  height={size}
+  alt=""
+  aria-hidden="true"
+  loading="lazy"
+  decoding="async"
+/>
+<img
+  class="miao-mark miao-mark-dark"
+  src="/miao/mark-dark.png"
   width={size}
   height={size}
   alt=""
@@ -26,7 +36,15 @@ const { size = 32 } = Astro.props
     object-fit: contain;
   }
 
-  :global(:root[data-theme="dark"]) .miao-mark {
-    filter: invert(1);
+  .miao-mark-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .miao-mark-light {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .miao-mark-dark {
+    display: block;
   }
 </style>

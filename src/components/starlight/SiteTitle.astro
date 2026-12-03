@@ -4,7 +4,8 @@
 ---
 
 <span class="site-brand">
-  <img src="/miao/mark.png" width="26" height="26" alt="" aria-hidden="true" />
+  <img class="mark-light" src="/miao/mark.png" width="26" height="26" alt="" aria-hidden="true" />
+  <img class="mark-dark" src="/miao/mark-dark.png" width="26" height="26" alt="" aria-hidden="true" />
   <span class="wordmark">MTTY<em>.DEV</em></span>
 </span>
 
@@ -22,8 +23,16 @@
     object-fit: contain;
   }
 
-  :global(:root[data-theme="dark"]) .site-brand img {
-    filter: invert(1);
+  .site-brand .mark-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .site-brand .mark-light {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .site-brand .mark-dark {
+    display: block;
   }
 
   .wordmark {
