@@ -6,10 +6,10 @@
  *   miao — burnt vermilion, the warm signal in the cat mark
  *   mtty — oxidised steel, the cool accent from the app icon
  *
- * Type: Bodoni Moda for display, Instrument Sans for running text and
- * spaced-out micro labels, and JetBrains Mono for commands and identifiers.
- * Chinese falls back to Songti for display and the system sans for body text,
- * so the two scripts keep the same contrast between display and body.
+ * Type: Bodoni Moda for display, Plus Jakarta Sans paired with Noto Sans SC for
+ * headings, running text and micro labels, and JetBrains Mono for commands and
+ * identifiers. Bundling Noto Sans SC keeps Chinese typography consistent across
+ * Windows, macOS and Linux.
  *
  * The defaults are light, high-contrast and almost colourless, in the manner of
  * a couture lookbook: white space, hairlines, black type, one accent. The dark
@@ -29,10 +29,11 @@
 
   --font-display: "Bodoni Moda Variable", "Bodoni Moda", "Songti SC", "STSong",
     "STZhongsong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system,
-    "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Noto Sans SC Variable", ui-sans-serif,
+    system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+    "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas,
-    "PingFang SC", monospace;
+    "Noto Sans SC Variable", "PingFang SC", monospace;
 
   --radius: 2px;
   --radius-lg: 3px;

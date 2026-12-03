@@ -28,7 +28,7 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 18px;
-  font-weight: 450;
+  font-weight: 400;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -925,9 +925,9 @@ kbd {
   margin: 0;
   font-family: var(--font-sans);
   font-size: clamp(1.5rem, 2.6vw, 2.3rem);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.01em;
   text-wrap: balance;
 }
 
@@ -1053,7 +1053,7 @@ kbd {
 .scard figcaption b {
   font-family: var(--font-sans);
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0;
 }
 
