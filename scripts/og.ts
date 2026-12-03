@@ -91,9 +91,9 @@ const faces = (
     ),
   ])
 ).join("\n")
-const miaoMark = await pngMark("public/favicon.png", MARK)
+const miaoMark = await pngMark("public/miao/mark.png", MARK)
 const mttyMark = await markFrom("src/components/site/MttyMark.astro", MARK)
-const siteMark = await pngMark("public/favicon.png", MARK)
+const siteMark = await pngMark("public/miao/mark.png", MARK)
 
 const cards: Card[] = [
   {
