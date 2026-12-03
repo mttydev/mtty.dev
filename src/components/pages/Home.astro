@@ -32,7 +32,6 @@ const copy = {
       "Reads the repo, edits it, runs the checks. Researches, writes, runs long jobs, wakes on a schedule. Context and cost are visible every turn.",
 
     discover: "Discover miao",
-    install: "Install",
     campaignAlt:
       "A real miao session inside mtty: a run of file edits shown as diffs, with sessions on the left and tokens, cost, context and todos on the right.",
     campaignCaption: "A real session · miao in mtty",
@@ -85,7 +84,6 @@ const copy = {
       "读仓库、改代码、跑检查；调研、写作、跑长任务、按计划醒来。上下文与费用逐轮可见。",
 
     discover: "了解 miao",
-    install: "安装",
     campaignAlt: "mtty 里的真实 miao 会话：一串文件编辑以 diff 呈现，左侧是会话列表，右侧是 token、费用、上下文与待办。",
     campaignCaption: "真实会话 · mtty 中的 miao",
     selectionLabel: "精选",
@@ -137,9 +135,12 @@ const copy = {
       <span class="hl" style="--line:1" aria-hidden="true"><span>{copy.sloganRest}</span></span>
     </h1>
     <p class="masthead-lede rise" style="--i:3">{copy.heroLede}</p>
-    <div class="masthead-actions rise" style="--i:4">
+    <div class="masthead-install rise" style="--i:4">
+      <InstallCommand id="install-hero" label={copy.copyLabel} />
+    </div>
+    <div class="masthead-actions rise" style="--i:5">
       <a class="btn solid" href={`${prefix}/miao`}>{copy.discover}</a>
-      <a class="btn" href="#install">{copy.install}</a>
+      <a class="btn" href={`${prefix}/docs/`}>{copy.docs}</a>
     </div>
   </section>
 
@@ -250,7 +251,7 @@ const copy = {
     flex-direction: column;
     justify-content: center;
     box-sizing: border-box;
-    padding: clamp(48px, 8vh, 96px) var(--gutter);
+    padding: clamp(32px, 5vh, 68px) var(--gutter);
     text-align: center;
   }
 
@@ -316,7 +317,7 @@ const copy = {
 
   .masthead-lede {
     max-width: 44ch;
-    margin: 40px auto 0;
+    margin: 28px auto 0;
     color: var(--fg-muted);
     font-family: var(--font-display);
     font-size: clamp(1.15rem, 1.5vw, 1.4rem);
@@ -325,13 +326,18 @@ const copy = {
     word-break: keep-all;
   }
 
+  .masthead-install {
+    width: min(100%, 620px);
+    margin: 32px auto 0;
+    text-align: left;
+  }
 
   .masthead-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px;
-    margin-top: 44px;
+    margin-top: 28px;
   }
 
   /* --- Campaign image: full bleed, the one moment of colour ---------------- */
