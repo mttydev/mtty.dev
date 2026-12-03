@@ -44,8 +44,10 @@ const copy = {
     tiles: [
       ["/shots/miao-session.mp4", "Code", "Reads the repo, edits in place, runs the checks, shows the diff.", "miao"],
       ["/shots/miao-providers.mp4", "Your models", "Any provider. Tokens and cost per turn.", "miao"],
-      ["/shots/miao-web.mp4", "Beyond code", "Researches, reads images, drafts documents, runs long jobs, wakes on a schedule.", "miao"],
-      ["/shots/mtty-states.mp4", "mtty", "A Rust terminal and editor that knows when an agent needs you.", "mtty"],
+      ["/shots/miao-web.mp4", "Beyond code", "Researches, reads images, drafts docs, runs long jobs on a schedule.", "miao"],
+      ["/shots/mtty-states.mp4", "mtty", "A Rust terminal that tracks every agent's live state.", "mtty"],
+      ["/shots/mtty-editor.mp4", "Editor & preview", "Native editor with live Markdown, Mermaid and table preview.", "mtty"],
+      ["/shots/mtty-palette.mp4", "Palette & control", "One command palette over terminals, editors, hosts and agents.", "mtty"],
     ],
     tileMore: "More",
     beyondLabel: "Beyond the code",
@@ -100,7 +102,9 @@ const copy = {
       ["/shots/miao-session.mp4", "编码", "读仓库、改代码、跑检查，给出 diff。", "miao"],
       ["/shots/miao-providers.mp4", "你的模型", "模型任选，token 与费用逐轮记录。", "miao"],
       ["/shots/miao-web.mp4", "不止编码", "调研、读图、写文档、跑长任务、按计划醒来。", "miao"],
-      ["/shots/mtty-states.mp4", "mtty", "Rust 终端与编辑器，知道代理何时需要你。", "mtty"],
+      ["/shots/mtty-states.mp4", "mtty", "Rust 终端与多会话，知道代理何时需要你。", "mtty"],
+      ["/shots/mtty-editor.mp4", "编辑与预览", "同窗实时预览 Markdown、Mermaid 与表格。", "mtty"],
+      ["/shots/mtty-palette.mp4", "命令与工作台", "命令面板直达终端、编辑器、主机库与代理。", "mtty"],
     ],
     tileMore: "了解更多",
     beyondLabel: "代码之外",
@@ -184,7 +188,7 @@ const copy = {
           <li>
             <a class="tile" href={`${prefix}/${product}`}>
               <span class="tile-media">
-                <ProductMedia src={src} alt="" gif sizes="(max-width: 760px) 100vw, 48vw" />
+                <ProductMedia src={src} alt="" gif sizes="(max-width: 760px) 100vw, (max-width: 980px) 48vw, 32vw" />
               </span>
               <span class="tile-head">
                 <span class="tile-name">{name}</span>
@@ -463,14 +467,14 @@ const copy = {
     line-height: 1.8;
   }
 
-  /* --- The selection: compact 2x2 grid sized to fit one desktop screen ----- */
+  /* --- The selection: compact 2x3 grid sized to fit one desktop screen ----- */
 
   .selection-chapter {
-    padding-block: clamp(20px, 2.5vh, 32px);
+    padding-block: clamp(18px, 2.2vh, 28px);
   }
 
   .selection-chapter .chapter-head {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .selection-chapter .eyebrow {
@@ -483,9 +487,9 @@ const copy = {
 
   .selection {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 24px;
-    max-width: 760px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 22px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 0;
     list-style: none;
@@ -548,6 +552,7 @@ const copy = {
 
   .tile-more,
   .link {
+    flex-shrink: 0;
     justify-self: center;
     padding-bottom: 3px;
     border-bottom: 1px solid currentColor;
@@ -557,6 +562,7 @@ const copy = {
     letter-spacing: 0.14em;
     text-decoration: none;
     text-transform: uppercase;
+    white-space: nowrap;
   }
 
   .tile:hover .tile-more,
@@ -782,12 +788,14 @@ const copy = {
       margin-inline: auto;
     }
 
-    .selection {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .beyond-inner {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 980px) {
+    .selection {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
