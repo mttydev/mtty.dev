@@ -173,7 +173,7 @@ const copy = {
     </div>
   </section>
 
-  <section class="wrap chapter" data-reveal>
+  <section class="wrap chapter selection-chapter" data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.selectionLabel}</p>
       <h2 class="chapter-title">{copy.selectionH}</h2>
@@ -186,9 +186,11 @@ const copy = {
               <span class="tile-media">
                 <ProductMedia src={src} alt="" gif sizes="(max-width: 760px) 100vw, 48vw" />
               </span>
-              <span class="tile-name">{name}</span>
+              <span class="tile-head">
+                <span class="tile-name">{name}</span>
+                <span class="tile-more">{copy.tileMore}</span>
+              </span>
               <span class="tile-line">{line}</span>
-              <span class="tile-more">{copy.tileMore}</span>
             </a>
           </li>
         ))
@@ -461,32 +463,56 @@ const copy = {
     line-height: 1.8;
   }
 
-  /* --- The selection: 2x2 grid of large live demos ------------------------- */
+  /* --- The selection: compact 2x2 grid sized to fit one desktop screen ----- */
+
+  .selection-chapter {
+    padding-block: clamp(20px, 2.5vh, 32px);
+  }
+
+  .selection-chapter .chapter-head {
+    margin-bottom: 16px;
+  }
+
+  .selection-chapter .eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .selection-chapter .chapter-title {
+    font-size: clamp(1.4rem, 2vw, 1.85rem);
+  }
 
   .selection {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 56px 36px;
-    margin: 0;
+    gap: 18px 24px;
+    max-width: 760px;
+    margin: 0 auto;
     padding: 0;
     list-style: none;
   }
 
   .tile {
     display: grid;
-    gap: 12px;
+    gap: 4px;
     color: var(--fg);
-    text-align: center;
+    text-align: left;
     text-decoration: none;
   }
 
   .tile-media {
     display: block;
-    aspect-ratio: 16 / 11;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
-    margin-bottom: 12px;
+    margin-bottom: 6px;
     border: 1px solid var(--border-strong);
     background: #0b0b0b;
+  }
+
+  .tile-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   /* The captures are landscape; show each one whole instead of cropping. */
@@ -507,27 +533,26 @@ const copy = {
   }
 
   .tile-name {
-    font-size: 1.05rem;
+    font-size: 0.96rem;
     font-weight: 650;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
   .tile-line {
-    max-width: 38ch;
-    margin-inline: auto;
+    max-width: none;
     color: var(--fg-muted);
-    font-size: 1.02rem;
-    line-height: 1.65;
+    font-size: 0.94rem;
+    line-height: 1.45;
   }
 
   .tile-more,
   .link {
     justify-self: center;
-    padding-bottom: 4px;
+    padding-bottom: 3px;
     border-bottom: 1px solid currentColor;
     color: var(--fg);
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-decoration: none;
@@ -658,7 +683,11 @@ const copy = {
     font-size: 1.2rem;
   }
 
-  :lang(zh-CN) .tile-name,
+  :lang(zh-CN) .tile-name {
+    font-size: 1.05rem;
+    letter-spacing: 0.1em;
+  }
+
   :lang(zh-CN) .beyond-list h3,
   :lang(zh-CN) .pillars h3 {
     font-size: 1.18rem;
@@ -666,13 +695,13 @@ const copy = {
   }
 
   :lang(zh-CN) .tile-line {
-    font-size: 1.2rem;
-    line-height: 1.7;
+    font-size: 1.02rem;
+    line-height: 1.55;
   }
 
   :lang(zh-CN) .tile-more,
   :lang(zh-CN) .link {
-    font-size: 0.94rem;
+    font-size: 0.86rem;
     letter-spacing: 0.12em;
   }
 
