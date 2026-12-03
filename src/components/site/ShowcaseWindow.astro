@@ -10,7 +10,7 @@ const zh = lang === 'zh'
 <figure class="showcase-window" data-embedded={embedded ? '' : undefined} data-showcase data-interval={product === 'miao' ? 5000 : 5500} aria-label={`${product} ${zh ? '功能展示' : 'feature showcase'}`}>
   <figcaption class="window-header">
     <span class="window-brand">
-      {product === 'miao' ? <MiaoMark size={15} /> : <MttyMark size={15} />}<b>{product}</b>
+      {product === 'miao' ? <MiaoMark size={20} /> : <MttyMark size={15} />}<b>{product}</b>
     </span>
     <span class="window-kind">{kind}</span>
     <button class="playback" data-playback hidden aria-label={zh ? '暂停自动轮播' : 'Pause slideshow'} data-pause-label={zh ? '暂停自动轮播' : 'Pause slideshow'} data-play-label={zh ? '播放自动轮播' : 'Play slideshow'}><span aria-hidden="true">Ⅱ</span></button>
