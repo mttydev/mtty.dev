@@ -184,7 +184,7 @@ const copy = {
           <li>
             <a class="tile" href={`${prefix}/${product}`}>
               <span class="tile-media">
-                <ProductMedia src={src} alt="" gif sizes="(max-width: 760px) 100vw, 25vw" />
+                <ProductMedia src={src} alt="" gif sizes="(max-width: 760px) 100vw, 48vw" />
               </span>
               <span class="tile-name">{name}</span>
               <span class="tile-line">{line}</span>
@@ -281,12 +281,12 @@ const copy = {
 
   .kicker,
   .eyebrow {
-    margin: 0 0 28px;
+    margin: 0 0 24px;
     color: var(--fg);
     font-family: var(--font-sans);
-    font-size: 0.7rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    letter-spacing: 0.32em;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
   }
 
@@ -446,7 +446,7 @@ const copy = {
   .chapter-title {
     margin: 0;
     font-family: var(--font-sans);
-    font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+    font-size: clamp(1.75rem, 2.8vw, 2.55rem);
     font-weight: 500;
     line-height: 1.25;
     letter-spacing: 0.02em;
@@ -461,12 +461,12 @@ const copy = {
     line-height: 1.8;
   }
 
-  /* --- The selection: four tiles, a name, a line, a link ------------------- */
+  /* --- The selection: 2x2 grid of large live demos ------------------------- */
 
   .selection {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 40px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px 36px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -474,7 +474,7 @@ const copy = {
 
   .tile {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     color: var(--fg);
     text-align: center;
     text-decoration: none;
@@ -482,9 +482,10 @@ const copy = {
 
   .tile-media {
     display: block;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 11;
     overflow: hidden;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border-strong);
     background: #0b0b0b;
   }
 
@@ -506,29 +507,29 @@ const copy = {
   }
 
   .tile-name {
-    font-size: 0.78rem;
+    font-size: 1.05rem;
     font-weight: 650;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
 
   .tile-line {
-    max-width: 30ch;
+    max-width: 38ch;
     margin-inline: auto;
     color: var(--fg-muted);
-    font-size: 0.9rem;
-    line-height: 1.6;
+    font-size: 1.02rem;
+    line-height: 1.65;
   }
 
   .tile-more,
   .link {
     justify-self: center;
-    padding-bottom: 3px;
+    padding-bottom: 4px;
     border-bottom: 1px solid currentColor;
     color: var(--fg);
-    font-size: 0.68rem;
+    font-size: 0.84rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.14em;
     text-decoration: none;
     text-transform: uppercase;
   }
@@ -584,16 +585,16 @@ const copy = {
   }
 
   .beyond-list .n {
-    color: rgb(255 255 255 / 0.45);
+    color: rgb(255 255 255 / 0.5);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.82rem;
   }
 
   .beyond-list h3 {
     margin: 14px 0 10px;
-    font-size: 0.8rem;
+    font-size: 1.02rem;
     font-weight: 650;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
 
@@ -626,9 +627,9 @@ const copy = {
 
   .pillars h3 {
     margin: 0 0 16px;
-    font-size: 0.78rem;
+    font-size: 1.02rem;
     font-weight: 650;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
 
@@ -641,6 +642,12 @@ const copy = {
   }
 
   /* Chinese body copy: one step up, Chanel-compact leading, no tracking. */
+  :lang(zh-CN) .kicker,
+  :lang(zh-CN) .eyebrow {
+    font-size: 0.92rem;
+    letter-spacing: 0.2em;
+  }
+
   :lang(zh-CN) .masthead-lede {
     font-size: clamp(1.35rem, 1.7vw, 1.6rem);
     line-height: 1.75;
@@ -648,12 +655,25 @@ const copy = {
 
   :lang(zh-CN) .chapter-lede,
   :lang(zh-CN) .showcase-lede {
+    font-size: 1.2rem;
+  }
+
+  :lang(zh-CN) .tile-name,
+  :lang(zh-CN) .beyond-list h3,
+  :lang(zh-CN) .pillars h3 {
     font-size: 1.18rem;
+    letter-spacing: 0.1em;
   }
 
   :lang(zh-CN) .tile-line {
-    font-size: 1.125rem;
+    font-size: 1.2rem;
     line-height: 1.7;
+  }
+
+  :lang(zh-CN) .tile-more,
+  :lang(zh-CN) .link {
+    font-size: 0.94rem;
+    letter-spacing: 0.12em;
   }
 
   :lang(zh-CN) .beyond-lede {
@@ -748,15 +768,16 @@ const copy = {
     }
 
     .selection {
-      gap: 32px 14px;
+      grid-template-columns: 1fr;
+      gap: 44px;
     }
 
     .tile-line {
-      font-size: 0.82rem;
+      font-size: 0.95rem;
     }
 
     :lang(zh-CN) .tile-line {
-      font-size: 1rem;
+      font-size: 1.08rem;
     }
 
     .beyond-list,
