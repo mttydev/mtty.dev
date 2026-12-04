@@ -1,11 +1,11 @@
 ---
 // The docs header's site title, set exactly like the marketing header's
-// brand: the cat portrait and the spaced MTTY.DEV wordmark.
+// brand: the animated cat portrait and the spaced MTTY.DEV wordmark.
+import MiaoMark from "../site/MiaoMark.astro"
 ---
 
 <span class="site-brand">
-  <img class="mark-light" src="/miao/mark.png" width="36" height="36" alt="" aria-hidden="true" />
-  <img class="mark-dark" src="/miao/mark-dark.png" width="36" height="36" alt="" aria-hidden="true" />
+  <MiaoMark size={36} />
   <span class="wordmark">MTTY<em>.DEV</em></span>
 </span>
 
@@ -14,25 +14,6 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-  }
-
-  .site-brand img {
-    display: block;
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
-  }
-
-  .site-brand .mark-dark {
-    display: none;
-  }
-
-  :global(:root[data-theme="dark"]) .site-brand .mark-light {
-    display: none;
-  }
-
-  :global(:root[data-theme="dark"]) .site-brand .mark-dark {
-    display: block;
   }
 
   .wordmark {

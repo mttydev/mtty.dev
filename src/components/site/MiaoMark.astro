@@ -1,50 +1,132 @@
 ---
-// miao's mark: the cat portrait with its vermilion hat band. Dark mode swaps
-// to a dedicated asset so the ink lines invert cleanly while the red band
-// keeps its hue instead of inverting to cyan.
+// miao's mark: the cat portrait with its vermilion hat band and smoothly
+// glancing pupils. Dark mode swaps to the light-ink base so lines invert cleanly
+// while the vermilion hat band keeps its hue.
 interface Props {
   size?: number
+  tone?: "auto" | "dark"
 }
-const { size = 32 } = Astro.props
+const { size = 32, tone = "auto" } = Astro.props
+const uid = `miao-eyes-${Math.random().toString(36).slice(2, 8)}`
 ---
 
-<img
-  class="miao-mark miao-mark-light"
-  src="/miao/mark.png"
-  width={size}
-  height={size}
-  alt=""
+<span
+  class:list={["miao-mark", tone === "dark" && "is-dark"]}
+  style={`--mark-size: ${size}px;`}
   aria-hidden="true"
-  loading="lazy"
-  decoding="async"
-/>
-<img
-  class="miao-mark miao-mark-dark"
-  src="/miao/mark-dark.png"
-  width={size}
-  height={size}
-  alt=""
-  aria-hidden="true"
-  loading="lazy"
-  decoding="async"
-/>
+>
+  {
+    tone === "auto" && (
+      <img
+        class="mark-base mark-light"
+        src="/miao/mark-base.png"
+        width={size}
+        height={size}
+        alt=""
+        decoding="async"
+      />
+    )
+  }
+  <img
+    class="mark-base mark-dark"
+    src="/miao/mark-base-dark.png"
+    width={size}
+    height={size}
+    alt=""
+    decoding="async"
+  />
+  <svg class="mark-pupils" viewBox="0 0 512 512" width={size} height={size}>
+    <defs>
+      <clipPath id={`${uid}-l`}>
+        <ellipse cx="226" cy="292.5" rx="20.5" ry="26.8" transform="rotate(-11 226 292.5)"></ellipse>
+      </clipPath>
+      <clipPath id={`${uid}-r`}>
+        <ellipse cx="300.5" cy="279" rx="20.8" ry="33.8" transform="rotate(8.5 300.5 279)"></ellipse>
+      </clipPath>
+    </defs>
+    <g clip-path={`url(#${uid}-l)`}>
+      <ellipse class="pupil" cx="226" cy="292.5" rx="11.5" ry="14.5"></ellipse>
+    </g>
+    <g clip-path={`url(#${uid}-r)`}>
+      <ellipse class="pupil" cx="300.5" cy="279" rx="12" ry="15.5"></ellipse>
+    </g>
+  </svg>
+</span>
 
 <style>
   .miao-mark {
-    display: block;
+    position: relative;
+    display: inline-block;
     flex: none;
-    object-fit: contain;
+    width: var(--mark-size, 32px);
+    height: var(--mark-size, 32px);
+    color: #131317;
   }
 
-  .miao-mark-dark {
-    display: none;
-  }
-
-  :global(:root[data-theme="dark"]) .miao-mark-light {
-    display: none;
-  }
-
-  :global(:root[data-theme="dark"]) .miao-mark-dark {
+  .mark-base,
+  .mark-pupils {
+    position: absolute;
+    inset: 0;
     display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .mark-dark {
+    display: none;
+  }
+
+  .miao-mark.is-dark {
+    color: #f3f3ef;
+  }
+
+  .miao-mark.is-dark .mark-dark {
+    display: block;
+  }
+
+  :global(:root[data-theme="dark"]) .miao-mark:not(.is-dark) {
+    color: #f3f3ef;
+  }
+
+  :global(:root[data-theme="dark"]) .miao-mark:not(.is-dark) .mark-light {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .miao-mark:not(.is-dark) .mark-dark {
+    display: block;
+  }
+
+  .pupil {
+    fill: currentColor;
+    animation: miao-glance 4.6s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
+    will-change: transform;
+  }
+
+  @keyframes miao-glance {
+    0%,
+    14% {
+      transform: translateX(-10px);
+    }
+    28%,
+    46% {
+      transform: translateX(10px);
+    }
+    58%,
+    68% {
+      transform: translateX(0px);
+    }
+    82%,
+    100% {
+      transform: translateX(-10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pupil {
+      animation: none;
+      transform: translateX(0px);
+    }
   }
 </style>

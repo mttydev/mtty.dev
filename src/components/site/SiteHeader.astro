@@ -1,5 +1,6 @@
 ---
 import { alternateFor, prefixFor, type Locale } from "../../i18n/routes"
+import MiaoMark from "./MiaoMark.astro"
 
 interface Props {
   lang?: Locale
@@ -39,8 +40,7 @@ const account = `${prefix}/account/sign-in`
 
     <a class="brand" href={prefix || "/"} aria-label="mtty.dev">
       <span class="brand-mark">
-        <img class="mark-light" src="/miao/mark.png" width="40" height="40" alt="" />
-        <img class="mark-dark" src="/miao/mark-dark.png" width="40" height="40" alt="" />
+        <MiaoMark size={40} />
       </span>
       <span class="wordmark">MTTY<em>.DEV</em></span>
     </a>
@@ -67,6 +67,65 @@ const account = `${prefix}/account/sign-in`
       <a class="lang" href={alternate} hreflang={lang === "en" ? "zh-CN" : "en"}>
         {lang === "en" ? "中文" : "EN"}
       </a>
+      <div class="region" data-region-menu>
+        <button
+          class="region-btn"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label={lang === "en" ? "Select region edition" : "选择国际版或国内版"}
+          data-region-trigger
+        >
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
+            <ellipse cx="8" cy="8" rx="3" ry="6.25" fill="none" stroke="currentColor" stroke-width="1.1"></ellipse>
+            <path d="M2 8h12M3.2 4.8h9.6M3.2 11.2h9.6" fill="none" stroke="currentColor" stroke-width="1"></path>
+          </svg>
+          <span class="region-label" data-region-label>{lang === "en" ? "Global" : "国际版"}</span>
+          <svg class="region-caret" width="10" height="10" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"></path>
+          </svg>
+        </button>
+        <div class="region-panel" role="menu" hidden data-region-panel>
+          <button
+            class="region-opt is-active"
+            type="button"
+            role="menuitemradio"
+            aria-checked="true"
+            data-region-choice="global"
+            data-choice-label={lang === "en" ? "Global" : "国际版"}
+          >
+            <span class="region-opt-head">
+              <b>{lang === "en" ? "Global" : "国际版"}</b>
+              <span class="region-badge active">{lang === "en" ? "Active" : "当前"}</span>
+            </span>
+            <span class="region-opt-sub">mtty.dev</span>
+          </button>
+          <button
+            class="region-opt"
+            type="button"
+            role="menuitemradio"
+            aria-checked="false"
+            data-region-choice="cn"
+            data-choice-label={lang === "en" ? "China" : "国内版"}
+          >
+            <span class="region-opt-head">
+              <b>{lang === "en" ? "China Mainland" : "国内版"}</b>
+              <span class="region-badge">{lang === "en" ? "ICP pending" : "备案中"}</span>
+            </span>
+            <span class="region-opt-sub">
+              {lang === "en" ? "Mirror domain coming soon" : "国内加速节点 · 域名备案完成后开放"}
+            </span>
+          </button>
+          <p class="region-note" hidden data-region-note>
+            {
+              lang === "en"
+                ? "China Mainland domain ICP filing is in progress. Showing layout preview."
+                : "国内版域名正在备案中，当前为排版样板预览，备案完成后将自动切至国内节点。"
+            }
+          </p>
+        </div>
+      </div>
       <a
         class="account"
         href={account}
@@ -134,30 +193,12 @@ const account = `${prefix}/account/sign-in`
   }
 
   .brand-mark {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
     width: 40px;
     height: 40px;
-  }
-
-  .brand-mark img,
-  .brand-mark svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .brand-mark .mark-dark {
-    display: none;
-  }
-
-  :global(:root[data-theme="dark"]) .brand-mark .mark-light {
-    display: none;
-  }
-
-  :global(:root[data-theme="dark"]) .brand-mark .mark-dark {
-    display: block;
   }
 
   .wordmark {
@@ -241,6 +282,7 @@ const account = `${prefix}/account/sign-in`
   }
 
   .tools a,
+  .region-btn,
   .theme {
     display: inline-flex;
     align-items: center;
@@ -258,8 +300,118 @@ const account = `${prefix}/account/sign-in`
   }
 
   .tools a:hover,
+  .region-btn:hover,
   .theme:hover {
     color: var(--fg);
+  }
+
+  .region {
+    position: relative;
+  }
+
+  .region-btn {
+    gap: 6px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .region-btn[aria-expanded="true"] {
+    color: var(--fg);
+  }
+
+  .region-caret {
+    transition: transform 180ms var(--ease);
+  }
+
+  .region-btn[aria-expanded="true"] .region-caret {
+    transform: rotate(180deg);
+  }
+
+  .region-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    min-width: 244px;
+    padding: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    box-shadow: 0 22px 48px -24px rgb(0 0 0 / 0.28);
+    z-index: 30;
+    display: grid;
+    gap: 4px;
+  }
+
+  .region-panel[hidden] {
+    display: none;
+  }
+
+  .region-opt {
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fg);
+    text-align: left;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease;
+  }
+
+  .region-opt:hover {
+    background: var(--surface-raised);
+  }
+
+  .region-opt.is-active {
+    border-color: var(--border-strong);
+    background: var(--bg-tint);
+  }
+
+  .region-opt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .region-opt b {
+    font-size: 0.84rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+  }
+
+  .region-opt-sub {
+    color: var(--fg-faint);
+    font-size: 0.74rem;
+    line-height: 1.4;
+  }
+
+  .region-badge {
+    padding: 1px 6px;
+    border: 1px solid var(--border-strong);
+    color: var(--fg-muted);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .region-badge.active {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .region-note {
+    margin: 2px 0 0;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+    color: var(--fg-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
   }
 
   .docs[aria-current="page"] {
@@ -301,6 +453,8 @@ const account = `${prefix}/account/sign-in`
 
     .tools .gh,
     .tools .docs,
+    .region-label,
+    .region-caret,
     .account-label {
       display: none;
     }
@@ -337,6 +491,10 @@ const account = `${prefix}/account/sign-in`
       height: 32px;
     }
 
+    .brand-mark :global(.miao-mark) {
+      --mark-size: 32px;
+    }
+
     .products {
       gap: 10px;
     }
@@ -347,6 +505,7 @@ const account = `${prefix}/account/sign-in`
     }
 
     .tools a,
+    .region-btn,
     .theme {
       padding: 0 6px;
       letter-spacing: 0.1em;

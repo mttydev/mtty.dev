@@ -1,5 +1,6 @@
 ---
 import { prefixFor, type Locale } from "../../i18n/routes"
+import MiaoMark from "./MiaoMark.astro"
 import MttyMark from "./MttyMark.astro"
 
 interface Props {
@@ -56,7 +57,7 @@ const columns = [
         {product === "mtty" ? (
           <MttyMark size={42} />
         ) : (
-          <img src="/miao/mark-dark.png" width="56" height="56" alt="" />
+          <MiaoMark size={56} tone="dark" />
         )}
         <span>mtty<span class="tld">.dev</span></span>
       </p>
