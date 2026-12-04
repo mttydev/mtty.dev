@@ -13,12 +13,17 @@ const progress = document.querySelector<HTMLElement>(".scroll-progress")
 
 if (progress) {
   let frame = 0
+  let lastScrolled: boolean | null = null
   const update = () => {
     frame = 0
     const max = document.documentElement.scrollHeight - window.innerHeight
     const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
     progress.style.transform = `scaleX(${ratio})`
-    document.documentElement.dataset.scrolled = window.scrollY > 8 ? "true" : "false"
+    const scrolled = window.scrollY > 8
+    if (scrolled !== lastScrolled) {
+      lastScrolled = scrolled
+      document.documentElement.dataset.scrolled = scrolled ? "true" : "false"
+    }
   }
   const request = () => {
     if (!frame) frame = requestAnimationFrame(update)
@@ -87,7 +92,10 @@ if (slides.length > 1) {
 
   document.body.appendChild(rail)
 
+  let lastActive = -1
   const setActive = (index: number) => {
+    if (index === lastActive) return
+    lastActive = index
     for (let i = 0; i < dots.length; i++) {
       if (i === index) dots[i].setAttribute("aria-current", "true")
       else dots[i].removeAttribute("aria-current")
@@ -116,6 +124,39 @@ if (slides.length > 1) {
   addEventListener("scroll", requestRail, { passive: true })
   addEventListener("resize", requestRail)
   syncRail()
+}
+
+// Smooth-scroll explicit scroll-cue anchor clicks without turning on global
+// smooth scroll (which fights wheel scrolling and scroll-snap on Windows).
+for (const cue of document.querySelectorAll<HTMLAnchorElement>(".scroll-cue")) {
+  cue.addEventListener("click", (event) => {
+    const id = cue.getAttribute("href")?.slice(1)
+    if (!id) return
+    const target = document.getElementById(id)
+    if (!target) return
+    event.preventDefault()
+    target.scrollIntoView({ behavior: "smooth", block: "start" })
+  })
+}
+
+// Pause off-screen looping demo videos so Chromium never decodes 7+ H.264
+// streams while the visitor is scrolling other sections.
+const loopingVideos = Array.from(document.querySelectorAll<HTMLVideoElement>("video[autoplay]"))
+if (loopingVideos.length > 0 && "IntersectionObserver" in window) {
+  const videoObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const video = entry.target as HTMLVideoElement
+        if (entry.isIntersecting) {
+          void video.play().catch(() => {})
+        } else if (!video.paused) {
+          video.pause()
+        }
+      }
+    },
+    { rootMargin: "120px 0px" },
+  )
+  for (const video of loopingVideos) videoObserver.observe(video)
 }
 
 // Copy buttons next to commands. The command text is read from the element the

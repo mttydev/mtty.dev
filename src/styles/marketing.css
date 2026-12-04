@@ -19,7 +19,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
-  scroll-behavior: smooth;
 }
 
 body {
@@ -589,7 +588,7 @@ kbd {
  * fades as a block; its contents drift up a little later, one after another. */
 .reveal-pending {
   opacity: 0;
-  transition: opacity 800ms var(--ease);
+  transition: opacity 420ms var(--ease);
 }
 
 .reveal-pending.is-revealed {
@@ -889,22 +888,6 @@ kbd {
   text-transform: uppercase;
 }
 
-/* The page's reveal is a pull-down: the campaign and every chapter start
-   just above their resting place and settle down as they enter, so the first
-   screen still stays type and buttons. */
-.campaign.reveal-pending,
-.chapter.reveal-pending {
-  transform: translateY(-28px);
-  transition:
-    opacity 900ms var(--ease),
-    transform 900ms var(--ease);
-}
-
-.campaign.reveal-pending.is-revealed,
-.chapter.reveal-pending.is-revealed {
-  transform: none;
-}
-
 .chapter {
   padding-block: clamp(88px, 10vw, 136px);
 }
@@ -1130,7 +1113,7 @@ kbd {
 
 @media (min-width: 981px) and (min-height: 680px) {
   html:has([data-slide]) {
-    scroll-snap-type: y mandatory;
+    scroll-snap-type: y proximity;
     scroll-padding-top: 76px;
   }
 
@@ -1139,6 +1122,7 @@ kbd {
     scroll-snap-stop: normal;
     min-height: calc(100svh - 76px);
     box-sizing: border-box;
+    contain: layout style;
   }
 
   [data-slide].masthead {
@@ -1346,8 +1330,8 @@ kbd {
 .reveal-pending .end-links,
 .reveal-pending .account-actions {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 720ms var(--ease), transform 780ms var(--ease);
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 480ms var(--ease), transform 520ms var(--ease);
 }
 
 .reveal-pending .showcase-media,
@@ -1357,9 +1341,9 @@ kbd {
 .reveal-pending .agents-side,
 .reveal-pending .spec {
   opacity: 0;
-  transform: translateY(28px) scale(0.985);
-  transition: opacity 820ms var(--ease), transform 880ms var(--ease);
-  transition-delay: 110ms;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 520ms var(--ease), transform 560ms var(--ease);
+  transition-delay: 70ms;
 }
 
 .reveal-pending .selection > li,
@@ -1372,8 +1356,8 @@ kbd {
 .reveal-pending .keygrid > div,
 .reveal-pending .sandbox-row {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 680ms var(--ease), transform 760ms var(--ease);
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 460ms var(--ease), transform 520ms var(--ease);
 }
 
 .reveal-pending.is-revealed .chapter-head > *,
@@ -1445,7 +1429,7 @@ kbd {
 .reveal-pending.is-revealed .meters > .meter:nth-child(1),
 .reveal-pending.is-revealed .keygrid > div:nth-child(1),
 .reveal-pending.is-revealed .sandbox-row:nth-child(1) {
-  transition-delay: 70ms;
+  transition-delay: 40ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(2),
@@ -1457,7 +1441,7 @@ kbd {
 .reveal-pending.is-revealed .meters > .meter:nth-child(2),
 .reveal-pending.is-revealed .keygrid > div:nth-child(2),
 .reveal-pending.is-revealed .sandbox-row:nth-child(2) {
-  transition-delay: 130ms;
+  transition-delay: 85ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(3),
@@ -1469,7 +1453,7 @@ kbd {
 .reveal-pending.is-revealed .meters > .meter:nth-child(3),
 .reveal-pending.is-revealed .keygrid > div:nth-child(3),
 .reveal-pending.is-revealed .sandbox-row:nth-child(3) {
-  transition-delay: 190ms;
+  transition-delay: 130ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(4),
@@ -1478,24 +1462,24 @@ kbd {
 .reveal-pending.is-revealed .ws > li:nth-child(4),
 .reveal-pending.is-revealed .meters > .meter:nth-child(4),
 .reveal-pending.is-revealed .keygrid > div:nth-child(4) {
-  transition-delay: 250ms;
+  transition-delay: 175ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(5),
 .reveal-pending.is-revealed .ws > li:nth-child(5),
 .reveal-pending.is-revealed .keygrid > div:nth-child(5) {
-  transition-delay: 310ms;
+  transition-delay: 220ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(6),
 .reveal-pending.is-revealed .ws > li:nth-child(6),
 .reveal-pending.is-revealed .keygrid > div:nth-child(6) {
-  transition-delay: 370ms;
+  transition-delay: 265ms;
 }
 
 .reveal-pending.is-revealed .ws > li:nth-child(n + 7),
 .reveal-pending.is-revealed .keygrid > div:nth-child(n + 7) {
-  transition-delay: 420ms;
+  transition-delay: 300ms;
 }
 
 /* --- Shared hero install, left-demo showcase & 2x3 GIF grid -------------- */
