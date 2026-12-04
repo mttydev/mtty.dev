@@ -330,16 +330,16 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  height: 50px;
-  padding: 0 24px;
+  height: 54px;
+  padding: 0 30px;
   border: 1px solid var(--border-strong);
   border-radius: 0;
   background: transparent;
   color: var(--fg);
   font-family: var(--font-sans);
-  font-size: 0.74rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-decoration: none;
   text-transform: uppercase;
   white-space: nowrap;
@@ -896,8 +896,8 @@ kbd {
 }
 
 .chapter-head {
-  max-width: 760px;
-  margin: 0 auto 64px;
+  max-width: 960px;
+  margin: 0 auto 56px;
   text-align: center;
 }
 
@@ -910,19 +910,19 @@ kbd {
 .chapter-title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+  font-size: clamp(2.1rem, 3.6vw, 3.4rem);
   font-weight: 700;
-  line-height: 1.24;
+  line-height: 1.2;
   letter-spacing: 0.01em;
   text-wrap: balance;
 }
 
 .chapter-lede {
-  max-width: 52ch;
+  max-width: 56ch;
   margin: 24px auto 0;
   color: var(--fg-muted);
-  font-size: 1.02rem;
-  line-height: 1.8;
+  font-size: clamp(1.15rem, 1.55vw, 1.45rem);
+  line-height: 1.75;
 }
 
 /* Essentials: three short points in a rule-bound row. */
@@ -936,7 +936,7 @@ kbd {
 }
 
 .pillars li {
-  padding: 44px 32px;
+  padding: 56px 36px;
   text-align: center;
 }
 
@@ -945,10 +945,10 @@ kbd {
 }
 
 .pillars h3 {
-  margin: 0 0 16px;
-  font-size: 0.78rem;
-  font-weight: 650;
-  letter-spacing: 0.24em;
+  margin: 0 0 18px;
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -956,7 +956,7 @@ kbd {
   max-width: 34ch;
   margin: 0 auto;
   color: var(--fg-muted);
-  font-size: 0.94rem;
+  font-size: clamp(1.02rem, 1.25vw, 1.22rem);
   line-height: 1.75;
 }
 
@@ -970,17 +970,17 @@ kbd {
 }
 
 .end-install {
-  max-width: 620px;
-  margin: 0 auto 40px;
+  width: min(100%, 740px);
+  margin: 0 auto 44px;
 }
 
 .install-caption {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   color: var(--fg-faint);
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.2em;
   text-align: center;
   text-transform: uppercase;
 }
@@ -990,17 +990,17 @@ kbd {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px 32px;
+  gap: 16px 36px;
 }
 
 .link {
   justify-self: center;
-  padding-bottom: 3px;
+  padding-bottom: 4px;
   border-bottom: 1px solid currentColor;
   color: var(--fg);
-  font-size: 0.68rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-decoration: none;
   text-transform: uppercase;
 }
@@ -1056,11 +1056,12 @@ kbd {
 }
 
 :lang(zh-CN) .chapter-lede {
-  font-size: 1.25rem;
+  font-size: clamp(1.28rem, 1.65vw, 1.55rem);
+  line-height: 1.75;
 }
 
 :lang(zh-CN) .pillars p {
-  font-size: 1.125rem;
+  font-size: clamp(1.12rem, 1.3vw, 1.32rem);
 }
 
 @media (max-width: 760px) {
@@ -1142,6 +1143,35 @@ kbd {
     flex-direction: column;
     justify-content: center;
     padding-block: clamp(32px, 4.5vh, 64px);
+  }
+
+  /* Full-screen statement slides (account, install, pillars) scale up so
+     typography fills the viewport with confident keynote presence. */
+  [data-slide].account .eyebrow,
+  [data-slide].end .eyebrow {
+    font-size: 1.05rem;
+    letter-spacing: 0.24em;
+    margin-bottom: 24px;
+  }
+
+  [data-slide].account .chapter-title,
+  [data-slide].end .chapter-title {
+    font-size: clamp(2.8rem, 4.8vw, 4.3rem);
+    line-height: 1.16;
+  }
+
+  [data-slide].account .chapter-lede,
+  [data-slide].end .chapter-lede {
+    font-size: clamp(1.32rem, 1.8vw, 1.65rem);
+    margin-top: 28px;
+  }
+
+  [data-slide].account .account-actions .btn,
+  [data-slide].end .account-actions .btn {
+    height: 60px;
+    padding: 0 40px;
+    font-size: 1rem;
+    letter-spacing: 0.14em;
   }
 
   [data-slide].showcase,
