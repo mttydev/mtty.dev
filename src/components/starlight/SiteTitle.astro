@@ -1,27 +1,47 @@
 ---
-// The docs header's site title, set exactly like the marketing header's
-// brand: the animated cat portrait and the spaced MTTY.DEV wordmark.
+// The docs header's site title: the animated cat portrait and spaced MTTY.DEV
+// wordmark linking back to the site home, paired with an explicit back-to-home
+// link so readers on any documentation page can return in one click.
 import MiaoMark from "../site/MiaoMark.astro"
+
+const isZh = Astro.url.pathname === "/zh" || Astro.url.pathname.startsWith("/zh/")
+const homeHref = isZh ? "/zh/" : "/"
 ---
 
-<span class="site-brand">
-  <MiaoMark size={36} />
-  <span class="wordmark">MTTY<em>.DEV</em></span>
-</span>
+<div class="site-title-wrap">
+  <a class="site-brand" href={homeHref} aria-label={isZh ? "mtty.dev 首页" : "mtty.dev home"}>
+    <MiaoMark size={36} />
+    <span class="wordmark">MTTY<em>.DEV</em></span>
+  </a>
+  <a class="back-home" href={homeHref}>
+    <span class="back-arrow" aria-hidden="true">←</span>
+    <span>{isZh ? "返回首页" : "Home"}</span>
+  </a>
+</div>
 
 <style>
+  .site-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
   .site-brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    text-decoration: none;
+    color: var(--fg);
+    flex: none;
   }
 
   .wordmark {
     font-family: var(--font-sans);
-    font-size: 1.32rem;
+    font-size: 1.24rem;
     font-weight: 600;
-    letter-spacing: 0.34em;
-    margin-right: -0.34em;
+    letter-spacing: 0.3em;
+    margin-right: -0.3em;
     color: var(--fg);
   }
 
@@ -29,5 +49,57 @@ import MiaoMark from "../site/MiaoMark.astro"
     color: var(--fg-faint);
     font-style: normal;
     font-weight: 400;
+  }
+
+  .back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px 5px 12px;
+    border-left: 1px solid var(--border);
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 150ms ease;
+  }
+
+  .back-arrow {
+    display: inline-block;
+    transition: transform 180ms var(--ease);
+  }
+
+  .back-home:hover {
+    color: var(--fg);
+  }
+
+  .back-home:hover .back-arrow {
+    transform: translateX(-3px);
+  }
+
+  @media (max-width: 640px) {
+    .site-title-wrap {
+      gap: 8px;
+    }
+
+    .wordmark {
+      font-size: 0.96rem;
+      letter-spacing: 0.18em;
+      margin-right: -0.18em;
+    }
+
+    .wordmark em {
+      display: none;
+    }
+
+    .back-home {
+      padding: 4px 6px 4px 8px;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+    }
   }
 </style>
