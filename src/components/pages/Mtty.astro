@@ -277,7 +277,7 @@ const copy = {
 ---
 
 <MarketingLayout lang={lang} title={copy.title} description={copy.description}>
-  <section class="masthead">
+  <section class="masthead" data-slide data-slide-label="mtty">
     <p class="kicker rise" style="--i:0"><MiaoMark size={26} /><b>mtty</b> · {copy.kind}</p>
     <h1 class="slogan" aria-label={`${copy.h1a} ${copy.h1b} ${copy.h1c} ${copy.h1d}`}>
       <span class="hl" style="--line:0" aria-hidden="true">
@@ -293,14 +293,18 @@ const copy = {
       <a class="btn solid" href={RELEASES}>{copy.download}</a>
       <a class="btn" href={`${prefix}/docs/mtty/install/`}>{copy.build} <span class="arrow">↗</span></a>
     </div>
+    <a class="scroll-cue" href="#mtty-preview" aria-label={lang === "zh" ? "向下滑动浏览" : "Scroll to explore"}>
+      <span>{lang === "zh" ? "向下滑动" : "Scroll"}</span>
+      <span class="scroll-cue-line" aria-hidden="true"></span>
+    </a>
   </section>
 
-  <figure class="campaign" data-reveal>
+  <figure id="mtty-preview" class="campaign" data-slide data-slide-label={lang === "zh" ? "实景预览" : "Preview"} data-reveal>
     <ProductMedia src="/shots/mtty.webp" alt={copy.shot} eager sizes="100vw" />
     <figcaption>{copy.cap}</figcaption>
   </figure>
 
-  <section class="wrap chapter" data-reveal>
+  <section class="wrap chapter" data-slide data-slide-label={copy.glanceLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.glanceLabel}</p>
     </header>
@@ -316,7 +320,7 @@ const copy = {
     </dl>
   </section>
 
-  <section class="wrap chapter" data-reveal>
+  <section class="wrap chapter" data-slide data-slide-label={copy.startLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.startLabel}</p>
       <h2 class="chapter-title">{copy.startH}</h2>
@@ -333,7 +337,7 @@ const copy = {
     </ol>
   </section>
 
-  <section class="wrap chapter" data-reveal>
+  <section class="wrap chapter" data-slide data-slide-label={copy.pillarsLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.pillarsLabel}</p>
       <h2 class="chapter-title">{copy.pillarsH}</h2>
@@ -353,7 +357,7 @@ const copy = {
     </ul>
   </section>
 
-  <section class="wrap chapter" data-reveal>
+  <section class="wrap chapter" data-slide data-slide-label={copy.wsLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.wsLabel}</p>
       <h2 class="chapter-title">{copy.wsH}</h2>
@@ -373,7 +377,7 @@ const copy = {
     </ul>
   </section>
 
-  <section id="screens" class="wrap chapter screens" data-reveal>
+  <section id="screens" class="wrap chapter screens" data-slide data-slide-label={copy.screensLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.screensLabel}</p>
       <h2 class="chapter-title">{copy.screensH}</h2>
@@ -395,7 +399,7 @@ const copy = {
     </div>
   </section>
 
-  <section class="wrap chapter agents" data-reveal>
+  <section class="wrap chapter agents" data-slide data-slide-label={copy.agentLabel} data-reveal>
     <div class="agents-copy">
       <p class="eyebrow">{copy.agentLabel}</p>
       <h2 class="chapter-title">{copy.agentH}</h2>
@@ -423,7 +427,7 @@ const copy = {
     </div>
   </section>
 
-  <section class="wrap chapter mtp" data-reveal>
+  <section class="wrap chapter mtp" data-slide data-slide-label={copy.mtpLabel} data-reveal>
     <div>
       <p class="eyebrow">{copy.mtpLabel}</p>
       <h2 class="chapter-title">{copy.mtpH}</h2>
@@ -438,7 +442,7 @@ const copy = {
 <span class="p">$ </span>mtty-cli file read --path /etc/hosts   <span class="c"># ≤ 2 MB</span></code></pre>
   </section>
 
-  <section class="wrap chapter keys" data-reveal>
+  <section class="wrap chapter keys" data-slide data-slide-label={copy.keysLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.keysLabel}</p>
       <h2 class="chapter-title">{copy.keysH}</h2>
@@ -456,7 +460,7 @@ const copy = {
     <p class="fine note">{copy.keysFine} <a href={`${prefix}/docs/mtty/shortcuts/`}>{copy.docs} →</a></p>
   </section>
 
-  <section class="wrap chapter engine" data-reveal>
+  <section class="wrap chapter engine" data-slide data-slide-label={copy.engineLabel} data-reveal>
     <div class="engine-copy">
       <p class="eyebrow">{copy.engineLabel}</p>
       <h2 class="chapter-title">{copy.engineH}</h2>
@@ -487,7 +491,7 @@ const copy = {
     </div>
   </section>
 
-  <section class="wrap chapter perf" data-reveal>
+  <section class="wrap chapter perf" data-slide data-slide-label={copy.perfLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.perfLabel}</p>
       <h2 class="chapter-title">{copy.perfH}</h2>
@@ -509,7 +513,7 @@ const copy = {
     <p class="fine note">{copy.perfFine}</p>
   </section>
 
-  <section class="wrap chapter end" data-reveal>
+  <section class="wrap chapter end" data-slide data-slide-label={copy.installHead} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.installHead} · {copy.installMeta}</p>
       <h2 class="chapter-title">{copy.endH}</h2>
