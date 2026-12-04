@@ -6,7 +6,6 @@ import MarketingLayout from "../../layouts/MarketingLayout.astro"
 import InstallCommand from "../site/InstallCommand.astro"
 import MiaoMark from "../site/MiaoMark.astro"
 import ProductMedia from "../site/ProductMedia.astro"
-import ShowcaseWindow from "../site/ShowcaseWindow.astro"
 import { prefixFor, type Locale } from "../../i18n/routes"
 
 interface Props {
@@ -44,7 +43,9 @@ const copy = {
     comparisonPage: "Compare eight agent workflows",
     source: "Source",
     shot: "Current miao terminal UI showing an example code review, an inline edit diff, the response and context telemetry.",
-    cap: "Build agent · inline code changes and context telemetry · illustrative session",
+    cap: "Live session · miao v0.5",
+    showcaseH: "Inline diffs, context and cost in one terminal.",
+    showcaseBody: "Read the repo, apply inline diffs, run checks and track 24-hour usage, context share and todos without leaving your shell.",
     steerLabel: "steering",
     steerH: "Add a requirement while it runs.",
     steerBody: [
@@ -80,13 +81,14 @@ const copy = {
     ],
     screensLabel: "the app",
     screensH: "Runs in the terminal.",
+    screenOpen: "Full ↗",
     screens: [
-      ["/shots/miao-session.mp4", "Review the work, switch models in place", "Live miao v0.5 terminal session with an inline edit diff, 24-hour usage and context sidebar, and in-session model selection."],
-      ["/shots/miao-providers.mp4", "Bring your own provider", "Browse configured providers and models or manage stored accounts and API keys without leaving the TUI."],
-      ["/shots/miao-web.mp4", "Beyond code: docs, todos and schedules", "Draft release notes, update todos and schedule a follow-up wakeup in the same native terminal session."],
-      ["/shots/miao-mini.mp4", "Command palette and session switching", "Open the command palette and session list to jump between saved conversations and accounts."],
-      ["/shots/miao-permission.webp", "Review before allowing an edit", "With --ask enabled, miao pauses for explicit approval before applying an edit or running a shell command."],
-      ["/shots/miao-home.webp", "Start with a prompt", "The current miao v0.5 native start screen, with quick model switching and workspace usage beside the input."],
+      ["/shots/miao-session.mp4", "Inline edits & diff", "Edit in place, review diffs and track live usage beside the chat."],
+      ["/shots/miao-providers.mp4", "Providers & accounts", "Switch models or manage stored API keys without leaving the TUI."],
+      ["/shots/miao-web.mp4", "Docs, todos & schedules", "Draft release notes, update todos and schedule timed follow-ups."],
+      ["/shots/miao-mini.mp4", "Palette & sessions", "Jump across saved conversations, commands and accounts quickly."],
+      ["/shots/miao-permission.mp4", "Approval before edit", "Pause for explicit confirmation before writing files or running commands."],
+      ["/shots/miao-mtty-session.mp4", "Runs inside mtty", "Native multi-session tabs, live agent badges and usage sidebar together."],
     ],
     loopLabel: "longer tasks",
     loopH: "Long tasks.",
@@ -159,7 +161,9 @@ const copy = {
     comparisonPage: "八个开源代理对比",
     source: "源码",
     shot: "当前 miao 终端界面：示例代码审阅、行内编辑 diff、回复和上下文用量。",
-    cap: "Build 代理 · 行内代码改动与上下文用量 · 示例会话",
+    cap: "实时会话 · miao v0.5",
+    showcaseH: "改代码、看 diff、盯费用，全在终端里。",
+    showcaseBody: "读仓库、行内编辑 diff、跑测试，右侧实时呈现 24 小时用量、上下文占比与待办进度，不用切出终端。",
     steerLabel: "中途改要求",
     steerH: "任务进行中，可补充要求。",
     steerBody: [
@@ -195,13 +199,14 @@ const copy = {
     ],
     screensLabel: "界面",
     screensH: "终端内运行。",
+    screenOpen: "原图 ↗",
     screens: [
-      ["/shots/miao-session.mp4", "审阅改动，会话内切换模型", "miao v0.5 终端实景：查看行内编辑 diff、24 小时用量与上下文侧栏，并在会话内直接切换模型。"],
-      ["/shots/miao-providers.mp4", "自带模型服务商", "打开模型与供应商选择器，或通过 /accounts 管理多账号与 API 密钥，无需离开终端。"],
-      ["/shots/miao-web.mp4", "不止编码：文档、待办与定时唤醒", "同一个原生会话里起草发布说明、更新待办并设置定时唤醒检查，上下文与用量全程可见。"],
-      ["/shots/miao-mini.mp4", "命令面板与多会话切换", "通过命令面板与会话列表快速跳转历史对话、管理密钥与切换工作区。"],
-      ["/shots/miao-permission.webp", "允许编辑前，先看清改动", "启用 --ask 模式后，执行文件编辑或命令前暂停等待明确批准（仅此一次、始终允许或拒绝）。"],
-      ["/shots/miao-home.webp", "从一个提示开始", "miao v0.5 原生终端启动界面，输入框旁直接显示工作区用量与快捷模型切换提示。"],
+      ["/shots/miao-session.mp4", "代码编辑与 diff", "行内展示改动 diff，实时记录用量与上下文占比。"],
+      ["/shots/miao-providers.mp4", "多模型与账号", "终端内直接切换供应商、模型与已存密钥账号。"],
+      ["/shots/miao-web.mp4", "文档、待办与定时", "同会话写发布说明、更新待办并设好定时唤醒。"],
+      ["/shots/miao-mini.mp4", "命令面板与会话", "打开命令面板与会话列表，随时跳转历史对话。"],
+      ["/shots/miao-permission.mp4", "改动前人工确认", "开启 --ask 后先审阅改动，确认批准后再写入。"],
+      ["/shots/miao-mtty-session.mp4", "原生融入 mtty", "与 mtty 多会话状态栏和用量侧栏无缝配合运行。"],
     ],
     loopLabel: "续跑",
     loopH: "长任务。",
@@ -264,9 +269,12 @@ const copy = {
       </span>
     </h1>
     <p class="masthead-lede rise" style="--i:3">{copy.lede}</p>
-    <div class="masthead-actions rise" style="--i:4">
-      <a class="btn solid" href="#install">{copy.installHead}</a>
-      <a class="btn" href={`${prefix}/docs/miao/guide/`}>{copy.guide} <span class="arrow">→</span></a>
+    <div class="masthead-install rise" style="--i:4">
+      <InstallCommand id="install-miao-hero" label={copy.copyLabel} />
+    </div>
+    <div class="masthead-actions rise" style="--i:5">
+      <a class="btn solid" href={`${prefix}/docs/miao/guide/`}>{copy.guide} <span class="arrow">→</span></a>
+      <a class="btn" href={REPO}>{copy.source}</a>
     </div>
     <a class="scroll-cue" href="#miao-preview" aria-label={lang === "zh" ? "向下滑动浏览" : "Scroll to explore"}>
       <span>{lang === "zh" ? "向下滑动" : "Scroll"}</span>
@@ -274,10 +282,26 @@ const copy = {
     </a>
   </section>
 
-  <figure id="miao-preview" class="campaign" data-slide data-slide-label={lang === "zh" ? "实景预览" : "Preview"} data-reveal>
-    <ProductMedia src="/shots/miao.webp" alt={copy.shot} eager sizes="100vw" />
-    <figcaption>{copy.cap}</figcaption>
-  </figure>
+  <section id="miao-preview" class="wrap chapter showcase" data-slide data-slide-label={copy.cap} data-reveal>
+    <div class="showcase-media">
+      <ProductMedia
+        src="/shots/miao-session.mp4"
+        alt={copy.shot}
+        eager
+        gif
+        sizes="(max-width: 960px) 100vw, 56vw"
+      />
+    </div>
+    <div class="showcase-copy">
+      <p class="eyebrow">{copy.cap}</p>
+      <h2 class="chapter-title showcase-title">{copy.showcaseH}</h2>
+      <p class="showcase-lede">{copy.showcaseBody}</p>
+      <div class="showcase-links">
+        <a class="link" href={`${prefix}/docs/miao/guide/`}>{copy.guide}</a>
+        <a class="link" href={`${prefix}/docs/miao/comparison/`}>{copy.comparisonPage}</a>
+      </div>
+    </div>
+  </section>
 
   <section class="wrap chapter" data-slide data-slide-label={copy.pillarsLabel} data-reveal>
     <header class="chapter-head">
@@ -373,25 +397,29 @@ const copy = {
     </table>
   </section>
 
-  <section id="screens" class="wrap chapter" data-slide data-slide-label={copy.screensLabel} data-reveal>
+  <section id="screens" class="wrap chapter selection-chapter" data-slide data-slide-label={copy.screensLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.screensLabel}</p>
       <h2 class="chapter-title">{copy.screensH}</h2>
     </header>
-    <div class="shotgrid">
+    <ul class="selection">
       {
         copy.screens.map(([src, head, body]) => (
-          <figure class="scard">
-            <ProductMedia src={src} alt={body} />
-            <figcaption>
-              <b>{head}</b>
-              <span>{body}</span>
-              <a class="media-original" href={src} target="_blank" rel="noopener noreferrer">{lang === "zh" ? "放大查看" : "View full size"} ↗</a>
-            </figcaption>
-          </figure>
+          <li>
+            <a class="tile" href={src} target="_blank" rel="noopener noreferrer">
+              <span class="tile-media">
+                <ProductMedia src={src} alt={body} gif sizes="(max-width: 760px) 100vw, (max-width: 980px) 48vw, 32vw" />
+              </span>
+              <span class="tile-head">
+                <span class="tile-name">{head}</span>
+                <span class="tile-more">{copy.screenOpen}</span>
+              </span>
+              <span class="tile-line">{body}</span>
+            </a>
+          </li>
         ))
       }
-    </div>
+    </ul>
   </section>
 
   <section class="wrap chapter loop" data-slide data-slide-label={copy.loopLabel} data-reveal>

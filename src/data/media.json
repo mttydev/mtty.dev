@@ -204,5 +204,21 @@
     "poster": "/shots/mtty-panels.webp",
     "seconds": 8.5,
     "bytes": 84150
+  },
+  "/shots/mtty-splits.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/mtty-splits.webp",
+    "seconds": 5.88,
+    "bytes": 94938
+  },
+  "/shots/miao-permission.mp4": {
+    "type": "video",
+    "width": 798,
+    "height": 638,
+    "poster": "/shots/miao-permission.webp",
+    "seconds": 5.75,
+    "bytes": 62943
   }
 }

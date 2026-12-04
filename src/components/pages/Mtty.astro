@@ -4,8 +4,8 @@
 // from the mtty repository.
 import MarketingLayout from "../../layouts/MarketingLayout.astro"
 import MiaoMark from "../site/MiaoMark.astro"
+import MttyInstallCommand from "../site/MttyInstallCommand.astro"
 import ProductMedia from "../site/ProductMedia.astro"
-import ShowcaseWindow from "../site/ShowcaseWindow.astro"
 import shortcuts from "../../data/mtty-shortcuts.json"
 import { prefixFor, type Locale } from "../../i18n/routes"
 
@@ -31,6 +31,7 @@ const copy = {
     lede: "Edit beside the shell, see when an agent needs input, queue the next prompt while it works. Runs locally; never calls a model.",
     naming: "The application ships as <code>mtty</code> (called <code>miaotty</code> up to v0.0.5); the source lives in <code>mtty</code>.",
     download: "Download the preview",
+    copyLabel: "Copy command",
     installHead: "Get mtty",
     startLabel: "getting started",
     startH: "From download to your first workspace.",
@@ -41,8 +42,10 @@ const copy = {
       ["Linux", ".deb · AppImage · tar"],
       ["Windows", "MSI · zip"],
     ],
-    shot: "Current mtty workspace with a session sidebar, Markdown editor, rendered Mermaid preview and split terminal.",
-    cap: "Editor, Mermaid preview and terminal · one example workspace",
+    shot: "Current mtty workspace with a session sidebar, live coding agent session, inline diff and usage telemetry.",
+    cap: "Live workspace · mtty v0.3",
+    showcaseH: "Terminals, editor and agent states in one window.",
+    showcaseBody: "Session tabs and live agent badges on the left, GPU-rendered terminals and native Markdown/Mermaid editor in the centre, and Git, files and queues beside them.",
     preview: "<strong>Pre-release.</strong> The API is not stable yet. macOS is the primary platform; Windows and Linux are built, tested and checked on real desktops. Apple notarization and Windows MSI signing are still pending.",
     glanceLabel: "at a glance",
     glance: [
@@ -101,19 +104,14 @@ const copy = {
     ],
     screensLabel: "the screens",
     screensH: "In the real app.",
-    screensBody:
-      "Captures from the current mtty v0.3 release series, using an isolated example project: agent badges, live Markdown/Mermaid preview, inline edit review, hosts, splits and overlays. Agent-state events and edit proposals are driven through the real MTP control plane; the host addresses are examples.",
+    screenOpen: "Full ↗",
     screens: [
-      ["/shots/mtty-workspace.webp", "Tabs that know their agent", "Three example sessions with processing, awaiting and idle badges, a code change in the terminal and Git details beside it."],
-      ["/shots/mtty-editor.mp4", "Editor and live preview", "A Markdown edit updates its preview in the same workspace. Mermaid, tables and code blocks render beside the source."],
-      ["/shots/mtty-states.mp4", "Agent state, live", "Real control-plane events move the tab badge and Agent panel through processing, awaiting, error and idle."],
-      ["/shots/mtty-review.mp4", "Review an agent's edit inline", "A proposed change appears in the native editor as an undoable inline diff, then is accepted through the command palette."],
-      ["/shots/mtty-hosts.webp", "Your hosts, in the workspace", "A grouped host library with SSH destinations, jump-host configuration, file access and saved port forwards. Addresses shown are examples."],
-      ["/shots/mtty-splits.webp", "Recursive splits", "Git changes and an actual local HTTP server run side by side in one tab; both panes use the same workspace."],
-      ["/shots/mtty-palette.mp4", "Commands within reach", "Open the command palette over the current workspace: terminal, editor and agent actions in one place."],
-      ["/shots/mtty-queue.webp", "Compose and queue the next prompt", "The multi-line Composer sends directly or queues follow-up prompts while the active agent pane is processing."],
-      ["/shots/mtty-vim.webp", "Native editor with syntax folds", "The native Rust editor with tree-sitter highlighting and foldable blocks in the gutter."],
-      ["/shots/mtty-panels.mp4", "Hosts, Composer and Command Palette", "A live walkthrough of mtty's workspace overlays—SSH hosts, Composer and Command Palette—over the active terminal."],
+      ["/shots/mtty-states.mp4", "Live agent states", "Tab badges and Agent panel follow processing, awaiting, error and idle."],
+      ["/shots/mtty-editor.mp4", "Editor & preview", "Native editor with live Markdown, Mermaid and table preview side by side."],
+      ["/shots/mtty-review.mp4", "Inline edit review", "Review undoable agent edit diffs inline and accept from the palette."],
+      ["/shots/mtty-palette.mp4", "Command palette", "Reach terminals, editor panes, hosts and agent actions from one bar."],
+      ["/shots/mtty-panels.mp4", "Hosts & Composer", "Switch SSH hosts, multi-line prompt queue and workspace overlays fast."],
+      ["/shots/mtty-splits.mp4", "Recursive splits", "Split right and down to keep diffs, tests and servers side by side."],
     ],
     agentLabel: "agent state",
     agentH: "It knows what the agent in each pane is doing.",
@@ -158,6 +156,7 @@ const copy = {
     lede: "在 shell 旁编辑文件，代理需输入时可见，工作期间可预备下一条提示。本地运行，不调用模型。",
     naming: "应用以 <code>mtty</code> 的名字发布（v0.0.5 及之前名为 <code>miaotty</code>），源码在 <code>mtty</code> 仓库。",
     download: "下载预览版",
+    copyLabel: "复制命令",
     installHead: "获取 mtty",
     startLabel: "快速上手",
     startH: "从下载到第一个工作区。",
@@ -168,8 +167,10 @@ const copy = {
       ["Linux", ".deb · AppImage · tar"],
       ["Windows", "MSI · zip"],
     ],
-    shot: "当前 mtty 工作区：会话侧栏、Markdown 编辑器、Mermaid 渲染预览和分屏终端。",
-    cap: "编辑器、Mermaid 预览与终端 · 同一个示例工作区",
+    shot: "当前 mtty 工作区：多会话侧栏、实时代理会话、行内 diff 与状态面板。",
+    cap: "实时工作台 · mtty v0.3",
+    showcaseH: "终端、编辑器与代理状态，同处一窗。",
+    showcaseBody: "左侧一目了然看到每个代理的运行与待确认状态，中间是 GPU 渲染终端与原生编辑预览，右侧同步 Git、文件与提示队列。",
     preview: "<strong>预发布。</strong>API 未稳定。macOS 为主要平台；Windows 与 Linux 已构建、测试并在真实桌面验证。Apple 公证与 Windows MSI 签名尚未完成。",
     glanceLabel: "一眼看懂",
     glance: [
@@ -228,19 +229,14 @@ const copy = {
     ],
     screensLabel: "界面",
     screensH: "实景。",
-    screensBody:
-      "使用独立示例项目，从当前 mtty v0.3 版本采集：代理徽章、Markdown/Mermaid 实时预览、行内改动审阅、主机库、递归分屏和工作台面板。代理状态事件与改动提议通过真实 MTP 控制面驱动；主机地址均为示例。",
+    screenOpen: "原图 ↗",
     screens: [
-      ["/shots/mtty-workspace.webp", "知道代理状态的标签", "三个示例会话标注 processing、awaiting 与 idle；终端展示代码改动，旁边是 Git 详情。"],
-      ["/shots/mtty-editor.mp4", "编辑器与实时预览", "Markdown 改动实时更新同一工作区中的预览；Mermaid、表格和代码块直接在源码旁渲染。"],
-      ["/shots/mtty-states.mp4", "代理状态，实时变化", "真实控制面事件让标签徽章和 Agent 面板依次显示 processing、awaiting、error 与 idle。"],
-      ["/shots/mtty-review.mp4", "代理的改动，行内审阅", "拟议改动在原生编辑器中显示为可撤销的行内 diff，再通过命令面板接受。"],
-      ["/shots/mtty-hosts.webp", "主机，也在工作区里", "分组主机库展示 SSH 目标、跳板配置、文件入口和已保存的端口转发；地址都是示例。"],
-      ["/shots/mtty-splits.webp", "递归分屏", "Git 改动与实际运行的本地 HTTP 服务并排，共用同一个工作区。"],
-      ["/shots/mtty-palette.mp4", "操作，随手可达", "在当前工作区打开命令面板，终端、编辑器和代理操作都在同一个入口。"],
-      ["/shots/mtty-queue.webp", "编写并排队下一条提示", "多行 Composer 编辑器可直接发送，或在代理窗格忙碌时将后续提示排入队列。"],
-      ["/shots/mtty-vim.webp", "原生编辑器与语法折叠", "内置 Rust 编辑器提供语法高亮与行号栏代码块折叠。"],
-      ["/shots/mtty-panels.mp4", "主机库、Composer 与命令面板", "同一工作区下快速切换 SSH 主机库、Composer 提示框与命令面板的实景演示。"],
+      ["/shots/mtty-states.mp4", "代理实时状态", "标签徽章实时追踪工作、等待与出错状态。"],
+      ["/shots/mtty-editor.mp4", "编辑与实时预览", "同窗实时预览 Markdown、Mermaid 与表格。"],
+      ["/shots/mtty-review.mp4", "行内改动审阅", "行内审阅可撤销 diff，命令面板一键接受。"],
+      ["/shots/mtty-palette.mp4", "命令面板", "一个入口直达终端、编辑器、主机与代理。"],
+      ["/shots/mtty-panels.mp4", "主机库与提示框", "快速切换 SSH 主机库与多行排队提示框。"],
+      ["/shots/mtty-splits.mp4", "递归分屏工作区", "自由分屏，代码 diff、测试与服务日志并排。"],
     ],
     agentLabel: "代理状态",
     agentH: "它知道每个窗格里的代理在做什么。",
@@ -288,8 +284,10 @@ const copy = {
       </span>
     </h1>
     <p class="masthead-lede rise" style="--i:3">{copy.lede}</p>
-    <p class="fine rise" style="--i:3" set:html={copy.naming} />
-    <div class="masthead-actions rise" style="--i:4">
+    <div class="masthead-install rise" style="--i:4">
+      <MttyInstallCommand id="install-mtty-hero" lang={lang} label={copy.copyLabel} />
+    </div>
+    <div class="masthead-actions rise" style="--i:5">
       <a class="btn solid" href={RELEASES}>{copy.download}</a>
       <a class="btn" href={`${prefix}/docs/mtty/install/`}>{copy.build} <span class="arrow">↗</span></a>
     </div>
@@ -299,10 +297,26 @@ const copy = {
     </a>
   </section>
 
-  <figure id="mtty-preview" class="campaign" data-slide data-slide-label={lang === "zh" ? "实景预览" : "Preview"} data-reveal>
-    <ProductMedia src="/shots/mtty.webp" alt={copy.shot} eager sizes="100vw" />
-    <figcaption>{copy.cap}</figcaption>
-  </figure>
+  <section id="mtty-preview" class="wrap chapter showcase" data-slide data-slide-label={copy.cap} data-reveal>
+    <div class="showcase-media">
+      <ProductMedia
+        src="/shots/miao-mtty-session.mp4"
+        alt={copy.shot}
+        eager
+        gif
+        sizes="(max-width: 960px) 100vw, 56vw"
+      />
+    </div>
+    <div class="showcase-copy">
+      <p class="eyebrow">{copy.cap}</p>
+      <h2 class="chapter-title showcase-title">{copy.showcaseH}</h2>
+      <p class="showcase-lede">{copy.showcaseBody}</p>
+      <div class="showcase-links">
+        <a class="link" href={RELEASES}>{copy.download}</a>
+        <a class="link" href={`${prefix}/docs/mtty/shortcuts/`}>{copy.keysH}</a>
+      </div>
+    </div>
+  </section>
 
   <section class="wrap chapter" data-slide data-slide-label={copy.glanceLabel} data-reveal>
     <header class="chapter-head">
@@ -377,26 +391,29 @@ const copy = {
     </ul>
   </section>
 
-  <section id="screens" class="wrap chapter screens" data-slide data-slide-label={copy.screensLabel} data-reveal>
+  <section id="screens" class="wrap chapter selection-chapter screens" data-slide data-slide-label={copy.screensLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.screensLabel}</p>
       <h2 class="chapter-title">{copy.screensH}</h2>
-      <p class="chapter-lede">{copy.screensBody}</p>
     </header>
-    <div class="shotgrid">
+    <ul class="selection">
       {
         copy.screens.map(([src, head, body]) => (
-          <figure class="scard">
-            <ProductMedia src={src} alt={body} />
-            <figcaption>
-              <b>{head}</b>
-              <span>{body}</span>
-              <a class="media-original" href={src} target="_blank" rel="noopener noreferrer">{lang === "zh" ? "放大查看" : "View full size"} ↗</a>
-            </figcaption>
-          </figure>
+          <li>
+            <a class="tile" href={src} target="_blank" rel="noopener noreferrer">
+              <span class="tile-media">
+                <ProductMedia src={src} alt={body} gif sizes="(max-width: 760px) 100vw, (max-width: 980px) 48vw, 32vw" />
+              </span>
+              <span class="tile-head">
+                <span class="tile-name">{head}</span>
+                <span class="tile-more">{copy.screenOpen}</span>
+              </span>
+              <span class="tile-line">{body}</span>
+            </a>
+          </li>
         ))
       }
-    </div>
+    </ul>
   </section>
 
   <section class="wrap chapter agents" data-slide data-slide-label={copy.agentLabel} data-reveal>

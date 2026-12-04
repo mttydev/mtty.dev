@@ -1,0 +1,97 @@
+---
+// Compact tabbed command bar for the mtty hero, matching InstallCommand.astro's
+// visual grammar: build from source or fetch the latest release via GitHub CLI.
+import CopyCommand from "./CopyCommand.astro"
+import type { Locale } from "../../i18n/routes"
+
+interface Props {
+  id: string
+  lang: Locale
+  label?: string
+}
+const { id, lang, label = "Copy" } = Astro.props
+
+const SOURCE = "git clone https://github.com/mttydev/mtty.git && cd mtty && cargo run --release -p mtty-app"
+const GH_CLI = "gh release download --repo mttydev/mtty"
+---
+
+<div class="install" data-cmd-tabs>
+  <div class="tabs" role="tablist" aria-label={lang === "zh" ? "获取方式" : "Install method"} hidden>
+    <button type="button" role="tab" data-tab="gh" aria-selected="true">
+      {lang === "zh" ? "GitHub CLI 下载" : "GitHub CLI"}
+    </button>
+    <button type="button" role="tab" data-tab="source" aria-selected="false">
+      {lang === "zh" ? "源码构建" : "From source"}
+    </button>
+  </div>
+  <div class="panel" data-tab-panel="gh">
+    <p class="caption">{lang === "zh" ? "GitHub CLI 下载" : "GitHub CLI"}</p>
+    <CopyCommand id={`${id}-gh`} command={GH_CLI} label={label} />
+  </div>
+  <div class="panel" data-tab-panel="source">
+    <p class="caption">{lang === "zh" ? "源码构建" : "From source"}</p>
+    <CopyCommand id={`${id}-source`} command={SOURCE} label={label} />
+  </div>
+</div>
+
+<style>
+  .install {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tabs[hidden],
+  .panel[hidden] {
+    display: none;
+  }
+
+  .tabs button {
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--fg-faint);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 550;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .tabs button:hover {
+    color: var(--fg);
+  }
+
+  .tabs button[aria-selected="true"] {
+    color: var(--fg);
+    box-shadow: inset 0 -1px 0 var(--fg);
+  }
+
+  .panel {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .caption {
+    margin: 0;
+    color: var(--fg-faint);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 550;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  [data-cmd-tabs][data-ready] .caption {
+    display: none;
+  }
+</style>

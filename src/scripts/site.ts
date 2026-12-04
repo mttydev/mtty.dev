@@ -151,6 +151,20 @@ for (const install of document.querySelectorAll<HTMLElement>("[data-install]")) 
   select(windows ? "windows" : "unix")
 }
 
+// Generic tabbed command bars (e.g. mtty hero source / CLI commands).
+for (const group of document.querySelectorAll<HTMLElement>("[data-cmd-tabs]")) {
+  const tabs = group.querySelectorAll<HTMLButtonElement>("[data-tab]")
+  const select = (key: string) => {
+    for (const tab of tabs) tab.setAttribute("aria-selected", String(tab.dataset.tab === key))
+    for (const panel of group.querySelectorAll<HTMLElement>("[data-tab-panel]"))
+      panel.hidden = panel.dataset.tabPanel !== key
+  }
+  for (const tab of tabs) tab.addEventListener("click", () => select(tab.dataset.tab ?? "source"))
+  group.querySelector<HTMLElement>("[role=tablist]")?.removeAttribute("hidden")
+  group.dataset.ready = ""
+  select(tabs[0]?.dataset.tab ?? "source")
+}
+
 // The theme switch writes the same key Starlight uses, so the choice carries
 // into the documentation and back.
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
