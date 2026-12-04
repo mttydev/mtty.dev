@@ -30,7 +30,7 @@ if (progress) {
 
 if (targets.length > 0 && "IntersectionObserver" in window) {
   const pending = Array.from(targets).filter(
-    (target) => target.getBoundingClientRect().top > window.innerHeight * 0.85,
+    (target) => target.getBoundingClientRect().top > window.innerHeight * 0.88,
   )
 
   if (pending.length > 0) {
@@ -44,17 +44,78 @@ if (targets.length > 0 && "IntersectionObserver" in window) {
           observer.unobserve(entry.target)
         }
       },
-      // A little way in, so nothing flickers at the very bottom edge.
-      { rootMargin: "0px 0px -10% 0px" },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
     )
 
     for (const target of pending) observer.observe(target)
 
-    // Backstop for the case where the observer is present but never reports.
+    // Backstop for tall viewports or environments where IO never fires.
     setTimeout(() => {
-      for (const target of pending) target.classList.add("is-revealed")
-    }, 2500)
+      for (const target of pending) {
+        if (target.getBoundingClientRect().top < window.innerHeight) {
+          target.classList.add("is-revealed")
+        }
+      }
+    }, 1800)
   }
+}
+
+// Slide-by-slide navigation rail for pages marked with [data-slide].
+const slides = Array.from(document.querySelectorAll<HTMLElement>("[data-slide]"))
+if (slides.length > 1) {
+  const rail = document.createElement("nav")
+  rail.className = "slide-rail"
+  rail.setAttribute("aria-label", document.documentElement.lang === "zh-CN" ? "页面章节导航" : "Page sections")
+
+  const dots = slides.map((slide, index) => {
+    const label = slide.dataset.slideLabel ?? `${index + 1}`
+    const btn = document.createElement("button")
+    btn.type = "button"
+    btn.className = "slide-dot"
+    btn.setAttribute("aria-label", label)
+    if (index === 0) btn.setAttribute("aria-current", "true")
+    const tip = document.createElement("span")
+    tip.className = "slide-dot-label"
+    tip.textContent = label
+    btn.appendChild(tip)
+    btn.addEventListener("click", () => {
+      slide.scrollIntoView({ behavior: "smooth", block: "start" })
+    })
+    rail.appendChild(btn)
+    return btn
+  })
+
+  document.body.appendChild(rail)
+
+  const setActive = (index: number) => {
+    for (let i = 0; i < dots.length; i++) {
+      if (i === index) dots[i].setAttribute("aria-current", "true")
+      else dots[i].removeAttribute("aria-current")
+    }
+    const tone = slides[index]?.dataset.slideTone
+    if (tone === "dark") rail.dataset.railTone = "dark"
+    else delete rail.dataset.railTone
+  }
+
+  let railFrame = 0
+  const syncRail = () => {
+    railFrame = 0
+    const anchor = window.innerHeight * 0.42
+    let active = 0
+    for (let i = 0; i < slides.length; i++) {
+      const rect = slides[i].getBoundingClientRect()
+      if (rect.top <= anchor) active = i
+    }
+    setActive(active)
+  }
+
+  const requestRail = () => {
+    if (!railFrame) railFrame = requestAnimationFrame(syncRail)
+  }
+
+  addEventListener("scroll", requestRail, { passive: true })
+  addEventListener("resize", requestRail)
+  syncRail()
 }
 
 // Copy buttons next to commands. The command text is read from the element the

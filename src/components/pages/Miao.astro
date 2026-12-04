@@ -253,7 +253,7 @@ const copy = {
 ---
 
 <MarketingLayout lang={lang} title={copy.title} description={copy.description}>
-  <section class="masthead">
+  <section class="masthead" data-slide data-slide-label="miao">
     <p class="kicker rise" style="--i:0"><MiaoMark size={26} /><b>miao</b> · {copy.kind}</p>
     <h1 class="slogan" aria-label={`${copy.h1a} ${copy.h1b} ${copy.h1c} ${copy.h1d}`}>
       <span class="hl" style="--line:0" aria-hidden="true">
@@ -268,14 +268,18 @@ const copy = {
       <a class="btn solid" href="#install">{copy.installHead}</a>
       <a class="btn" href={`${prefix}/docs/miao/guide/`}>{copy.guide} <span class="arrow">→</span></a>
     </div>
+    <a class="scroll-cue" href="#miao-preview" aria-label={lang === "zh" ? "向下滑动浏览" : "Scroll to explore"}>
+      <span>{lang === "zh" ? "向下滑动" : "Scroll"}</span>
+      <span class="scroll-cue-line" aria-hidden="true"></span>
+    </a>
   </section>
 
-  <figure class="campaign" data-reveal>
+  <figure id="miao-preview" class="campaign" data-slide data-slide-label={lang === "zh" ? "实景预览" : "Preview"} data-reveal>
     <ProductMedia src="/shots/miao.webp" alt={copy.shot} eager sizes="100vw" />
     <figcaption>{copy.cap}</figcaption>
   </figure>
 
-  <section class="wrap chapter" data-reveal>
+  <section class="wrap chapter" data-slide data-slide-label={copy.pillarsLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.pillarsLabel}</p>
     </header>
@@ -291,7 +295,7 @@ const copy = {
     </ol>
   </section>
 
-  <section class="wrap chapter steer" data-reveal>
+  <section class="wrap chapter steer" data-slide data-slide-label={copy.steerLabel} data-reveal>
     <div class="steer-copy">
       <p class="eyebrow">{copy.steerLabel}</p>
       <h2 class="chapter-title">{copy.steerH}</h2>
@@ -324,7 +328,7 @@ const copy = {
     </ol>
   </section>
 
-  <section class="wrap chapter" data-reveal>
+  <section class="wrap chapter" data-slide data-slide-label={copy.whyH} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.whyLabel}</p>
       <h2 class="chapter-title">{copy.whyH}</h2>
@@ -347,7 +351,7 @@ const copy = {
     </div>
   </section>
 
-  <section class="wrap chapter split" data-reveal>
+  <section class="wrap chapter split" data-slide data-slide-label={copy.dailyLabel} data-reveal>
     <header class="chapter-head start sticky">
       <p class="eyebrow">{copy.dailyLabel}</p>
       <h2 class="chapter-title">{copy.dailyH}</h2>
@@ -369,7 +373,7 @@ const copy = {
     </table>
   </section>
 
-  <section id="screens" class="wrap chapter" data-reveal>
+  <section id="screens" class="wrap chapter" data-slide data-slide-label={copy.screensLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.screensLabel}</p>
       <h2 class="chapter-title">{copy.screensH}</h2>
@@ -390,7 +394,7 @@ const copy = {
     </div>
   </section>
 
-  <section class="wrap chapter loop" data-reveal>
+  <section class="wrap chapter loop" data-slide data-slide-label={copy.loopLabel} data-reveal>
     <div>
       <p class="eyebrow">{copy.loopLabel}</p>
       <h2 class="chapter-title">{copy.loopH}</h2>
@@ -405,7 +409,7 @@ const copy = {
 {"}"}</code></pre>
   </section>
 
-  <section class="wrap chapter" data-reveal>
+  <section class="wrap chapter" data-slide data-slide-label={copy.sandboxLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.sandboxLabel}</p>
       <h2 class="chapter-title">{copy.sandboxH}</h2>
@@ -424,7 +428,7 @@ const copy = {
     <p class="fine note">{copy.sandboxFine}</p>
   </section>
 
-  <section class="wrap chapter split" data-reveal>
+  <section class="wrap chapter split" data-slide data-slide-label={copy.statusLabel} data-reveal>
     <header class="chapter-head start sticky">
       <p class="eyebrow">{copy.statusLabel}</p>
       <h2 class="chapter-title">{copy.statusH}</h2>
@@ -446,7 +450,7 @@ const copy = {
     </table>
   </section>
 
-  <section class="wrap chapter start" data-reveal>
+  <section class="wrap chapter start" data-slide data-slide-label={copy.startLabel} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.startLabel}</p>
       <h2 class="chapter-title">{copy.startH}</h2>
@@ -464,7 +468,7 @@ const copy = {
     <p class="fine" set:html={copy.startFine} />
   </section>
 
-  <section class="wrap chapter end" id="install" data-reveal>
+  <section class="wrap chapter end" id="install" data-slide data-slide-label={copy.installHead} data-reveal>
     <header class="chapter-head">
       <p class="eyebrow">{copy.installHead}</p>
       <h2 class="chapter-title">{copy.endH}</h2>
