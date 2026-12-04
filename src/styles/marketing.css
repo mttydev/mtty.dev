@@ -586,12 +586,15 @@ kbd {
  * That script hands out .reveal-pending itself, and only to elements below the
  * fold when it ran, so this file never hides anything on its own. The section
  * fades as a block; its contents drift up a little later, one after another. */
-.reveal-pending {
+/* Keep container opacity at 1 for slide/chapter sections so Chromium never
+   allocates a full-viewport offscreen RenderPass multiplying parent × child
+   opacity; only leaf reveal targets (e.g. footer motto) fade as a block. */
+.reveal-pending:not([data-slide]) {
   opacity: 0;
   transition: opacity 420ms var(--ease);
 }
 
-.reveal-pending.is-revealed {
+.reveal-pending:not([data-slide]).is-revealed {
   opacity: 1;
 }
 
@@ -1113,13 +1116,13 @@ kbd {
 
 @media (min-width: 981px) and (min-height: 680px) {
   html:has([data-slide]) {
-    scroll-snap-type: y proximity;
+    scroll-snap-type: y mandatory;
     scroll-padding-top: 76px;
   }
 
   [data-slide] {
     scroll-snap-align: start;
-    scroll-snap-stop: normal;
+    scroll-snap-stop: always;
     min-height: calc(100svh - 76px);
     box-sizing: border-box;
     contain: layout style;
@@ -1319,7 +1322,9 @@ kbd {
   }
 }
 
-/* Choreographed staggered entrance animations across slides */
+/* Choreographed staggered entrance animations across slides: pre-promote only
+   while pending so frame 1 never stalls on layer allocation, and release GPU
+   layers once revealed. */
 .reveal-pending .chapter-head > *,
 .reveal-pending .showcase-copy > *,
 .reveal-pending .beyond-copy > *,
@@ -1330,8 +1335,9 @@ kbd {
 .reveal-pending .end-links,
 .reveal-pending .account-actions {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  transition: opacity 480ms var(--ease), transform 520ms var(--ease);
+  transform: translate3d(0, 14px, 0);
+  will-change: transform, opacity;
+  transition: opacity 420ms var(--ease), transform 460ms var(--ease);
 }
 
 .reveal-pending .showcase-media,
@@ -1341,9 +1347,10 @@ kbd {
 .reveal-pending .agents-side,
 .reveal-pending .spec {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  transition: opacity 520ms var(--ease), transform 560ms var(--ease);
-  transition-delay: 70ms;
+  transform: translate3d(0, 14px, 0);
+  will-change: transform, opacity;
+  transition: opacity 440ms var(--ease), transform 480ms var(--ease);
+  transition-delay: 50ms;
 }
 
 .reveal-pending .selection > li,
@@ -1356,8 +1363,9 @@ kbd {
 .reveal-pending .keygrid > div,
 .reveal-pending .sandbox-row {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  transition: opacity 460ms var(--ease), transform 520ms var(--ease);
+  transform: translate3d(0, 14px, 0);
+  will-change: transform, opacity;
+  transition: opacity 400ms var(--ease), transform 450ms var(--ease);
 }
 
 .reveal-pending.is-revealed .chapter-head > *,
@@ -1385,7 +1393,7 @@ kbd {
 .reveal-pending.is-revealed .keygrid > div,
 .reveal-pending.is-revealed .sandbox-row {
   opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0);
 }
 
 .reveal-pending.is-revealed .chapter-head > *:nth-child(2),

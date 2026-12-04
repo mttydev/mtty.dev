@@ -41,15 +41,23 @@ if (targets.length > 0 && "IntersectionObserver" in window) {
   if (pending.length > 0) {
     for (const target of pending) target.classList.add("reveal-pending")
 
+    const reveal = (el: Element) => {
+      el.classList.add("is-revealed")
+      // Release will-change GPU layers once the entrance transition finishes.
+      setTimeout(() => {
+        el.classList.remove("reveal-pending", "is-revealed")
+      }, 900)
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
-          entry.target.classList.add("is-revealed")
+          reveal(entry.target)
           observer.unobserve(entry.target)
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0.08 },
     )
 
     for (const target of pending) observer.observe(target)
@@ -58,10 +66,10 @@ if (targets.length > 0 && "IntersectionObserver" in window) {
     setTimeout(() => {
       for (const target of pending) {
         if (target.getBoundingClientRect().top < window.innerHeight) {
-          target.classList.add("is-revealed")
+          reveal(target)
         }
       }
-    }, 1800)
+    }, 1500)
   }
 }
 
@@ -139,22 +147,40 @@ for (const cue of document.querySelectorAll<HTMLAnchorElement>(".scroll-cue")) {
   })
 }
 
-// Pause off-screen looping demo videos so Chromium never decodes 7+ H.264
-// streams while the visitor is scrolling other sections.
+// Pause off-screen looping demo videos and defer starting newly visible videos
+// until after the slide's entrance animation finishes so H.264 decoder startup
+// never stalls the reveal transition frames.
 const loopingVideos = Array.from(document.querySelectorAll<HTMLVideoElement>("video[autoplay]"))
 if (loopingVideos.length > 0 && "IntersectionObserver" in window) {
+  const playTimers = new WeakMap<HTMLVideoElement, number>()
+  for (const video of loopingVideos) {
+    if (video.getBoundingClientRect().top >= window.innerHeight) {
+      video.pause()
+    }
+  }
   const videoObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         const video = entry.target as HTMLVideoElement
+        const existing = playTimers.get(video)
+        if (existing !== undefined) {
+          clearTimeout(existing)
+          playTimers.delete(video)
+        }
         if (entry.isIntersecting) {
-          void video.play().catch(() => {})
+          const slide = video.closest<HTMLElement>("[data-reveal]")
+          const delay = slide?.classList.contains("reveal-pending") ? 520 : 120
+          const timer = window.setTimeout(() => {
+            playTimers.delete(video)
+            void video.play().catch(() => {})
+          }, delay)
+          playTimers.set(video, timer)
         } else if (!video.paused) {
           video.pause()
         }
       }
     },
-    { rootMargin: "120px 0px" },
+    { threshold: 0.15 },
   )
   for (const video of loopingVideos) videoObserver.observe(video)
 }
