@@ -418,29 +418,6 @@ const copy = {
     margin-top: 28px;
   }
 
-  /* The page's reveal is a pull-down: every chapter starts just above its
-     resting place and settles down as it enters, so the first screen stays
-     focused on type, install command and actions. */
-  .chapter.reveal-pending,
-  .beyond.reveal-pending {
-    transform: translateY(-28px);
-    transition:
-      opacity 900ms var(--ease),
-      transform 900ms var(--ease);
-  }
-
-  .chapter.reveal-pending.is-revealed,
-  .beyond.reveal-pending.is-revealed {
-    transform: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .chapter.reveal-pending,
-    .beyond.reveal-pending {
-      transform: none;
-    }
-  }
-
   /* --- Chapters ------------------------------------------------------------ */
 
   .chapter {
