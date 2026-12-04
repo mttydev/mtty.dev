@@ -1,13 +1,21 @@
 ---
-// miao's mark: the cat portrait with its vermilion hat band and smoothly
-// glancing pupils. Dark mode swaps to the light-ink base so lines invert cleanly
-// while the vermilion hat band keeps its hue.
+// miao's mark: layered from the hand-drawn cat portrait so the pupils glance,
+// both ears twitch, and a gust occasionally lifts the top hat into mid-air —
+// prompting a wide-eyed surprised "O" before the hat floats gently back down.
+// Dark mode swaps to the light-ink layers while keeping the vermilion hat band.
 interface Props {
   size?: number
   tone?: "auto" | "dark"
 }
 const { size = 32, tone = "auto" } = Astro.props
-const uid = `miao-eyes-${Math.random().toString(36).slice(2, 8)}`
+const uid = `miao-mark-${Math.random().toString(36).slice(2, 8)}`
+
+const parts = [
+  { key: "ear-l", src: "cat-ear-l" },
+  { key: "ear-r", src: "cat-ear-r" },
+  { key: "head", src: "cat-head" },
+  { key: "smile", src: "cat-smile" },
+] as const
 ---
 
 <span
@@ -16,26 +24,31 @@ const uid = `miao-eyes-${Math.random().toString(36).slice(2, 8)}`
   aria-hidden="true"
 >
   {
-    tone === "auto" && (
-      <img
-        class="mark-base mark-light"
-        src="/miao/mark-base.png"
-        width={size}
-        height={size}
-        alt=""
-        decoding="async"
-      />
-    )
+    parts.map((part) => (
+      <span class={`mark-part mark-${part.key}`}>
+        {tone === "auto" && (
+          <img
+            class="mark-img mark-light"
+            src={`/miao/${part.src}.png`}
+            width={size}
+            height={size}
+            alt=""
+            decoding="async"
+          />
+        )}
+        <img
+          class="mark-img mark-dark"
+          src={`/miao/${part.src}-dark.png`}
+          width={size}
+          height={size}
+          alt=""
+          decoding="async"
+        />
+      </span>
+    ))
   }
-  <img
-    class="mark-base mark-dark"
-    src="/miao/mark-base-dark.png"
-    width={size}
-    height={size}
-    alt=""
-    decoding="async"
-  />
-  <svg class="mark-pupils" viewBox="0 0 512 512" width={size} height={size}>
+
+  <svg class="mark-fx" viewBox="0 0 512 512" width={size} height={size}>
     <defs>
       <clipPath id={`${uid}-l`}>
         <ellipse cx="226" cy="292.5" rx="20.5" ry="26.8" transform="rotate(-11 226 292.5)"></ellipse>
@@ -44,34 +57,84 @@ const uid = `miao-eyes-${Math.random().toString(36).slice(2, 8)}`
         <ellipse cx="300.5" cy="279" rx="20.8" ry="33.8" transform="rotate(8.5 300.5 279)"></ellipse>
       </clipPath>
     </defs>
+
     <g clip-path={`url(#${uid}-l)`}>
       <ellipse class="pupil" cx="226" cy="292.5" rx="11.5" ry="14.5"></ellipse>
     </g>
     <g clip-path={`url(#${uid}-r)`}>
       <ellipse class="pupil" cx="300.5" cy="279" rx="12" ry="15.5"></ellipse>
     </g>
+
+    <ellipse
+      class="mouth-o"
+      cx="264"
+      cy="390"
+      rx="18"
+      ry="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="10.5"
+    ></ellipse>
+
+    <g class="surprise-ticks" stroke="currentColor" stroke-width="9" stroke-linecap="round">
+      <line x1="154" y1="120" x2="174" y2="142"></line>
+      <line x1="184" y1="104" x2="192" y2="132"></line>
+    </g>
   </svg>
+
+  <span class="mark-part mark-hat">
+    {
+      tone === "auto" && (
+        <img
+          class="mark-img mark-light"
+          src="/miao/cat-hat.png"
+          width={size}
+          height={size}
+          alt=""
+          decoding="async"
+        />
+      )
+    }
+    <img
+      class="mark-img mark-dark"
+      src="/miao/cat-hat-dark.png"
+      width={size}
+      height={size}
+      alt=""
+      decoding="async"
+    />
+  </span>
 </span>
 
 <style>
   .miao-mark {
+    --mark-cycle: 11s;
     position: relative;
     display: inline-block;
     flex: none;
     width: var(--mark-size, 32px);
     height: var(--mark-size, 32px);
     color: #131317;
+    overflow: visible;
   }
 
-  .mark-base,
-  .mark-pupils {
+  .mark-part,
+  .mark-img,
+  .mark-fx {
     position: absolute;
     inset: 0;
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
     pointer-events: none;
+  }
+
+  .mark-img {
+    object-fit: contain;
+  }
+
+  .mark-fx {
+    overflow: visible;
   }
 
   .mark-dark {
@@ -98,35 +161,290 @@ const uid = `miao-eyes-${Math.random().toString(36).slice(2, 8)}`
     display: block;
   }
 
-  .pupil {
-    fill: currentColor;
-    animation: miao-glance 4.6s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;
+  /* Left & right ears pivot cleanly from their attachment midpoint behind the head ring. */
+  .mark-ear-l {
+    transform-origin: 28.35% 47.7%;
+    animation: miao-ear-l var(--mark-cycle) ease-in-out infinite;
     will-change: transform;
   }
 
-  @keyframes miao-glance {
+  .mark-ear-r {
+    transform-origin: 74.46% 47.29%;
+    animation: miao-ear-r var(--mark-cycle) ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .mark-hat {
+    transform-origin: 51% 31%;
+    animation: miao-hat var(--mark-cycle) ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .mark-smile {
+    animation: miao-smile var(--mark-cycle) linear infinite;
+    will-change: opacity;
+  }
+
+  .pupil {
+    fill: currentColor;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: miao-pupil var(--mark-cycle) ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .mouth-o {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: miao-mouth-o var(--mark-cycle) ease-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .surprise-ticks {
+    transform-box: fill-box;
+    transform-origin: bottom right;
+    opacity: 0;
+    animation: miao-surprise var(--mark-cycle) ease-out infinite;
+    will-change: transform, opacity;
+  }
+
+  /* 11s choreographed loop:
+     0-38%  curious eye glances + alternating left/right ear twitches
+     40-58% breeze lifts hat into mid-air with gentle float wobble
+     43-65% surprised reaction (wide eyes tracking hat, "O" mouth, flared ears, ticks)
+     58-72% hat drifts gently back in a soft arc and settles onto the head
+     72-100% happy smile and calm glance back to loop start */
+
+  @keyframes miao-pupil {
     0%,
-    14% {
-      transform: translateX(-10px);
+    11% {
+      transform: translate(-10px, 0px) scale(1);
     }
-    28%,
-    46% {
-      transform: translateX(10px);
+    19%,
+    31% {
+      transform: translate(10px, 0px) scale(1);
     }
-    58%,
-    68% {
-      transform: translateX(0px);
+    36%,
+    40% {
+      transform: translate(0px, 0px) scale(1);
     }
-    82%,
+    44% {
+      transform: translate(6px, -11px) scale(0.8);
+    }
+    51% {
+      transform: translate(8px, -13px) scale(0.78);
+    }
+    57% {
+      transform: translate(5px, -12px) scale(0.8);
+    }
+    63% {
+      transform: translate(1px, -6px) scale(0.92);
+    }
+    68%,
+    82% {
+      transform: translate(0px, 0px) scale(1);
+    }
+    90%,
     100% {
-      transform: translateX(-10px);
+      transform: translate(-10px, 0px) scale(1);
+    }
+  }
+
+  @keyframes miao-ear-l {
+    0%,
+    10% {
+      transform: rotate(0deg);
+    }
+    12% {
+      transform: rotate(-10.5deg);
+    }
+    14% {
+      transform: rotate(2.5deg);
+    }
+    16% {
+      transform: rotate(-6.5deg);
+    }
+    18.5%,
+    41% {
+      transform: rotate(0deg);
+    }
+    44% {
+      transform: rotate(-10deg);
+    }
+    49% {
+      transform: rotate(-6.5deg);
+    }
+    54% {
+      transform: rotate(-9.5deg);
+    }
+    63% {
+      transform: rotate(-4.5deg);
+    }
+    68% {
+      transform: rotate(3deg);
+    }
+    71.5%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes miao-ear-r {
+    0%,
+    24% {
+      transform: rotate(0deg);
+    }
+    26% {
+      transform: rotate(10.5deg);
+    }
+    28% {
+      transform: rotate(-2.5deg);
+    }
+    30% {
+      transform: rotate(6.5deg);
+    }
+    32.5%,
+    41% {
+      transform: rotate(0deg);
+    }
+    44% {
+      transform: rotate(10.5deg);
+    }
+    50% {
+      transform: rotate(7deg);
+    }
+    55% {
+      transform: rotate(10deg);
+    }
+    63% {
+      transform: rotate(5deg);
+    }
+    68% {
+      transform: rotate(-3deg);
+    }
+    71.5%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes miao-hat {
+    0%,
+    40% {
+      transform: translate(0%, 0%) rotate(0deg);
+    }
+    43% {
+      transform: translate(3.5%, -7.5%) rotate(9deg);
+    }
+    48% {
+      transform: translate(9%, -17.5%) rotate(18deg);
+    }
+    52.5% {
+      transform: translate(11.5%, -20%) rotate(12deg);
+    }
+    57% {
+      transform: translate(7.5%, -17%) rotate(20deg);
+    }
+    62.5% {
+      transform: translate(-2%, -5%) rotate(-6deg);
+    }
+    67% {
+      transform: translate(0%, 1.4%) rotate(1.8deg);
+    }
+    70.5%,
+    100% {
+      transform: translate(0%, 0%) rotate(0deg);
+    }
+  }
+
+  @keyframes miao-smile {
+    0%,
+    41.5% {
+      opacity: 1;
+    }
+    43%,
+    63.5% {
+      opacity: 0;
+    }
+    65.5%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes miao-mouth-o {
+    0%,
+    41.5% {
+      opacity: 0;
+      transform: scale(0.45);
+    }
+    44% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+    47%,
+    60% {
+      opacity: 1;
+      transform: scale(0.98);
+    }
+    63% {
+      opacity: 1;
+      transform: scale(0.92);
+    }
+    65.5%,
+    100% {
+      opacity: 0;
+      transform: scale(0.45);
+    }
+  }
+
+  @keyframes miao-surprise {
+    0%,
+    42% {
+      opacity: 0;
+      transform: translate(6px, 8px) scale(0.55);
+    }
+    44.5% {
+      opacity: 1;
+      transform: translate(0px, 0px) scale(1.04);
+    }
+    54% {
+      opacity: 1;
+      transform: translate(-1px, -1px) scale(1);
+    }
+    58.5%,
+    100% {
+      opacity: 0;
+      transform: translate(-4px, -5px) scale(0.92);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pupil {
+    .mark-ear-l,
+    .mark-ear-r,
+    .mark-hat,
+    .mark-smile,
+    .pupil,
+    .mouth-o,
+    .surprise-ticks {
       animation: none;
-      transform: translateX(0px);
+    }
+
+    .mark-ear-l,
+    .mark-ear-r,
+    .mark-hat,
+    .pupil {
+      transform: none;
+    }
+
+    .mark-smile {
+      opacity: 1;
+    }
+
+    .mouth-o,
+    .surprise-ticks {
+      opacity: 0;
     }
   }
 </style>
