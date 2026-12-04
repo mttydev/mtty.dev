@@ -104,3 +104,48 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-t
     }
   })
 }
+
+// Region edition preview menu (Global / China Mainland). The China Mainland
+// domain is pending ICP filing, so selecting it previews the notice inline
+// while keeping the current Global edition active.
+for (const menu of document.querySelectorAll<HTMLElement>("[data-region-menu]")) {
+  const trigger = menu.querySelector<HTMLButtonElement>("[data-region-trigger]")
+  const panel = menu.querySelector<HTMLElement>("[data-region-panel]")
+  const note = menu.querySelector<HTMLElement>("[data-region-note]")
+  const options = menu.querySelectorAll<HTMLButtonElement>("[data-region-choice]")
+  if (!trigger || !panel) continue
+
+  const setOpen = (open: boolean) => {
+    panel.hidden = !open
+    trigger.setAttribute("aria-expanded", String(open))
+    if (!open && note) note.hidden = true
+  }
+
+  trigger.addEventListener("click", (event) => {
+    event.stopPropagation()
+    setOpen(Boolean(panel.hidden))
+  })
+
+  for (const option of options) {
+    option.addEventListener("click", () => {
+      const choice = option.dataset.regionChoice
+      if (choice === "cn") {
+        if (note) note.hidden = false
+        return
+      }
+      if (note) note.hidden = true
+      setOpen(false)
+    })
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!panel.hidden && !menu.contains(event.target as Node)) setOpen(false)
+  })
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) {
+      setOpen(false)
+      trigger.focus()
+    }
+  })
+}
