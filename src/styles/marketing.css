@@ -1324,9 +1324,9 @@ kbd {
 
 /* Choreographed staggered entrance animations across slides: pre-promote only
    while pending so frame 1 never stalls on layer allocation, and release GPU
-   layers once revealed. */
+   layers once revealed. Uses crisp GPU-only translate3d + opacity with bold
+   travel so each slide visibly assembles as you arrive. */
 .reveal-pending .chapter-head > *,
-.reveal-pending .showcase-copy > *,
 .reveal-pending .beyond-copy > *,
 .reveal-pending .steer-copy > *,
 .reveal-pending .agents-copy > *,
@@ -1335,22 +1335,44 @@ kbd {
 .reveal-pending .end-links,
 .reveal-pending .account-actions {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 38px, 0);
   will-change: transform, opacity;
-  transition: opacity 420ms var(--ease), transform 460ms var(--ease);
+  transition:
+    opacity 640ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.reveal-pending .showcase-media,
+.reveal-pending .showcase-media {
+  opacity: 0;
+  transform: translate3d(-36px, 24px, 0);
+  will-change: transform, opacity;
+  transition:
+    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 760ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 60ms;
+}
+
+.reveal-pending .showcase-copy > * {
+  opacity: 0;
+  transform: translate3d(28px, 24px, 0);
+  will-change: transform, opacity;
+  transition:
+    opacity 640ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .reveal-pending .transcript,
 .reveal-pending .codeblock,
 .reveal-pending .stack,
 .reveal-pending .agents-side,
 .reveal-pending .spec {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 38px, 0);
   will-change: transform, opacity;
-  transition: opacity 440ms var(--ease), transform 480ms var(--ease);
-  transition-delay: 50ms;
+  transition:
+    opacity 660ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 740ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 110ms;
 }
 
 .reveal-pending .selection > li,
@@ -1363,9 +1385,11 @@ kbd {
 .reveal-pending .keygrid > div,
 .reveal-pending .sandbox-row {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 44px, 0) scale(0.96);
   will-change: transform, opacity;
-  transition: opacity 400ms var(--ease), transform 450ms var(--ease);
+  transition:
+    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-pending.is-revealed .chapter-head > *,
@@ -1402,7 +1426,7 @@ kbd {
 .reveal-pending.is-revealed .steer-copy > *:nth-child(2),
 .reveal-pending.is-revealed .agents-copy > *:nth-child(2),
 .reveal-pending.is-revealed .engine-copy > *:nth-child(2) {
-  transition-delay: 80ms;
+  transition-delay: 110ms;
 }
 
 .reveal-pending.is-revealed .chapter-head > *:nth-child(3),
@@ -1411,21 +1435,21 @@ kbd {
 .reveal-pending.is-revealed .steer-copy > *:nth-child(3),
 .reveal-pending.is-revealed .agents-copy > *:nth-child(3),
 .reveal-pending.is-revealed .engine-copy > *:nth-child(3) {
-  transition-delay: 160ms;
+  transition-delay: 210ms;
 }
 
 .reveal-pending.is-revealed .showcase-copy > *:nth-child(4),
 .reveal-pending.is-revealed .engine-copy > *:nth-child(4) {
-  transition-delay: 240ms;
+  transition-delay: 300ms;
 }
 
 .reveal-pending.is-revealed .end-install {
-  transition-delay: 110ms;
+  transition-delay: 130ms;
 }
 
 .reveal-pending.is-revealed .end-links,
 .reveal-pending.is-revealed .account-actions {
-  transition-delay: 180ms;
+  transition-delay: 230ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(1),
@@ -1437,7 +1461,7 @@ kbd {
 .reveal-pending.is-revealed .meters > .meter:nth-child(1),
 .reveal-pending.is-revealed .keygrid > div:nth-child(1),
 .reveal-pending.is-revealed .sandbox-row:nth-child(1) {
-  transition-delay: 40ms;
+  transition-delay: 80ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(2),
@@ -1449,7 +1473,7 @@ kbd {
 .reveal-pending.is-revealed .meters > .meter:nth-child(2),
 .reveal-pending.is-revealed .keygrid > div:nth-child(2),
 .reveal-pending.is-revealed .sandbox-row:nth-child(2) {
-  transition-delay: 85ms;
+  transition-delay: 160ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(3),
@@ -1461,7 +1485,7 @@ kbd {
 .reveal-pending.is-revealed .meters > .meter:nth-child(3),
 .reveal-pending.is-revealed .keygrid > div:nth-child(3),
 .reveal-pending.is-revealed .sandbox-row:nth-child(3) {
-  transition-delay: 130ms;
+  transition-delay: 240ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(4),
@@ -1470,24 +1494,24 @@ kbd {
 .reveal-pending.is-revealed .ws > li:nth-child(4),
 .reveal-pending.is-revealed .meters > .meter:nth-child(4),
 .reveal-pending.is-revealed .keygrid > div:nth-child(4) {
-  transition-delay: 175ms;
+  transition-delay: 320ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(5),
 .reveal-pending.is-revealed .ws > li:nth-child(5),
 .reveal-pending.is-revealed .keygrid > div:nth-child(5) {
-  transition-delay: 220ms;
+  transition-delay: 400ms;
 }
 
 .reveal-pending.is-revealed .selection > li:nth-child(6),
 .reveal-pending.is-revealed .ws > li:nth-child(6),
 .reveal-pending.is-revealed .keygrid > div:nth-child(6) {
-  transition-delay: 265ms;
+  transition-delay: 480ms;
 }
 
 .reveal-pending.is-revealed .ws > li:nth-child(n + 7),
 .reveal-pending.is-revealed .keygrid > div:nth-child(n + 7) {
-  transition-delay: 300ms;
+  transition-delay: 540ms;
 }
 
 /* --- Shared hero install, left-demo showcase & 2x3 GIF grid -------------- */

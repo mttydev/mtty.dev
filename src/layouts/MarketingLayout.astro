@@ -95,6 +95,11 @@ const ogImage = new URL(`/og/${card ?? (route === "" ? "home" : route)}-${lang}.
       } catch {
         document.documentElement.dataset.theme = "light"
       }
+      // Slide-based marketing pages always start at Slide 1 on reload unless
+      // an explicit anchor hash was requested.
+      if (!location.hash && "scrollRestoration" in history) {
+        history.scrollRestoration = "manual"
+      }
     </script>
   </head>
   <body>

@@ -7,6 +7,16 @@
 
 const targets = document.querySelectorAll<HTMLElement>("[data-reveal]")
 
+// Always start slide-based pages at the first slide after a reload unless the
+// URL explicitly targets an in-page anchor hash.
+if (!location.hash && document.querySelector("[data-slide]")) {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual"
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" })
+  addEventListener("pageshow", () => {
+    if (!location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" })
+  })
+}
+
 // The hairline under the header is the page's reading progress. It is updated
 // in a frame callback so a fast scroll cannot queue a write per event.
 const progress = document.querySelector<HTMLElement>(".scroll-progress")
@@ -43,10 +53,10 @@ if (targets.length > 0 && "IntersectionObserver" in window) {
 
     const reveal = (el: Element) => {
       el.classList.add("is-revealed")
-      // Release will-change GPU layers once the entrance transition finishes.
+      // Release will-change GPU layers once all staggered children settle.
       setTimeout(() => {
         el.classList.remove("reveal-pending", "is-revealed")
-      }, 900)
+      }, 1400)
     }
 
     const observer = new IntersectionObserver(
@@ -57,19 +67,22 @@ if (targets.length > 0 && "IntersectionObserver" in window) {
           observer.unobserve(entry.target)
         }
       },
-      { threshold: 0.08 },
+      // Trigger only once the slide has entered the lower quarter of the
+      // viewport so the entrance animation plays right as you land on the
+      // page, while still firing reliably on tall sections and mobile.
+      { threshold: 0, rootMargin: "0px 0px -26% 0px" },
     )
 
     for (const target of pending) observer.observe(target)
 
-    // Backstop for tall viewports or environments where IO never fires.
+    // Backstop for tall slides or environments where IO never fires.
     setTimeout(() => {
       for (const target of pending) {
-        if (target.getBoundingClientRect().top < window.innerHeight) {
+        if (target.getBoundingClientRect().top < window.innerHeight * 0.75) {
           reveal(target)
         }
       }
-    }, 1500)
+    }, 1800)
   }
 }
 
@@ -169,7 +182,7 @@ if (loopingVideos.length > 0 && "IntersectionObserver" in window) {
         }
         if (entry.isIntersecting) {
           const slide = video.closest<HTMLElement>("[data-reveal]")
-          const delay = slide?.classList.contains("reveal-pending") ? 520 : 120
+          const delay = slide?.classList.contains("reveal-pending") ? 820 : 120
           const timer = window.setTimeout(() => {
             playTimers.delete(video)
             void video.play().catch(() => {})
