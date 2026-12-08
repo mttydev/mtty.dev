@@ -38,6 +38,17 @@ export default defineConfig({
       ],
       sidebar: [
         {
+          label: "Getting Started",
+          translations: { zh: "新手手册" },
+          items: [
+            {
+              label: "Beginner's Handbook",
+              translations: { zh: "零基础上手手册" },
+              slug: "docs/getting-started",
+            },
+          ],
+        },
+        {
           label: "miao",
           translations: { zh: "miao" },
           items: [{ autogenerate: { directory: "docs/miao" } }],
