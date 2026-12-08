@@ -46,6 +46,13 @@ const account = `${prefix}/account/sign-in`
     </a>
 
     <div class="tools">
+      <a
+        class="docs"
+        href={`${prefix}/docs/getting-started/`}
+        aria-current={isCurrent(`${prefix}/docs/getting-started/`) ? "page" : undefined}
+      >
+        {lang === "en" ? "Handbook" : "新手手册"}
+      </a>
       <a class="docs" href={`${prefix}/docs/`} aria-current={isCurrent(`${prefix}/docs/`) ? "page" : undefined}>
         {lang === "en" ? "Docs" : "文档"}
       </a>
