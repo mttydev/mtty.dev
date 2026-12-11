@@ -1,0 +1,670 @@
+---
+// The Remote product page, in both languages. Follows the exact lookbook
+// cadence of the miao and mtty subpages: full-screen masthead, left-demo
+// showcase, 3-column essentials, 3-step pairing flow, 2x3 animated demo grid,
+// supported runtimes matrix, security/transport architecture, quick-start
+// commands, and end CTA.
+import MarketingLayout from "../../layouts/MarketingLayout.astro"
+import InstallCommand from "../site/InstallCommand.astro"
+import MiaoMark from "../site/MiaoMark.astro"
+import ProductMedia from "../site/ProductMedia.astro"
+import { prefixFor, type Locale } from "../../i18n/routes"
+
+interface Props {
+  lang: Locale
+}
+const { lang } = Astro.props
+const prefix = prefixFor(lang)
+
+const MIAO_REPO = "https://github.com/mttydev/miao"
+const MTTY_RELEASES = "https://github.com/mttydev/mtty/releases/latest"
+
+const copy = {
+  en: {
+    title: "Remote — control desktop terminals and AI agents from your phone",
+    description:
+      "End-to-end encrypted mobile remote control for mtty, miao, Antigravity (agy), Claude Code and Codex. Zero IP setup, automatic LAN direct transfer.",
+    kind: "Mobile · E2EE · Multi-agent",
+    h1a: "Control",
+    h1b: "every",
+    h1c: "agent",
+    h1d: "anywhere",
+    lede: "Watch live diffs, switch models, answer trust prompts, open or close desktop terminals and send 2 GB files from your phone — while your code stays on your own machine.",
+    copyLabel: "Copy command",
+    handbook: "Read the handbook",
+    downloadMtty: "Download mtty",
+    source: "Source",
+    cap: "Live remote · iOS + mtty",
+    shot: "Side-by-side preview of desktop mtty running an AI agent and the Miao iOS app syncing prompts, inline diffs and test results over end-to-end encryption.",
+    showcaseH: "Your desktop terminal, live in your pocket.",
+    showcaseBody:
+      "Send a prompt on 5G or Wi-Fi and watch your desktop mtty session edit files, run checks and stream the diff right back to your phone. No SSH config, no VPN, no port forwarding.",
+    discoverMtty: "Discover mtty",
+    discoverMiao: "Discover miao",
+    essentialsLabel: "the essentials",
+    essentials: [
+      [
+        "Zero config",
+        "Sign in with the same GitHub account on your computer and phone. Online hosts appear automatically — no IP addresses, port rules or QR codes.",
+      ],
+      [
+        "End-to-end encrypted",
+        "Traffic travels through an encrypted relay on cellular and switches automatically to high-speed LAN direct transfer on the same Wi-Fi.",
+      ],
+      [
+        "Every CLI agent",
+        "Drives plain mtty terminals alongside miao, Antigravity (agy), Claude Code and Codex from one unified mobile interface.",
+      ],
+    ],
+    stepsLabel: "three steps",
+    stepsH: "Connected in under a minute.",
+    steps: [
+      [
+        "Enable on desktop",
+        "Click the Remote button in mtty's top-right bar and sign in with GitHub — or run /login then /remote-control inside any standalone miao session.",
+      ],
+      [
+        "Toggle on mobile",
+        "Open the left sidebar in the Miao iOS app, flip the Remote Control switch at the bottom and sign in with the same GitHub account.",
+      ],
+      [
+        "Tap any session",
+        "Your online computer appears with a green status dot. Resume running panes, steer active turns or tap + to open a new terminal folder.",
+      ],
+    ],
+    screensLabel: "in motion",
+    screensH: "Every workflow, from your phone.",
+    screenOpen: "Full ↗",
+    screens: [
+      [
+        "/shots/remote-live.mp4",
+        "Live E2EE sync",
+        "Send prompts from iOS, watch desktop edits and test runs stream back cleanly.",
+      ],
+      [
+        "/shots/remote-agents.mp4",
+        "Multi-agent & models",
+        "Auto-detects mtty, miao, agy, Claude Code and Codex with live model and effort switching.",
+      ],
+      [
+        "/shots/remote-workspace.mp4",
+        "Remote folders & tabs",
+        "Browse drives and hidden folders like Apple Files to spawn or close desktop mtty tabs.",
+      ],
+      [
+        "/shots/remote-approval.mp4",
+        "Questions & trust popups",
+        "Interactive trust-folder dialogs and multi-select prompts surface as native mobile cards.",
+      ],
+      [
+        "/shots/remote-usage.mp4",
+        "Usage cards & steer",
+        "Check /usage with blue progress bars, steer mid-turn immediately or stop runaway runs.",
+      ],
+      [
+        "/shots/remote-files.mp4",
+        "Media, voice & 2 GB files",
+        "Dictate prompts by voice and push screenshots, videos or 2 GB archives over LAN direct.",
+      ],
+    ],
+    runtimesLabel: "compatibility",
+    runtimesH: "One remote for every terminal workflow.",
+    runtimesHead: ["Environment", "What works from mobile"],
+    runtimes: [
+      [
+        "mtty Terminal (default)",
+        "New remote tabs open directly into your shell (bash, zsh, PowerShell) with live command output and full error visibility.",
+      ],
+      [
+        "miao",
+        "Native session sync, inline diffs, provider/model switching, /usage telemetry, interactive approvals and queue or steer controls.",
+      ],
+      [
+        "Antigravity (agy)",
+        "Live transcript sync, real-time runtime badge, model & reasoning switching, non-interrupting /usage cards and trust-folder popups.",
+      ],
+      [
+        "Claude Code & Codex CLI",
+        "Auto-detected status badges, interactive workspace trust confirmation, slash status output and mid-turn interrupt or follow-up.",
+      ],
+      [
+        "Standalone mobile chat",
+        "Not connected to a computer? Configure any provider API key on-device to chat directly, organize folders and export history.",
+      ],
+      [
+        "Desktop tab lifecycle",
+        "Browse full disk paths (including dotfiles), create new mtty tabs in any directory, or close finished tabs from the mobile sidebar.",
+      ],
+    ],
+    securityLabel: "architecture",
+    securityH: "Private by design. Fast on LAN.",
+    securityBody:
+      "Remote bridges your pocket and your workstation without moving your source code or credentials into a hosted cloud IDE.",
+    securityPath: ["iPhone", "E2EE / LAN Direct", "miao-remote", "mtty & CLI agents"],
+    securityRows: [
+      [
+        "End-to-end encryption",
+        "Messages and terminal snapshots are encrypted between your paired devices. When you leave Wi-Fi, hub.mtty.dev only relays ciphertext.",
+      ],
+      [
+        "Automatic LAN direct transfer",
+        "On the same local network, photos, videos and files up to 2 GB stream straight to your computer's upload folder at full Wi-Fi speed.",
+      ],
+      [
+        "Code never leaves your disk",
+        "Git repositories, SSH keys, local MCP tools and running builds stay strictly on your own macOS, Linux or Windows machine.",
+      ],
+    ],
+    securityFine:
+      "Keep your computer awake with mtty (or headless miao serve --remote-host) running to stay reachable over 5G from anywhere.",
+    startLabel: "quick start",
+    startH: "Ready on desktop in three commands.",
+    startFine:
+      "Need step-by-step screenshots for Windows, macOS, Linux and iOS? Follow the <a href='" +
+      `${prefix}/docs/getting-started/` +
+      "'>beginner handbook</a>.",
+    c1: "install or update miao (includes miao-remote host)",
+    c2: "inside miao TUI: sign in with GitHub & share current session",
+    c3: "or click Remote in mtty's top-right bar to share all terminal panes",
+    c4: "headless server mode (keep reachable inside tmux / systemd)",
+    endLabel: "get started",
+    endH: "Carry your workspace.",
+    platforms: "iOS mobile · macOS, Linux & Windows hosts · Open source",
+    docs: "Beginner handbook",
+    mttyLink: "mtty downloads",
+    miaoLink: "miao overview",
+  },
+  zh: {
+    title: "Remote — 用手机端到端加密远程控制电脑终端与 AI 代理",
+    description:
+      "随时用手机远程操控电脑上的 mtty 终端与 miao、Antigravity (agy)、Claude Code、Codex。免配 IP 端口，端到端加密，局域网自动高速直传。",
+    kind: "移动端 · 端到端加密 · 多代理远控",
+    h1a: "Control",
+    h1b: "every",
+    h1c: "agent",
+    h1d: "anywhere",
+    lede: "在地铁上\u2002沙发上或出门在外\u2002直接用手机看 diff\u2002切模型\u2002点确认弹窗\u2002开新终端并传 2GB 大文件\u2002代码始终留在你自己电脑上",
+    copyLabel: "复制命令",
+    handbook: "查看新手手册",
+    downloadMtty: "下载 mtty",
+    source: "源码",
+    cap: "实时远控 · iOS + mtty",
+    shot: "电脑端 mtty 运行 AI 代理与手机端 Miao Remote 实时同步的同屏演示：端到端加密发送指令、展示行内 diff 与测试结果。",
+    showcaseH: "把电脑终端与 AI 代理\u2002实时装进口袋",
+    showcaseBody:
+      "5G 或 Wi-Fi 下发一条指令\u2002电脑上的 mtty 立刻改代码\u2002跑测试\u2002并把结果与 diff 实时同步回手机\u2002不用配 IP\u2002不用内网穿透\u2002也不用扫码",
+    discoverMtty: "了解 mtty",
+    discoverMiao: "了解 miao",
+    essentialsLabel: "核心体验",
+    essentials: [
+      [
+        "免配置直连",
+        "电脑和手机登录同一个 GitHub 账号即可自动发现\u2002在线电脑绿点显示\u2002零 IP 与端口配置",
+      ],
+      [
+        "端到端加密",
+        "外出切 5G 流量走加密中继直连回家\u2002同一局域网下图片与大文件自动切换本地高速直传",
+      ],
+      [
+        "全终端代理兼容",
+        "一个手机端同时驾驭普通 mtty 终端\u2002miao\u2002Antigravity (agy)\u2002Claude Code 与 Codex",
+      ],
+    ],
+    stepsLabel: "三步配对",
+    stepsH: "一分钟内\u2002连上你的电脑",
+    steps: [
+      [
+        "电脑端开启远控",
+        "点击 mtty 窗口右上角「远程控制」并用 GitHub 登录；或在单独的 miao 里输入 /login 与 /remote-control。",
+      ],
+      [
+        "手机端打开开关",
+        "打开 Miao iOS 左侧边栏，在底部打开「远程控制」开关，登录同一个 GitHub 账号。",
+      ],
+      [
+        "点开窗口即用",
+        "几秒内侧栏自动出现带绿点的电脑名称；可接管已有会话，或点 + 选目录新开电脑终端。",
+      ],
+    ],
+    screensLabel: "实景演示",
+    screensH: "手机端高频场景\u2002一目了然",
+    screenOpen: "原图 ↗",
+    screens: [
+      [
+        "/shots/remote-live.mp4",
+        "实时加密同步",
+        "手机发指令\u2002电脑端改代码跑测试\u2002行内 diff 与结果秒级回传",
+      ],
+      [
+        "/shots/remote-agents.mp4",
+        "多代理与模型切换",
+        "自动识别 mtty\u2002miao\u2002agy\u2002Claude Code 与 Codex\u2002随时切换模型与推理档位",
+      ],
+      [
+        "/shots/remote-workspace.mp4",
+        "远程目录与标签管理",
+        "类 Apple 文件方式浏览盘符与隐藏目录\u2002远程新建或一键关闭 mtty 标签页",
+      ],
+      [
+        "/shots/remote-approval.mp4",
+        "提问与信任弹窗确认",
+        "终端信任目录提示与多选提问自动弹出原生卡片\u2002手机点选即放行",
+      ],
+      [
+        "/shots/remote-usage.mp4",
+        "额度卡片与中途插话",
+        "发送 /usage 弹出蓝色进度条卡片\u2002任务中支持立即插话\u2002排队或一键停止",
+      ],
+      [
+        "/shots/remote-files.mp4",
+        "语音与 2GB 文件直传",
+        "语音转文字下指令\u2002照片\u2002视频与最大 2GB 文件局域网高速直传电脑",
+      ],
+    ],
+    runtimesLabel: "兼容范围",
+    runtimesH: "一个移动端\u2002覆盖所有工作流",
+    runtimesHead: ["运行环境 / 场景", "手机端支持的能力"],
+    runtimes: [
+      [
+        "mtty 原生终端（默认）",
+        "新建远程会话默认进入系统 Shell（bash / zsh / PowerShell），实时显示命令输出与报错提示。",
+      ],
+      [
+        "miao",
+        "完整同步会话与行内 diff、切换服务商/模型、查看 /usage 额度、处理权限确认以及排队或中途插话。",
+      ],
+      [
+        "Antigravity (agy)",
+        "实时同步对话与工具进度、顶部运行环境徽章、模型与推理强度切换、不打断任务的 /usage 查询与信任弹窗。",
+      ],
+      [
+        "Claude Code 与 Codex",
+        "自动识别运行状态、同步项目信任目录弹窗、支持状态与额度指令以及随时终止当前生成。",
+      ],
+      [
+        "手机端本机直连",
+        "不连电脑也能用：在侧栏配置任意服务商 API Key 即可独立聊天，支持文件夹分组与记录导出。",
+      ],
+      [
+        "电脑标签全生命周期",
+        "浏览完整磁盘路径（含 .local 等隐藏目录），指定路径新建 mtty 窗口，也能随时远程关闭已有标签。",
+      ],
+    ],
+    securityLabel: "架构与安全",
+    securityH: "端到端加密\u2002代码不出本机",
+    securityBody:
+      "Remote 只负责把你的手机和自己的电脑连起来，不需要把仓库、密钥或开发环境托管到任何云端服务器。",
+    securityPath: ["iPhone", "端到端加密 / 局域网直传", "miao-remote", "mtty 与各类 CLI 代理"],
+    securityRows: [
+      [
+        "端到端加密传输",
+        "所有消息与终端状态在你的设备之间端到端加密；外出使用 5G 时，hub.mtty.dev 中继节点仅转发密文。",
+      ],
+      [
+        "局域网自动直传加速",
+        "手机与电脑处于同一 Wi-Fi 时，截图、视频和最大 2GB 大文件自动走局域网直传到电脑 uploads 目录。",
+      ],
+      [
+        "源码与环境留在本地",
+        "Git 仓库、API 密钥、本地 MCP 与编译进程全部运行在你自己的 macOS、Linux 或 Windows 电脑上。",
+      ],
+    ],
+    securityFine:
+      "只要电脑保持不休眠且 mtty（或无头模式 miao serve --remote-host）在运行，出门切 5G 也能随时连回。",
+    startLabel: "快速开始",
+    startH: "三条命令\u2002配好电脑端宿主",
+    startFine:
+      "想要零基础图文操作步骤（覆盖 Windows、macOS、Linux 与 iOS）？直接阅读<a href='" +
+      `${prefix}/docs/getting-started/` +
+      "'>新手完全上手手册</a>。",
+    c1: "安装或升级 miao（已内置 miao-remote 远控宿主）",
+    c2: "在 miao 内登录 GitHub 并开启当前会话远程共享",
+    c3: "或直接点击 mtty 右上角「远程控制」共享全部终端窗格",
+    c4: "服务器无头常驻模式（可放进 tmux / systemd 后台运行）",
+    endLabel: "开始使用",
+    endH: "把工作台\u2002带在身边",
+    platforms: "iOS 移动端 · macOS、Linux 与 Windows 电脑端 · 开源",
+    docs: "新手手册",
+    mttyLink: "下载 mtty",
+    miaoLink: "了解 miao",
+  },
+}[lang]
+---
+
+<MarketingLayout lang={lang} title={copy.title} description={copy.description}>
+  <section class="masthead" data-slide data-slide-label="Remote">
+    <p class="kicker rise" style="--i:0"><MiaoMark size={26} /><b>remote</b> · {copy.kind}</p>
+    <h1 class="slogan" aria-label={`${copy.h1a} ${copy.h1b} ${copy.h1c} ${copy.h1d}`}>
+      <span class="hl" style="--line:0" aria-hidden="true">
+        <span><b>{copy.h1a}</b> {copy.h1b}</span>
+      </span>
+      <span class="hl" style="--line:1" aria-hidden="true">
+        <span>{copy.h1c} <i>{copy.h1d}</i></span>
+      </span>
+    </h1>
+    <p class="masthead-lede rise" style="--i:3">{copy.lede}</p>
+    <div class="masthead-install rise" style="--i:4">
+      <InstallCommand id="install-remote-hero" label={copy.copyLabel} />
+    </div>
+    <div class="masthead-actions rise" style="--i:5">
+      <a class="btn solid" href={`${prefix}/docs/getting-started/`}>{copy.handbook} <span class="arrow">→</span></a>
+      <a class="btn" href={MTTY_RELEASES}>{copy.downloadMtty}</a>
+    </div>
+    <a class="scroll-cue" href="#remote-preview" aria-label={lang === "zh" ? "向下滑动浏览" : "Scroll to explore"}>
+      <span>{lang === "zh" ? "向下滑动" : "Scroll"}</span>
+      <span class="scroll-cue-line" aria-hidden="true"></span>
+    </a>
+  </section>
+
+  <section id="remote-preview" class="wrap chapter showcase" data-slide data-slide-label={copy.cap} data-reveal>
+    <div class="showcase-media">
+      <ProductMedia
+        src="/shots/remote-live.mp4"
+        alt={copy.shot}
+        eager
+        gif
+        sizes="(max-width: 960px) 100vw, 56vw"
+      />
+    </div>
+    <div class="showcase-copy">
+      <p class="eyebrow">{copy.cap}</p>
+      <h2 class="chapter-title showcase-title">{copy.showcaseH}</h2>
+      <p class="showcase-lede">{copy.showcaseBody}</p>
+      <div class="showcase-links">
+        <a class="link" href={`${prefix}/docs/getting-started/`}>{copy.handbook}</a>
+        <a class="link" href={`${prefix}/mtty`}>{copy.discoverMtty}</a>
+        <a class="link" href={`${prefix}/miao`}>{copy.discoverMiao}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap chapter" data-slide data-slide-label={copy.essentialsLabel} data-reveal>
+    <header class="chapter-head">
+      <p class="eyebrow">{copy.essentialsLabel}</p>
+    </header>
+    <ol class="pillars">
+      {
+        copy.essentials.map(([head, body]) => (
+          <li>
+            <h3>{head}</h3>
+            <p>{body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="wrap chapter" data-slide data-slide-label={copy.stepsLabel} data-reveal>
+    <header class="chapter-head">
+      <p class="eyebrow">{copy.stepsLabel}</p>
+      <h2 class="chapter-title">{copy.stepsH}</h2>
+    </header>
+    <ol class="why">
+      {
+        copy.steps.map(([head, body], index) => (
+          <li>
+            <span class="n">0{index + 1}</span>
+            <h3>{head}</h3>
+            <p>{body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="screens" class="wrap chapter selection-chapter" data-slide data-slide-label={copy.screensLabel} data-reveal>
+    <header class="chapter-head">
+      <p class="eyebrow">{copy.screensLabel}</p>
+      <h2 class="chapter-title">{copy.screensH}</h2>
+    </header>
+    <ul class="selection">
+      {
+        copy.screens.map(([src, head, body]) => (
+          <li>
+            <a class="tile" href={src} target="_blank" rel="noopener noreferrer">
+              <span class="tile-media">
+                <ProductMedia src={src} alt={body} gif sizes="(max-width: 760px) 100vw, (max-width: 980px) 48vw, 32vw" />
+              </span>
+              <span class="tile-head">
+                <span class="tile-name">{head}</span>
+                <span class="tile-more">{copy.screenOpen}</span>
+              </span>
+              <span class="tile-line">{body}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap chapter split" data-slide data-slide-label={copy.runtimesLabel} data-reveal>
+    <header class="chapter-head start sticky">
+      <p class="eyebrow">{copy.runtimesLabel}</p>
+      <h2 class="chapter-title">{copy.runtimesH}</h2>
+    </header>
+    <table class="spec">
+      <thead>
+        <tr><th>{copy.runtimesHead[0]}</th><td>{copy.runtimesHead[1]}</td></tr>
+      </thead>
+      <tbody>
+        {
+          copy.runtimes.map(([env, capabilities]) => (
+            <tr>
+              <th>{env}</th>
+              <td>{capabilities}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="wrap chapter" data-slide data-slide-label={copy.securityLabel} data-reveal>
+    <header class="chapter-head">
+      <p class="eyebrow">{copy.securityLabel}</p>
+      <h2 class="chapter-title">{copy.securityH}</h2>
+      <p class="chapter-lede">{copy.securityBody}</p>
+    </header>
+    <p class="flow-path" aria-hidden="true">
+      {
+        copy.securityPath.map((node, index) => (
+          <>
+            {index > 0 && <i>→</i>}
+            <span>{node}</span>
+          </>
+        ))
+      }
+    </p>
+    <div class="sandbox">
+      {
+        copy.securityRows.map(([head, body]) => (
+          <div class="sandbox-row">
+            <b>{head}</b>
+            <p>{body}</p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="fine note">{copy.securityFine}</p>
+  </section>
+
+  <section class="wrap chapter start" data-slide data-slide-label={copy.startLabel} data-reveal>
+    <header class="chapter-head">
+      <p class="eyebrow">{copy.startLabel}</p>
+      <h2 class="chapter-title">{copy.startH}</h2>
+    </header>
+    <pre class="codeblock"><code><span class="p">$ </span>curl -fsSL https://mtty.dev/miao/install | bash   <span class="c"># {copy.c1}</span>
+<span class="p">$ </span>miao upgrade
+<span class="p">&gt; </span>/login &amp;&amp; /remote-control                       <span class="c"># {copy.c2}</span>
+
+<span class="c"># {copy.c3}</span>
+<span class="p">$ </span>miao serve --remote-host ~/.local/share/miao/remote-host.json   <span class="c"># {copy.c4}</span></code></pre>
+    <p class="fine" set:html={copy.startFine} />
+  </section>
+
+  <section class="wrap chapter end" id="install" data-slide data-slide-label={copy.endLabel} data-reveal>
+    <header class="chapter-head">
+      <p class="eyebrow">{copy.endLabel}</p>
+      <h2 class="chapter-title">{copy.endH}</h2>
+    </header>
+    <div class="end-install">
+      <p class="install-caption">{copy.platforms}</p>
+      <InstallCommand id="install-remote" label={copy.copyLabel} />
+    </div>
+    <div class="end-links">
+      <a class="link" href={`${prefix}/docs/getting-started/`}>{copy.docs}</a>
+      <a class="link" href={MTTY_RELEASES}>{copy.mttyLink}</a>
+      <a class="link" href={`${prefix}/miao`}>{copy.miaoLink}</a>
+      <a class="link" href={MIAO_REPO}>{copy.source}</a>
+    </div>
+  </section>
+</MarketingLayout>
+
+<style>
+  .why {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 44px;
+  }
+
+  .why li {
+    display: grid;
+    align-content: start;
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding: 30px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .why .n {
+    grid-row: span 2;
+    color: var(--remote-ink);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding-top: 8px;
+  }
+
+  .why h3 {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+    line-height: 1.15;
+  }
+
+  .why p {
+    margin: 0;
+    color: var(--fg-muted);
+    font-size: 0.94rem;
+    line-height: 1.7;
+  }
+
+  :lang(zh-CN) .why p {
+    font-size: 1.08rem;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 64px;
+    align-items: start;
+  }
+
+  .sticky {
+    position: sticky;
+    top: 96px;
+    margin-bottom: 0;
+  }
+
+  .flow-path {
+    margin: 0 auto 36px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .flow-path span {
+    padding: 5px 12px;
+    border: 1px solid color-mix(in srgb, var(--remote-ink) 45%, transparent);
+    border-radius: 4px;
+    color: var(--remote-ink);
+    background: color-mix(in srgb, var(--remote-ink) 6%, transparent);
+  }
+
+  .flow-path i {
+    font-style: normal;
+    color: var(--fg-faint);
+  }
+
+  .sandbox {
+    display: grid;
+    gap: 28px;
+    max-width: 900px;
+    margin-inline: auto;
+  }
+
+  .sandbox-row {
+    display: grid;
+    gap: 6px;
+    padding-left: 18px;
+    border-left: 2px solid color-mix(in srgb, var(--remote-ink) 50%, var(--border));
+  }
+
+  .sandbox-row b {
+    font-weight: 600;
+  }
+
+  .sandbox-row p {
+    margin: 0;
+    color: var(--fg-muted);
+    line-height: 1.65;
+  }
+
+  .note {
+    margin: 28px auto 0;
+    max-width: 80ch;
+    text-align: center;
+  }
+
+  .start .codeblock {
+    font-size: 0.88rem;
+    padding: 26px 28px;
+  }
+
+  .start .fine {
+    margin-top: 16px;
+  }
+
+  .end {
+    display: grid;
+    justify-items: center;
+  }
+
+  @media (max-width: 960px) {
+    .why {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+
+    .sticky {
+      position: static;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .start .codeblock {
+      font-size: 0.78rem;
+      padding: 20px;
+    }
+  }
+</style>

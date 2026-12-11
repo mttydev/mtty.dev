@@ -146,7 +146,7 @@
     "width": 798,
     "height": 638,
     "poster": "/shots/miao-providers.webp",
-    "seconds": 8.0,
+    "seconds": 8,
     "bytes": 64956
   },
   "/shots/miao-mini.mp4": {
@@ -220,5 +220,95 @@
     "poster": "/shots/miao-permission.webp",
     "seconds": 5.75,
     "bytes": 62943
+  },
+  "/shots/remote-live.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/remote-live-640.webp",
+    "bytes": 54508
+  },
+  "/shots/remote-live.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/remote-live.webp",
+    "seconds": 6,
+    "bytes": 112285
+  },
+  "/shots/remote-agents.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/remote-agents-640.webp",
+    "bytes": 31902
+  },
+  "/shots/remote-agents.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/remote-agents.webp",
+    "seconds": 5.83,
+    "bytes": 106176
+  },
+  "/shots/remote-workspace.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/remote-workspace-640.webp",
+    "bytes": 21580
+  },
+  "/shots/remote-workspace.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/remote-workspace.webp",
+    "seconds": 6,
+    "bytes": 68736
+  },
+  "/shots/remote-approval.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/remote-approval-640.webp",
+    "bytes": 27626
+  },
+  "/shots/remote-approval.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/remote-approval.webp",
+    "seconds": 5.5,
+    "bytes": 96587
+  },
+  "/shots/remote-usage.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/remote-usage-640.webp",
+    "bytes": 38808
+  },
+  "/shots/remote-usage.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/remote-usage.webp",
+    "seconds": 5.58,
+    "bytes": 117438
+  },
+  "/shots/remote-files.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 720,
+    "small": "/shots/remote-files-640.webp",
+    "bytes": 35936
+  },
+  "/shots/remote-files.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 720,
+    "poster": "/shots/remote-files.webp",
+    "seconds": 5.58,
+    "bytes": 83212
   }
 }

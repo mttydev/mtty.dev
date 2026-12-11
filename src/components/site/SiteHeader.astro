@@ -11,6 +11,7 @@ const prefix = prefixFor(lang)
 const products = [
   { href: `${prefix}/miao`, label: "miao", tone: "miao" },
   { href: `${prefix}/mtty`, label: "mtty", tone: "mtty" },
+  { href: `${prefix}/remote`, label: "remote", tone: "remote" },
 ]
 
 // Trailing slashes vary between the marketing routes and Starlight's, so
@@ -269,6 +270,10 @@ const account = `${prefix}/account/sign-in`
 
   .products a[data-tone="mtty"][aria-current="page"] {
     color: var(--mtty-ink);
+  }
+
+  .products a[data-tone="remote"][aria-current="page"] {
+    color: var(--remote-ink);
   }
 
   .tools {

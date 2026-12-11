@@ -2,6 +2,7 @@
 import { prefixFor, type Locale } from "../../i18n/routes"
 import MiaoMark from "./MiaoMark.astro"
 import MttyMark from "./MttyMark.astro"
+import RemoteMark from "./RemoteMark.astro"
 
 interface Props {
   lang?: Locale
@@ -41,6 +42,15 @@ const columns = [
     ],
   },
   {
+    head: "remote",
+    links: [
+      { href: `${prefix}/remote`, label: en ? "Overview" : "概览" },
+      { href: `${prefix}/docs/getting-started/`, label: en ? "Handbook" : "新手手册" },
+      { href: `${prefix}/mtty`, label: en ? "Desktop Host" : "电脑端宿主" },
+      { href: "https://github.com/mttydev/miao", label: "GitHub" },
+    ],
+  },
+  {
     head: en ? "legal" : "法律",
     links: [
       { href: `${prefix}/docs/about/privacy/`, label: en ? "Privacy" : "隐私" },
@@ -56,6 +66,8 @@ const columns = [
       <p class="mark">
         {product === "mtty" ? (
           <MttyMark size={42} />
+        ) : product === "remote" ? (
+          <RemoteMark size={42} />
         ) : (
           <MiaoMark size={56} tone="dark" />
         )}
@@ -122,8 +134,8 @@ const columns = [
     margin-inline: auto;
     padding: 0 var(--gutter);
     display: grid;
-    grid-template-columns: 1.45fr 0.8fr 0.8fr 0.7fr 1.35fr;
-    gap: 40px;
+    grid-template-columns: 1.4fr 0.72fr 0.72fr 0.76fr 0.65fr 1.25fr;
+    gap: 32px;
   }
 
   .mark {
