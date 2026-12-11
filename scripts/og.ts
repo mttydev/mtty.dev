@@ -94,6 +94,7 @@ const faces = (
 ).join("\n")
 const miaoMark = await pngMark("public/miao/mark.png", CAT_MARK)
 const mttyMark = await markFrom("src/components/site/MttyMark.astro", MARK)
+const remoteMark = await markFrom("src/components/site/RemoteMark.astro", MARK)
 const siteMark = await pngMark("public/miao/mark.png", CAT_MARK)
 
 const cards: Card[] = [
@@ -156,6 +157,26 @@ const cards: Card[] = [
     accent: "同处一窗。",
     ink: "var(--mtty-accent)",
     sub: "用 Rust 编写。本地与远程一致。",
+  },
+  {
+    file: "remote-en.png",
+    lang: "en",
+    mark: remoteMark,
+    name: "remote",
+    headline: "Control every agent,",
+    accent: "from your pocket.",
+    ink: "var(--remote-ink)",
+    sub: "End-to-end encrypted mobile remote for mtty, miao, agy, Claude Code and Codex.",
+  },
+  {
+    file: "remote-zh.png",
+    lang: "zh",
+    mark: remoteMark,
+    name: "remote",
+    headline: "电脑终端与 AI 代理，",
+    accent: "装进口袋。",
+    ink: "var(--remote-ink)",
+    sub: "端到端加密手机远控，支持 mtty、miao、agy、Claude Code 与 Codex。",
   },
 ]
 
