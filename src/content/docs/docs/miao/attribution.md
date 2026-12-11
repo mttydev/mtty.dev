@@ -1,7 +1,7 @@
 ---
 title: "Project origins and licensing"
 sidebar:
-  order: 11
+  order: 10
 ---
 
 ## Origins and acknowledgements
@@ -18,7 +18,7 @@ use [mttydev/miao](https://github.com/mttydev/miao).
 
 ## License and redistribution
 
-miao is distributed under the [MIT License](https://github.com/mttydev/miao/blob/269692d9f9fd1108c2af553997c7937c03d89dc7/LICENSE). The license file keeps
+miao is distributed under the [MIT License](https://github.com/mttydev/miao/blob/890c45eee5d0d0ee76277ed25df8c228f638502f/LICENSE). The license file keeps
 both copyright notices:
 
 ```text
@@ -46,4 +46,4 @@ licensing relationship. See [providers and models](/docs/miao/providers/) and th
 
 ---
 
-*Synced from [`mttydev/miao@269692d`](https://github.com/mttydev/miao/blob/269692d9f9fd1108c2af553997c7937c03d89dc7/docs/attribution.en.md).*
+*Synced from [`mttydev/miao@890c45e`](https://github.com/mttydev/miao/blob/890c45eee5d0d0ee76277ed25df8c228f638502f/docs/attribution.en.md).*
