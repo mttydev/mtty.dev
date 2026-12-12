@@ -31,4 +31,10 @@ export const CONTRIBUTORS: readonly Contributor[] = [
       zh: "汤姆猫",
     },
   },
+  {
+    login: "Burakceliks",
+    name: "Burak Celik",
+    avatar: "https://avatars.githubusercontent.com/u/131697961?v=4&s=240",
+    url: "https://github.com/Burakceliks",
+  },
 ]
