@@ -37,6 +37,13 @@ const account = `${prefix}/account/sign-in`
           </a>
         ))
       }
+      <a
+        class="nav-contributors"
+        href={`${prefix}/contributors`}
+        aria-current={isCurrent(`${prefix}/contributors`) ? "page" : undefined}
+      >
+        {lang === "en" ? "Contributors" : "贡献者"}
+      </a>
     </nav>
 
     <a class="brand" href={prefix || "/"} aria-label="mtty.dev">
@@ -63,13 +70,6 @@ const account = `${prefix}/account/sign-in`
         aria-current={isCurrent(`${prefix}/docs/miao/faq/`) ? "page" : undefined}
       >
         FAQ
-      </a>
-      <a
-        class="docs"
-        href={`${prefix}/contributors`}
-        aria-current={isCurrent(`${prefix}/contributors`) ? "page" : undefined}
-      >
-        {lang === "en" ? "Contributors" : "贡献者"}
       </a>
       <a class="gh" href="https://github.com/mttydev" aria-label="GitHub">
         <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"
@@ -190,7 +190,7 @@ const account = `${prefix}/account/sign-in`
     padding: 0 var(--gutter);
     height: 76px;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 24px;
   }
@@ -246,6 +246,7 @@ const account = `${prefix}/account/sign-in`
     letter-spacing: 0.18em;
     text-decoration: none;
     text-transform: uppercase;
+    white-space: nowrap;
     transition: color 160ms ease;
   }
 
@@ -480,6 +481,7 @@ const account = `${prefix}/account/sign-in`
       gap: 16px;
     }
 
+    .products .nav-contributors,
     .tools .gh,
     .tools .docs,
     .region-label,
