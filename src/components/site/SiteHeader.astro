@@ -64,6 +64,13 @@ const account = `${prefix}/account/sign-in`
       >
         FAQ
       </a>
+      <a
+        class="docs"
+        href={`${prefix}/contributors`}
+        aria-current={isCurrent(`${prefix}/contributors`) ? "page" : undefined}
+      >
+        {lang === "en" ? "Contributors" : "贡献者"}
+      </a>
       <a class="gh" href="https://github.com/mttydev" aria-label="GitHub">
         <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"
           ><path
