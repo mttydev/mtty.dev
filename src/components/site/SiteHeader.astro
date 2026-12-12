@@ -37,13 +37,6 @@ const account = `${prefix}/account/sign-in`
           </a>
         ))
       }
-      <a
-        class="nav-contributors"
-        href={`${prefix}/contributors`}
-        aria-current={isCurrent(`${prefix}/contributors`) ? "page" : undefined}
-      >
-        {lang === "en" ? "Contributors" : "贡献者"}
-      </a>
     </nav>
 
     <a class="brand" href={prefix || "/"} aria-label="mtty.dev">
@@ -481,7 +474,6 @@ const account = `${prefix}/account/sign-in`
       gap: 16px;
     }
 
-    .products .nav-contributors,
     .tools .gh,
     .tools .docs,
     .region-label,
