@@ -297,16 +297,25 @@ const account = `${prefix}/account/sign-in`
     display: inline-flex;
     align-items: center;
     height: 34px;
+    margin: 0;
     padding: 0 10px;
     color: var(--fg-muted);
     font-family: var(--font-sans);
     font-size: 0.78rem;
     font-weight: 550;
+    line-height: 1;
     letter-spacing: 0.14em;
     text-decoration: none;
     text-transform: uppercase;
     white-space: nowrap;
     transition: color 140ms ease;
+  }
+
+  .tools a svg,
+  .region-btn svg,
+  .theme svg {
+    display: block;
+    flex: none;
   }
 
   .tools a:hover,
@@ -317,6 +326,9 @@ const account = `${prefix}/account/sign-in`
 
   .region {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
   }
 
   .region-btn {
