@@ -1,0 +1,18 @@
+---
+// Desktop's mark: rounded deep-slate tile carrying a three-pane studio window
+// glyph on the same 32-unit grid as MttyMark and RemoteMark.
+interface Props {
+  size?: number
+}
+const { size = 32 } = Astro.props
+---
+
+<svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+  <rect width="32" height="32" rx="7" fill="#172420" />
+  <rect x="6" y="7.5" width="20" height="17" rx="2.5" fill="none" stroke="#68b891" stroke-width="1.8" />
+  <line x1="6" y1="12" x2="26" y2="12" stroke="#68b891" stroke-width="1.6" />
+  <line x1="11.5" y1="12" x2="11.5" y2="24.5" stroke="#68b891" stroke-width="1.5" />
+  <line x1="20.5" y1="12" x2="20.5" y2="24.5" stroke="#68b891" stroke-width="1.5" />
+  <circle cx="8.6" cy="9.75" r="0.85" fill="#94d2b3" />
+  <circle cx="11.1" cy="9.75" r="0.85" fill="#94d2b3" />
+</svg>

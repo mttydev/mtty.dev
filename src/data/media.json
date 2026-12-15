@@ -310,5 +310,47 @@
     "poster": "/shots/remote-files.webp",
     "seconds": 5.58,
     "bytes": 83212
+  },
+  "/shots/desktop-studio.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 688,
+    "small": "/shots/desktop-studio-640.webp",
+    "bytes": 39238
+  },
+  "/shots/desktop-diff.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 688,
+    "small": "/shots/desktop-diff-640.webp",
+    "bytes": 29342
+  },
+  "/shots/desktop-terminal.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 688,
+    "small": "/shots/desktop-terminal-640.webp",
+    "bytes": 27032
+  },
+  "/shots/desktop-palette.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 688,
+    "small": "/shots/desktop-palette-640.webp",
+    "bytes": 13154
+  },
+  "/shots/desktop-slash.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 688,
+    "small": "/shots/desktop-slash-640.webp",
+    "bytes": 37746
+  },
+  "/shots/desktop-light.webp": {
+    "type": "image",
+    "width": 1100,
+    "height": 688,
+    "small": "/shots/desktop-light-640.webp",
+    "bytes": 39340
   }
 }

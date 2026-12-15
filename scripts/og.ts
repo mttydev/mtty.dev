@@ -95,6 +95,7 @@ const faces = (
 const miaoMark = await pngMark("public/miao/mark.png", CAT_MARK)
 const mttyMark = await markFrom("src/components/site/MttyMark.astro", MARK)
 const remoteMark = await markFrom("src/components/site/RemoteMark.astro", MARK)
+const desktopMark = await markFrom("src/components/site/DesktopMark.astro", MARK)
 const siteMark = await pngMark("public/miao/mark.png", CAT_MARK)
 
 const cards: Card[] = [
@@ -177,6 +178,26 @@ const cards: Card[] = [
     accent: "装进口袋。",
     ink: "var(--remote-ink)",
     sub: "端到端加密手机远控，支持 mtty、miao、agy、Claude Code 与 Codex。",
+  },
+  {
+    file: "desktop-en.png",
+    lang: "en",
+    mark: desktopMark,
+    name: "desktop",
+    headline: "Three-pane studio,",
+    accent: "powered by Rust.",
+    ink: "var(--desktop-ink)",
+    sub: "Native desktop studio for miao. Steps, inline Git diffs, approvals and workspace shell in one window.",
+  },
+  {
+    file: "desktop-zh.png",
+    lang: "zh",
+    mark: desktopMark,
+    name: "desktop",
+    headline: "三栏桌面工作台，",
+    accent: "原生驱动。",
+    ink: "var(--desktop-ink)",
+    sub: "miao 原生桌面客户端。步骤清单、Git Diff 审阅、权限确认与内联终端同处一窗。",
   },
 ]
 

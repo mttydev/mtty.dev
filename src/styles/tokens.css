@@ -29,6 +29,8 @@
 
   --remote-accent: #2457a7;
 
+  --desktop-accent: #2d6a4f;
+
   --font-display: "Bodoni Moda Variable", "Bodoni Moda", "Songti SC", "STSong",
     "STZhongsong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
   --font-sans: "Plus Jakarta Sans Variable", "Noto Sans SC Variable", ui-sans-serif,
@@ -76,6 +78,8 @@
   --mtty-soft: #335a64;
   --remote-ink: #2457a7;
   --remote-soft: #1d4687;
+  --desktop-ink: #2d6a4f;
+  --desktop-soft: #23533d;
   --dot: rgb(0 0 0 / 0.05);
   --gold: #9c7c45;
   --shadow: 0 50px 100px -55px rgb(10 10 12 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.05);
@@ -100,6 +104,8 @@
   --mtty-soft: #9cc7d2;
   --remote-ink: #6aa2ff;
   --remote-soft: #96beff;
+  --desktop-ink: #68b891;
+  --desktop-soft: #94d2b3;
   --dot: rgb(255 255 255 / 0.06);
   --gold: #c3a36b;
   --shadow: 0 60px 120px -50px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(255 255 255 / 0.06);
