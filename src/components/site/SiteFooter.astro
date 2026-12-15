@@ -3,6 +3,7 @@ import { prefixFor, type Locale } from "../../i18n/routes"
 import MiaoMark from "./MiaoMark.astro"
 import MttyMark from "./MttyMark.astro"
 import RemoteMark from "./RemoteMark.astro"
+import DesktopMark from "./DesktopMark.astro"
 
 interface Props {
   lang?: Locale
@@ -51,6 +52,21 @@ const columns = [
     ],
   },
   {
+    head: "desktop",
+    links: [
+      { href: `${prefix}/desktop`, label: en ? "Overview" : "概览" },
+      {
+        href: "https://github.com/mttydev/miao/releases/latest/download/miao-desktop-windows-x64-setup.exe",
+        label: en ? "Windows Setup" : "Windows 安装包",
+      },
+      {
+        href: "https://github.com/mttydev/miao/releases/latest/download/miao-desktop-windows-x64-portable.zip",
+        label: en ? "Portable (.zip)" : "便携版 (.zip)",
+      },
+      { href: "https://github.com/mttydev/miao/releases/latest", label: en ? "Releases" : "版本发布" },
+    ],
+  },
+  {
     head: en ? "legal" : "法律",
     links: [
       { href: `${prefix}/docs/about/privacy/`, label: en ? "Privacy" : "隐私" },
@@ -68,6 +84,8 @@ const columns = [
           <MttyMark size={42} />
         ) : product === "remote" ? (
           <RemoteMark size={42} />
+        ) : product === "desktop" ? (
+          <DesktopMark size={42} />
         ) : (
           <MiaoMark size={56} tone="dark" />
         )}
@@ -134,8 +152,8 @@ const columns = [
     margin-inline: auto;
     padding: 0 var(--gutter);
     display: grid;
-    grid-template-columns: 1.4fr 0.72fr 0.72fr 0.76fr 0.65fr 1.25fr;
-    gap: 32px;
+    grid-template-columns: 1.35fr 0.68fr 0.68fr 0.72fr 0.78fr 0.62fr 1.15fr;
+    gap: 26px;
   }
 
   .mark {

@@ -12,6 +12,7 @@ const products = [
   { href: `${prefix}/miao`, label: "miao", tone: "miao" },
   { href: `${prefix}/mtty`, label: "mtty", tone: "mtty" },
   { href: `${prefix}/remote`, label: "remote", tone: "remote" },
+  { href: `${prefix}/desktop`, label: "desktop", tone: "desktop" },
 ]
 
 // Trailing slashes vary between the marketing routes and Starlight's, so
@@ -226,7 +227,7 @@ const account = `${prefix}/account/sign-in`
     justify-self: start;
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 22px;
     animation: header-in 900ms var(--ease) 70ms both;
   }
 
@@ -276,6 +277,10 @@ const account = `${prefix}/account/sign-in`
 
   .products a[data-tone="remote"][aria-current="page"] {
     color: var(--remote-ink);
+  }
+
+  .products a[data-tone="desktop"][aria-current="page"] {
+    color: var(--desktop-ink);
   }
 
   .tools {
@@ -468,6 +473,15 @@ const account = `${prefix}/account/sign-in`
      colliding with MTTY.DEV on standard laptop widths (especially in English,
      where Handbook / Global / Sign in are wider than Chinese). */
   @media (max-width: 1260px) {
+    .products {
+      gap: 18px;
+    }
+
+    .products a {
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+    }
+
     .region-label,
     .region-caret,
     .account-label {
@@ -481,7 +495,12 @@ const account = `${prefix}/account/sign-in`
     }
 
     .products {
-      gap: 18px;
+      gap: 14px;
+    }
+
+    .products a {
+      font-size: 0.71rem;
+      letter-spacing: 0.11em;
     }
 
     .tools .gh {
@@ -503,7 +522,12 @@ const account = `${prefix}/account/sign-in`
     }
 
     .products {
-      gap: 16px;
+      gap: 12px;
+    }
+
+    .products a {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
     }
 
     .tools .gh,
@@ -521,14 +545,50 @@ const account = `${prefix}/account/sign-in`
     }
   }
 
+  @media (max-width: 700px) {
+    .bar {
+      height: auto;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      row-gap: 0;
+      padding: 8px 16px 0;
+    }
+
+    .brand {
+      grid-column: 2;
+      grid-row: 1;
+      padding-bottom: 8px;
+    }
+
+    .tools {
+      grid-column: 3;
+      grid-row: 1;
+      padding-bottom: 8px;
+    }
+
+    .products {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: stretch;
+      justify-content: center;
+      gap: 22px;
+      padding: 6px 0 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .products a {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+    }
+  }
+
   @media (max-width: 560px) {
     .bar {
-      height: 60px;
-      gap: 6px;
+      gap: 0 6px;
+      padding: 8px 14px 0;
     }
 
     .wordmark {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       letter-spacing: 0.16em;
       margin-right: -0.16em;
     }
@@ -551,11 +611,11 @@ const account = `${prefix}/account/sign-in`
     }
 
     .products {
-      gap: 10px;
+      gap: 18px;
     }
 
     .products a {
-      font-size: 0.62rem;
+      font-size: 0.66rem;
       letter-spacing: 0.12em;
     }
 
@@ -574,8 +634,8 @@ const account = `${prefix}/account/sign-in`
 
   @media (max-width: 440px) {
     .bar {
-      padding: 0 12px;
-      gap: 4px;
+      padding: 8px 12px 0;
+      gap: 0 4px;
     }
 
     .brand {
@@ -592,19 +652,19 @@ const account = `${prefix}/account/sign-in`
     }
 
     .wordmark {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       letter-spacing: 0.12em;
       margin-right: -0.12em;
     }
 
     .products {
-      gap: 7px;
+      gap: 14px;
     }
 
     .products a {
-      font-size: 0.58rem;
-      letter-spacing: 0.06em;
-      padding: 6px 1px;
+      font-size: 0.64rem;
+      letter-spacing: 0.1em;
+      padding: 4px 2px;
     }
 
     .tools a,
