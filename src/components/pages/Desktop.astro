@@ -21,6 +21,9 @@ const RELEASES = `${REPO}/releases/latest`
 const WIN_SETUP = `${RELEASES}/download/miao-desktop-windows-x64-setup.exe`
 const WIN_PORTABLE = `${RELEASES}/download/miao-desktop-windows-x64-portable.zip`
 const WIN_SHA256 = `${RELEASES}/download/miao-desktop-windows-x64-setup.exe.sha256`
+const MAC_ARM64 = `${RELEASES}/download/miao-desktop-macos-arm64.dmg`
+const MAC_X64 = `${RELEASES}/download/miao-desktop-macos-x64.dmg`
+const MAC_SHA256 = `${RELEASES}/download/miao-desktop-macos-arm64.dmg.sha256`
 
 const copy = {
   en: {
@@ -36,6 +39,8 @@ const copy = {
     copyLabel: "Copy command",
     downloadExe: "Download Windows (.exe)",
     downloadZip: "Portable (.zip)",
+    downloadMacArm: "Download macOS Apple Silicon (.dmg)",
+    downloadMacIntel: "Intel Mac (.dmg)",
     source: "Source",
     allReleases: "All releases",
     cap: "Live studio · MiaoDesktop v0.5",
@@ -64,8 +69,8 @@ const copy = {
     stepsH: "From download to your first studio session.",
     steps: [
       [
-        "Download the Windows build",
-        "Grab the NSIS installer (.exe) for Start Menu integration, or the portable (.zip) archive to run directly from any folder with zero installation.",
+        "Download for macOS or Windows",
+        "On macOS, grab the Apple Silicon or Intel .dmg and drag MiaoDesktop to Applications. On Windows, use the NSIS installer (.exe) or zero-install portable (.zip).",
       ],
       [
         "Open any project folder",
@@ -144,11 +149,11 @@ const copy = {
     archH: "Native shell. Local Rust engine.",
     archBody:
       "MiaoDesktop pairs a lightweight Tauri 2 window with the same Rust miao engine that powers the CLI, keeping your code, Git state and history strictly on your machine.",
-    archPath: ["Tauri 2 + WebView2", "SolidJS Studio UI", "Bundled miao-cli.exe", "Local SQLite Ledger"],
+    archPath: ["Tauri 2 Native WebView", "SolidJS Studio UI", "Bundled miao sidecar", "Local SQLite Ledger"],
     archRows: [
       [
         "Single self-contained package",
-        "The Windows NSIS installer and portable zip bundle both the Tauri shell and the matched Rust miao-cli.exe sidecar, so versions stay in lockstep.",
+        "Both the macOS .dmg and Windows NSIS/portable builds bundle the Tauri shell together with the matched Rust miao sidecar, so versions stay in lockstep.",
       ],
       [
         "Per-workspace isolated history",
@@ -163,13 +168,16 @@ const copy = {
       "Provider credentials configured via miao CLI are picked up automatically by MiaoDesktop on the same machine.",
     endLabel: "download",
     endH: "Get MiaoDesktop.",
-    platforms: "Windows x64 · NSIS Setup (.exe) & Portable (.zip) · MIT",
+    platforms: "macOS (Apple Silicon & Intel .dmg) · Windows x64 (.exe & .zip) · MIT",
     pkgs: [
-      ["Windows x64", "NSIS Installer (.exe · 38 MB) · Portable (.zip · 54 MB)"],
-      ["macOS / Linux", "Build from source via Tauri"],
+      ["macOS", "Apple Silicon (.dmg) · Intel (.dmg)"],
+      ["Windows x64", "NSIS Installer (.exe) · Portable (.zip)"],
+      ["Linux", "Build from source via Tauri"],
     ],
     smartscreen:
       "<strong>Windows preview build.</strong> Code signing is pending, so Windows SmartScreen may show a warning on first launch — click <em>More info → Run anyway</em>, or verify the SHA256 checksum published on the release page.",
+    macGatekeeper:
+      "<strong>macOS preview build.</strong> Apple notarization is pending, so macOS Gatekeeper may warn on first open — right-click MiaoDesktop in Applications and choose <em>Open</em>, or run <code>xattr -cr /Applications/MiaoDesktop.app</code>.",
     checksums: "SHA256 checksum",
     miaoLink: "miao overview",
     mttyLink: "mtty terminal",
@@ -187,6 +195,8 @@ const copy = {
     copyLabel: "复制命令",
     downloadExe: "下载 Windows 安装包 (.exe)",
     downloadZip: "下载便携免安装版 (.zip)",
+    downloadMacArm: "下载 macOS Apple Silicon (.dmg)",
+    downloadMacIntel: "下载 macOS Intel (.dmg)",
     source: "源码",
     allReleases: "全部版本",
     cap: "实景工作台 · MiaoDesktop v0.5",
@@ -215,8 +225,8 @@ const copy = {
     stepsH: "从下载安装到第一个桌面任务",
     steps: [
       [
-        "下载 Windows 版本",
-        "需要开始菜单快捷方式与标准安装请选 NSIS 安装包（.exe）；想要绿色免安装直接运行请选便携版（.zip）。",
+        "下载 macOS 或 Windows 版本",
+        "macOS 请按芯片选择 Apple Silicon 或 Intel 版 .dmg，拖入「应用程序」即可；Windows 可选标准安装包（.exe）或绿色便携版（.zip）。",
       ],
       [
         "选择项目目录",
@@ -295,11 +305,11 @@ const copy = {
     archH: "原生外壳\u2002本地 Rust 引擎",
     archBody:
       "MiaoDesktop 以轻量级 Tauri 2 桌面壳直接对接与 CLI 同源的 Rust miao 引擎，代码仓库、Git 状态与历史记录完全留在本地。",
-    archPath: ["Tauri 2 + WebView2", "SolidJS 工作室界面", "内置 miao-cli.exe", "本地 SQLite 账本"],
+    archPath: ["Tauri 2 原生 WebView", "SolidJS 工作室界面", "内置 miao 侧车引擎", "本地 SQLite 账本"],
     archRows: [
       [
         "开箱即用的单包发布",
-        "Windows NSIS 安装包与便携版均已捆绑 Tauri 主程序与对应版本的 Rust miao-cli.exe 侧车，版本严格一致。",
+        "macOS .dmg 与 Windows 安装包 / 便携版均已捆绑 Tauri 主程序与对应架构的 Rust miao 侧车引擎，版本严格一致。",
       ],
       [
         "按工作区隔离的会话历史",
@@ -313,13 +323,16 @@ const copy = {
     archFine: "如果你已在本机通过 miao CLI 登录过模型服务商，MiaoDesktop 启动后会自动复用已有配置。",
     endLabel: "下载",
     endH: "获取 MiaoDesktop",
-    platforms: "Windows x64 · NSIS 安装包 (.exe) 与便携版 (.zip) · MIT",
+    platforms: "macOS (Apple Silicon & Intel .dmg) · Windows x64 (.exe / .zip) · MIT",
     pkgs: [
-      ["Windows x64", "NSIS 安装包 (.exe · 38 MB) · 便携版 (.zip · 54 MB)"],
-      ["macOS / Linux", "通过 Tauri 从源码构建"],
+      ["macOS", "Apple Silicon (.dmg) · Intel (.dmg)"],
+      ["Windows x64", "NSIS 安装包 (.exe) · 便携版 (.zip)"],
+      ["Linux", "通过 Tauri 从源码构建"],
     ],
     smartscreen:
       "<strong>Windows 预览构建。</strong>目前尚未完成代码签名，首次运行安装包时 Windows SmartScreen 可能会弹出提示，点击「更多信息 → 仍要运行」即可，也可使用发布页附带的 SHA256 校验值核对文件。",
+    macGatekeeper:
+      "<strong>macOS 预览构建。</strong>目前尚未完成 Apple 公证，首次打开如提示「无法验证开发者」，可在「应用程序」中右键选择「打开」，或在终端执行 <code>xattr -cr /Applications/MiaoDesktop.app</code> 后启动。",
     checksums: "SHA256 校验",
     miaoLink: "了解 miao",
     mttyLink: "了解 mtty",
@@ -342,7 +355,11 @@ const copy = {
     <div class="masthead-install rise" style="--i:4">
       <DesktopInstallCommand id="install-desktop-hero" lang={lang} label={copy.copyLabel} />
     </div>
-    <div class="masthead-actions rise" style="--i:5">
+    <div class="masthead-actions rise" style="--i:5" data-desktop-os-panel="macos">
+      <a class="btn solid" href={MAC_ARM64}>{copy.downloadMacArm} <span class="arrow">↓</span></a>
+      <a class="btn" href={MAC_X64}>{copy.downloadMacIntel}</a>
+    </div>
+    <div class="masthead-actions rise" style="--i:5" data-desktop-os-panel="windows">
       <a class="btn solid" href={WIN_SETUP}>{copy.downloadExe} <span class="arrow">↓</span></a>
       <a class="btn" href={WIN_PORTABLE}>{copy.downloadZip}</a>
     </div>
@@ -366,7 +383,8 @@ const copy = {
       <h2 class="chapter-title showcase-title">{copy.showcaseH}</h2>
       <p class="showcase-lede">{copy.showcaseBody}</p>
       <div class="showcase-links">
-        <a class="link" href={WIN_SETUP}>{copy.downloadExe}</a>
+        <a class="link" href={MAC_ARM64} data-desktop-os-panel="macos">{copy.downloadMacArm}</a>
+        <a class="link" href={WIN_SETUP} data-desktop-os-panel="windows">{copy.downloadExe}</a>
         <a class="link" href={RELEASES}>{copy.allReleases}</a>
         <a class="link" href={`${prefix}/miao`}>{copy.discoverMiao}</a>
       </div>
@@ -488,7 +506,11 @@ const copy = {
       <p class="eyebrow">{copy.endLabel}</p>
       <h2 class="chapter-title">{copy.endH}</h2>
     </header>
-    <div class="account-actions">
+    <div class="account-actions" data-desktop-os-panel="macos">
+      <a class="btn solid" href={MAC_ARM64}>{copy.downloadMacArm} <span class="arrow">↓</span></a>
+      <a class="btn" href={MAC_X64}>{copy.downloadMacIntel} <span class="arrow">↓</span></a>
+    </div>
+    <div class="account-actions" data-desktop-os-panel="windows">
       <a class="btn solid" href={WIN_SETUP}>{copy.downloadExe} <span class="arrow">↓</span></a>
       <a class="btn" href={WIN_PORTABLE}>{copy.downloadZip} <span class="arrow">↓</span></a>
     </div>
@@ -502,7 +524,11 @@ const copy = {
         ))
       }
     </ul>
-    <div class="callout preview">
+    <div class="callout preview" data-desktop-os-panel="macos">
+      <span class="pip" aria-hidden="true"></span>
+      <p set:html={copy.macGatekeeper} />
+    </div>
+    <div class="callout preview" data-desktop-os-panel="windows">
       <span class="pip" aria-hidden="true"></span>
       <p set:html={copy.smartscreen} />
     </div>
@@ -512,7 +538,8 @@ const copy = {
     </div>
     <div class="end-links">
       <a class="link" href={RELEASES}>{copy.allReleases}</a>
-      <a class="link" href={WIN_SHA256}>{copy.checksums}</a>
+      <a class="link" href={MAC_SHA256} data-desktop-os-panel="macos">{copy.checksums}</a>
+      <a class="link" href={WIN_SHA256} data-desktop-os-panel="windows">{copy.checksums}</a>
       <a class="link" href={`${prefix}/miao`}>{copy.miaoLink}</a>
       <a class="link" href={`${prefix}/mtty`}>{copy.mttyLink}</a>
       <a class="link" href={REPO}>{copy.source}</a>
@@ -521,6 +548,10 @@ const copy = {
 </MarketingLayout>
 
 <style>
+  [data-desktop-os-panel][hidden] {
+    display: none !important;
+  }
+
   .why {
     list-style: none;
     margin: 0;
