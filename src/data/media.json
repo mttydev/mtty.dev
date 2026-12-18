@@ -316,41 +316,89 @@
     "width": 1100,
     "height": 688,
     "small": "/shots/desktop-studio-640.webp",
-    "bytes": 39238
+    "bytes": 49894
+  },
+  "/shots/desktop-studio.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 688,
+    "poster": "/shots/desktop-studio.webp",
+    "seconds": 5.5,
+    "bytes": 81487
   },
   "/shots/desktop-diff.webp": {
     "type": "image",
     "width": 1100,
     "height": 688,
     "small": "/shots/desktop-diff-640.webp",
-    "bytes": 29342
+    "bytes": 58734
+  },
+  "/shots/desktop-diff.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 688,
+    "poster": "/shots/desktop-diff.webp",
+    "seconds": 5.75,
+    "bytes": 81473
   },
   "/shots/desktop-terminal.webp": {
     "type": "image",
     "width": 1100,
     "height": 688,
     "small": "/shots/desktop-terminal-640.webp",
-    "bytes": 27032
+    "bytes": 52612
+  },
+  "/shots/desktop-terminal.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 688,
+    "poster": "/shots/desktop-terminal.webp",
+    "seconds": 5,
+    "bytes": 83920
   },
   "/shots/desktop-palette.webp": {
     "type": "image",
     "width": 1100,
     "height": 688,
     "small": "/shots/desktop-palette-640.webp",
-    "bytes": 13154
+    "bytes": 14218
+  },
+  "/shots/desktop-palette.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 688,
+    "poster": "/shots/desktop-palette.webp",
+    "seconds": 5.75,
+    "bytes": 90742
   },
   "/shots/desktop-slash.webp": {
     "type": "image",
     "width": 1100,
     "height": 688,
     "small": "/shots/desktop-slash-640.webp",
-    "bytes": 37746
+    "bytes": 40864
+  },
+  "/shots/desktop-slash.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 688,
+    "poster": "/shots/desktop-slash.webp",
+    "seconds": 5.75,
+    "bytes": 81063
   },
   "/shots/desktop-light.webp": {
     "type": "image",
     "width": 1100,
     "height": 688,
     "small": "/shots/desktop-light-640.webp",
-    "bytes": 39340
+    "bytes": 52206
+  },
+  "/shots/desktop-light.mp4": {
+    "type": "video",
+    "width": 1100,
+    "height": 688,
+    "poster": "/shots/desktop-light.webp",
+    "seconds": 5.25,
+    "bytes": 90261
   }
 }
