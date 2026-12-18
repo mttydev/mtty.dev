@@ -1,6 +1,7 @@
 ---
-// Compact tabbed command bar for the Desktop hero, matching MttyInstallCommand
-// and InstallCommand: quick PowerShell download, GitHub CLI fetch, or Tauri build.
+// Compact OS-aware tabbed command bar for the Desktop hero & footer CTA.
+// Selecting macOS or Windows also syncs the direct download buttons and preview
+// notices across the page via `src/scripts/site.ts`.
 import CopyCommand from "./CopyCommand.astro"
 import type { Locale } from "../../i18n/routes"
 
@@ -11,34 +12,36 @@ interface Props {
 }
 const { id, lang, label = "Copy" } = Astro.props
 
+const MAC_DMG_URL =
+  "https://github.com/mttydev/miao/releases/latest/download/miao-desktop-macos-arm64.dmg"
 const WIN_SETUP_URL =
   "https://github.com/mttydev/miao/releases/latest/download/miao-desktop-windows-x64-setup.exe"
+const MAC_CURL = `curl -fsSL ${MAC_DMG_URL} -o MiaoDesktop.dmg && open MiaoDesktop.dmg`
 const POWERSHELL = `irm ${WIN_SETUP_URL} -OutFile MiaoDesktop-setup.exe; .\\MiaoDesktop-setup.exe`
-const GH_CLI = "gh release download --repo mttydev/miao -p 'miao-desktop-windows-x64*'"
 const SOURCE = "git clone https://github.com/mttydev/miao.git && cd miao && bun install && bun --cwd apps/desktop tauri build"
 ---
 
-<div class="install" data-cmd-tabs>
-  <div class="tabs" role="tablist" aria-label={lang === "zh" ? "获取方式" : "Install method"} hidden>
-    <button type="button" role="tab" data-tab="ps" aria-selected="true">
-      PowerShell
+<div class="install" data-desktop-os-tabs>
+  <div class="tabs" role="tablist" aria-label={lang === "zh" ? "选择系统" : "Platform"} hidden>
+    <button type="button" role="tab" data-desktop-tab="macos" aria-selected="false">
+      macOS
     </button>
-    <button type="button" role="tab" data-tab="gh" aria-selected="false">
-      {lang === "zh" ? "GitHub CLI" : "GitHub CLI"}
+    <button type="button" role="tab" data-desktop-tab="windows" aria-selected="true">
+      Windows
     </button>
-    <button type="button" role="tab" data-tab="source" aria-selected="false">
+    <button type="button" role="tab" data-desktop-tab="source" aria-selected="false">
       {lang === "zh" ? "源码构建" : "From source"}
     </button>
   </div>
-  <div class="panel" data-tab-panel="ps">
+  <div class="panel" data-desktop-panel="macos">
+    <p class="caption">macOS (Apple Silicon)</p>
+    <CopyCommand id={`${id}-macos`} command={MAC_CURL} label={label} />
+  </div>
+  <div class="panel" data-desktop-panel="windows">
     <p class="caption">Windows (PowerShell)</p>
-    <CopyCommand id={`${id}-ps`} command={POWERSHELL} prompt="PS>" label={label} />
+    <CopyCommand id={`${id}-windows`} command={POWERSHELL} prompt="PS>" label={label} />
   </div>
-  <div class="panel" data-tab-panel="gh">
-    <p class="caption">GitHub CLI</p>
-    <CopyCommand id={`${id}-gh`} command={GH_CLI} label={label} />
-  </div>
-  <div class="panel" data-tab-panel="source">
+  <div class="panel" data-desktop-panel="source">
     <p class="caption">{lang === "zh" ? "源码构建" : "From source"}</p>
     <CopyCommand id={`${id}-source`} command={SOURCE} label={label} />
   </div>
@@ -102,7 +105,7 @@ const SOURCE = "git clone https://github.com/mttydev/miao.git && cd miao && bun 
     text-transform: uppercase;
   }
 
-  [data-cmd-tabs][data-ready] .caption {
+  [data-desktop-os-tabs][data-ready] .caption {
     display: none;
   }
 </style>

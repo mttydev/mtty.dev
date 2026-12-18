@@ -207,6 +207,52 @@ for (const group of document.querySelectorAll<HTMLElement>("[data-cmd-tabs]")) {
   select(tabs[0]?.dataset.tab ?? "source")
 }
 
+// Desktop OS switcher: syncs macOS / Windows download buttons, preview notices,
+// and install command tabs across the Desktop page, defaulting to the visitor's OS.
+const desktopRoots = document.querySelectorAll<HTMLElement>("[data-desktop-os-tabs]")
+const desktopOsPanels = document.querySelectorAll<HTMLElement>("[data-desktop-os-panel]")
+if (desktopRoots.length > 0 || desktopOsPanels.length > 0) {
+  const platformString =
+    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
+    navigator.platform ??
+    navigator.userAgent
+  const isMacVisitor = /mac/i.test(platformString) && !windows
+  let activeDesktopOs: "macos" | "windows" = isMacVisitor ? "macos" : "windows"
+
+  const syncDesktopOs = (os: "macos" | "windows") => {
+    activeDesktopOs = os
+    for (const panel of desktopOsPanels) {
+      panel.hidden = panel.dataset.desktopOsPanel !== os
+    }
+    for (const root of desktopRoots) {
+      const tabs = root.querySelectorAll<HTMLButtonElement>("[data-desktop-tab]")
+      const panels = root.querySelectorAll<HTMLElement>("[data-desktop-panel]")
+      for (const tab of tabs) tab.setAttribute("aria-selected", String(tab.dataset.desktopTab === os))
+      for (const panel of panels) panel.hidden = panel.dataset.desktopPanel !== os
+    }
+  }
+
+  for (const root of desktopRoots) {
+    const tabs = root.querySelectorAll<HTMLButtonElement>("[data-desktop-tab]")
+    const panels = root.querySelectorAll<HTMLElement>("[data-desktop-panel]")
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => {
+        const key = tab.dataset.desktopTab ?? "windows"
+        if (key === "macos" || key === "windows") {
+          syncDesktopOs(key)
+          return
+        }
+        for (const t of tabs) t.setAttribute("aria-selected", String(t.dataset.desktopTab === key))
+        for (const p of panels) p.hidden = p.dataset.desktopPanel !== key
+      })
+    }
+    root.querySelector<HTMLElement>("[role=tablist]")?.removeAttribute("hidden")
+    root.dataset.ready = ""
+  }
+
+  syncDesktopOs(activeDesktopOs)
+}
+
 // The theme switch writes the same key Starlight uses, so the choice carries
 // into the documentation and back.
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
