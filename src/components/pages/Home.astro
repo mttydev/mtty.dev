@@ -65,13 +65,13 @@ const copy = {
     pillarsLabel: "How it's built",
     pillars: [
       ["Context", "A fixed baseline with changes appended in order. Caches keep hitting; compaction starts before the window fills."],
-      ["Cost", "Tokens and cost per turn. Budgets by money, turns and time."],
-      ["One binary", "No separate engine, no second TUI. macOS, Linux and Windows."],
+      ["Cost & balances", "Tokens, cache hits, live plan quotas and key-scoped API balances per turn. Budgets by money, turns and time."],
+      ["Every surface", "One native Rust binary for macOS, Linux and Windows, plus a Tauri desktop studio and iOS / Android remote."],
     ],
     accountLabel: "Your account",
-    accountH: "One account for miao and mtty.",
+    accountH: "One account across every surface.",
     accountLede:
-      "Hosts, devices and preferences across machines. Accounts open soon.",
+      "Sync hosts, devices and remote control across miao, mtty, Desktop and mobile.",
     signIn: "Sign in",
     signUp: "Create an account",
     endLabel: "Install",
@@ -79,6 +79,8 @@ const copy = {
     copyLabel: "Copy command",
     docs: "Read the docs",
     download: "Download mtty",
+    desktopLink: "Download Desktop",
+    remoteLink: "Mobile Remote",
   },
   zh: {
     title: "miao — NOT only coding agent",
@@ -124,12 +126,12 @@ const copy = {
     pillarsLabel: "实现",
     pillars: [
       ["上下文", "基线固定\u2002变化按序追加\u2002缓存持续命中\u2002窗口填满前先压缩"],
-      ["费用", "每轮记录 token 与费用\u2002预算按金额\u2002轮次\u2002时长"],
-      ["单一二进制", "没有额外引擎\u2002没有第二套 TUI\u2002macOS\u2002Linux\u2002Windows"],
+      ["费用与余额", "每轮记录 token\u2002缓存命中\u2002实时套餐额度与 API 账户余额\u2002预算按金额\u2002轮次\u2002时长"],
+      ["全端一体", "单一原生 Rust 二进制覆盖三端\u2002配套原生桌面工作台与 iOS / Android 远控"],
     ],
     accountLabel: "账户",
-    accountH: "一个账户\u2002通用 miao 与 mtty",
-    accountLede: "主机\u2002设备\u2002偏好跨机器同步\u2002账户即将开放",
+    accountH: "一个账户\u2002打通全套产品",
+    accountLede: "跨设备同步主机\u2002远控配对与偏好\u2002覆盖 miao\u2002mtty\u2002Desktop 与移动端",
     signIn: "登录",
     signUp: "注册账户",
     endLabel: "安装",
@@ -137,6 +139,8 @@ const copy = {
     copyLabel: "复制命令",
     docs: "阅读文档",
     download: "下载 mtty",
+    desktopLink: "下载 Desktop",
+    remoteLink: "手机远控",
   },
 }[lang]
 ---
@@ -271,6 +275,8 @@ const copy = {
     </div>
     <div class="end-links">
       <a class="link" href={`${prefix}/docs/`}>{copy.docs}</a>
+      <a class="link" href={`${prefix}/desktop`}>{copy.desktopLink}</a>
+      <a class="link" href={`${prefix}/remote`}>{copy.remoteLink}</a>
       <a class="link" href={RELEASES}>{copy.download}</a>
     </div>
   </section>
