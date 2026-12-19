@@ -203,11 +203,13 @@ pre {
 }
 
 :lang(zh-CN) .spec {
-  font-size: 1.2rem;
+  font-size: 0.98rem;
+  line-height: 1.54;
 }
 
 :lang(zh-CN) .callout {
-  font-size: 1.15rem;
+  font-size: 0.96rem;
+  line-height: 1.56;
 }
 
 .ink-miao {
@@ -485,12 +487,13 @@ kbd {
 .spec {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.97rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .spec th,
 .spec td {
-  padding: 20px 24px 20px 0;
+  padding: clamp(10px, 1.4vh, 15px) 20px clamp(10px, 1.4vh, 15px) 0;
   border-top: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
@@ -502,7 +505,7 @@ kbd {
 }
 
 .spec th {
-  width: 34%;
+  width: 28%;
   color: var(--fg);
   font-weight: 550;
 }
@@ -782,7 +785,7 @@ kbd {
 
 .kicker,
 .eyebrow {
-  margin: 0 0 28px;
+  margin: 0 0 clamp(12px, 1.8vh, 22px);
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 0.7rem;
@@ -801,7 +804,7 @@ kbd {
 .slogan {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 8vw, 7.1rem);
+  font-size: clamp(2.4rem, min(7.2vw, 9.4vh), 6.2rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.02em;
@@ -845,19 +848,19 @@ kbd {
 }
 
 .masthead-lede {
-  max-width: 44ch;
-  margin: 40px auto 0;
+  max-width: 48ch;
+  margin: clamp(14px, 2.2vh, 28px) auto 0;
   color: var(--fg-muted);
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  font-size: clamp(1.06rem, 1.4vw, 1.3rem);
   font-weight: 500;
-  line-height: 1.65;
+  line-height: 1.58;
   word-break: keep-all;
 }
 
 .masthead .fine {
   max-width: 52ch;
-  margin: 16px auto 0;
+  margin: 12px auto 0;
 }
 
 .masthead-actions {
@@ -865,7 +868,7 @@ kbd {
   flex-wrap: wrap;
   justify-content: center;
   gap: 14px;
-  margin-top: 44px;
+  margin-top: clamp(16px, 2.2vh, 28px);
 }
 
 /* The campaign image is full bleed: the one moment of colour on the page. */
@@ -897,32 +900,32 @@ kbd {
 
 .chapter-head {
   max-width: 960px;
-  margin: 0 auto 56px;
+  margin: 0 auto clamp(20px, 3vh, 40px);
   text-align: center;
 }
 
 /* A chapter laid out in columns keeps its head in the copy column. */
 .chapter-head.start {
-  margin: 0 0 40px;
+  margin: 0 0 28px;
   text-align: start;
 }
 
 .chapter-title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+  font-size: clamp(1.9rem, min(3.2vw, 5.2vh), 3.1rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: 0.01em;
   text-wrap: balance;
 }
 
 .chapter-lede {
-  max-width: 56ch;
-  margin: 24px auto 0;
+  max-width: 58ch;
+  margin: clamp(12px, 1.8vh, 20px) auto 0;
   color: var(--fg-muted);
-  font-size: clamp(1.15rem, 1.55vw, 1.45rem);
-  line-height: 1.75;
+  font-size: clamp(1.02rem, 1.35vw, 1.24rem);
+  line-height: 1.62;
 }
 
 /* Essentials: three short points in a rule-bound row. */
@@ -966,12 +969,12 @@ kbd {
 }
 
 .end .chapter-head {
-  margin-bottom: 44px;
+  margin-bottom: clamp(16px, 2.2vh, 28px);
 }
 
 .end-install {
   width: min(100%, 740px);
-  margin: 0 auto 44px;
+  margin: 0 auto clamp(16px, 2.2vh, 28px);
 }
 
 .install-caption {
@@ -1051,13 +1054,13 @@ kbd {
 
 /* Chinese body copy: one step up, compact leading. */
 :lang(zh-CN) .masthead-lede {
-  font-size: clamp(1.35rem, 1.7vw, 1.6rem);
-  line-height: 1.75;
+  font-size: clamp(1.14rem, 1.5vw, 1.38rem);
+  line-height: 1.62;
 }
 
 :lang(zh-CN) .chapter-lede {
-  font-size: clamp(1.28rem, 1.65vw, 1.55rem);
-  line-height: 1.75;
+  font-size: clamp(1.08rem, 1.4vw, 1.3rem);
+  line-height: 1.62;
 }
 
 :lang(zh-CN) .pillars p {
@@ -1149,28 +1152,28 @@ kbd {
      typography fills the viewport with confident keynote presence. */
   [data-slide].account .eyebrow,
   [data-slide].end .eyebrow {
-    font-size: 1.05rem;
+    font-size: 0.92rem;
     letter-spacing: 0.24em;
-    margin-bottom: 24px;
+    margin-bottom: clamp(10px, 1.5vh, 18px);
   }
 
   [data-slide].account .chapter-title,
   [data-slide].end .chapter-title {
-    font-size: clamp(2.8rem, 4.8vw, 4.3rem);
-    line-height: 1.16;
+    font-size: clamp(2.2rem, min(4vw, 5.8vh), 3.6rem);
+    line-height: 1.14;
   }
 
   [data-slide].account .chapter-lede,
   [data-slide].end .chapter-lede {
-    font-size: clamp(1.32rem, 1.8vw, 1.65rem);
-    margin-top: 28px;
+    font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+    margin-top: 20px;
   }
 
   [data-slide].account .account-actions .btn,
   [data-slide].end .account-actions .btn {
-    height: 60px;
-    padding: 0 40px;
-    font-size: 1rem;
+    height: 50px;
+    padding: 0 32px;
+    font-size: 0.88rem;
     letter-spacing: 0.14em;
   }
 
@@ -1182,7 +1185,7 @@ kbd {
   [data-slide].mtp,
   [data-slide].engine {
     align-content: center;
-    padding-block: clamp(36px, 5vh, 72px);
+    padding-block: clamp(20px, 3vh, 44px);
   }
 
   [data-slide].beyond {
@@ -1548,7 +1551,7 @@ kbd {
 
 .masthead-install {
   width: min(100%, 620px);
-  margin: 26px auto 0;
+  margin: clamp(14px, 2vh, 22px) auto 0;
   text-align: left;
 }
 
@@ -1601,26 +1604,26 @@ kbd {
 }
 
 .selection-chapter {
-  padding-block: clamp(18px, 2.2vh, 28px);
+  padding-block: clamp(12px, 1.8vh, 22px);
 }
 
 .selection-chapter .chapter-head {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .selection-chapter .eyebrow {
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .selection-chapter .chapter-title {
-  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  font-size: clamp(1.3rem, min(1.9vw, 3.2vh), 1.7rem);
 }
 
 .selection {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 22px;
-  max-width: 1120px;
+  gap: clamp(10px, 1.4vh, 16px) 20px;
+  max-width: min(1040px, 118vh);
   margin: 0 auto;
   padding: 0;
   list-style: none;
@@ -1628,7 +1631,7 @@ kbd {
 
 .tile {
   display: grid;
-  gap: 4px;
+  gap: 3px;
   color: var(--fg);
   text-align: left;
   text-decoration: none;
@@ -1638,7 +1641,7 @@ kbd {
   display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   border: 1px solid var(--border-strong);
   background: #0b0b0b;
 }
@@ -1667,27 +1670,27 @@ kbd {
 }
 
 .tile-name {
-  font-size: 0.96rem;
+  font-size: 0.88rem;
   font-weight: 650;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 :lang(zh-CN) .tile-name {
-  font-size: 1.04rem;
-  letter-spacing: 0.08em;
+  font-size: 0.96rem;
+  letter-spacing: 0.06em;
 }
 
 .tile-line {
   max-width: none;
   color: var(--fg-muted);
-  font-size: 0.92rem;
-  line-height: 1.45;
+  font-size: 0.84rem;
+  line-height: 1.38;
 }
 
 :lang(zh-CN) .tile-line {
-  font-size: 0.98rem;
-  line-height: 1.5;
+  font-size: 0.88rem;
+  line-height: 1.42;
 }
 
 .tile-more {

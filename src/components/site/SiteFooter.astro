@@ -1,9 +1,6 @@
 ---
 import { prefixFor, type Locale } from "../../i18n/routes"
 import MiaoMark from "./MiaoMark.astro"
-import MttyMark from "./MttyMark.astro"
-import RemoteMark from "./RemoteMark.astro"
-import DesktopMark from "./DesktopMark.astro"
 
 interface Props {
   lang?: Locale
@@ -79,21 +76,10 @@ const columns = [
 <footer class="site-footer">
   <div class="inner">
     <div class="sign">
-      <p class="mark">
-        {product === "mtty" ? (
-          <MttyMark size={42} />
-        ) : product === "remote" ? (
-          <RemoteMark size={42} />
-        ) : product === "desktop" ? (
-          <DesktopMark size={42} />
-        ) : (
-          <MiaoMark size={56} tone="dark" />
-        )}
+      <a class="mark" href={prefix || "/"} aria-label="mtty.dev">
+        <MiaoMark size={52} tone="dark" />
         <span>mtty<span class="tld">.dev</span></span>
-      </p>
-      <p class="motto" data-reveal>
-        {en ? "Two products, open source." : "两个产品，皆开源。"}
-      </p>
+      </a>
     </div>
     {
       columns.map((column) => (
@@ -140,7 +126,7 @@ const columns = [
 <style>
   .site-footer {
     margin-top: 0;
-    padding: 72px 0 30px;
+    padding: 52px 0 28px;
     border-top: 1px solid #1d1d22;
     background: #08080a;
     color: #f4f4f0;
@@ -152,49 +138,45 @@ const columns = [
     margin-inline: auto;
     padding: 0 var(--gutter);
     display: grid;
-    grid-template-columns: 1.35fr 0.68fr 0.68fr 0.72fr 0.78fr 0.62fr 1.15fr;
-    gap: 26px;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) 1.25fr;
+    gap: 28px 26px;
+  }
+
+  .sign {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #232328;
   }
 
   .mark {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 14px;
     margin: 0;
+    color: #f4f4f0;
     font-family: var(--font-display);
-    font-size: clamp(2.1rem, 3.4vw, 3.1rem);
+    font-size: clamp(2rem, 3vw, 2.75rem);
     font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1;
+    text-decoration: none;
+  }
+
+  .mark:hover {
+    color: #ffffff;
   }
 
   .mark img {
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
     object-fit: contain;
-  }
-
-  .mark svg {
-    width: 42px;
-    height: 42px;
-    object-fit: contain;
-    display: block;
-    flex: none;
   }
 
   .tld {
     color: #6e6e68;
-  }
-
-  .motto {
-    margin: 18px 0 0;
-    max-width: 24ch;
-    color: #e6e6df;
-    font-family: var(--font-display);
-    font-size: clamp(1.55rem, 2.2vw, 2.05rem);
-    font-weight: 500;
-    line-height: 1.36;
-    letter-spacing: 0.01em;
   }
 
   .col {
@@ -241,8 +223,8 @@ const columns = [
 
   .baseline {
     grid-column: 1 / -1;
-    margin-top: 52px;
-    padding-top: 20px;
+    margin-top: 38px;
+    padding-top: 18px;
     border-top: 1px solid #232328;
     display: flex;
     justify-content: space-between;

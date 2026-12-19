@@ -599,8 +599,8 @@ const copy = {
 
   .split {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 64px;
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+    gap: 44px;
     align-items: start;
   }
 
@@ -611,7 +611,7 @@ const copy = {
   }
 
   .flow-path {
-    margin: 0 auto 36px;
+    margin: 0 auto clamp(16px, 2.4vh, 26px);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -636,42 +636,51 @@ const copy = {
 
   .sandbox {
     display: grid;
-    gap: 28px;
-    max-width: 900px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 1080px;
     margin-inline: auto;
   }
 
   .sandbox-row {
     display: grid;
-    gap: 6px;
-    padding-left: 18px;
+    align-content: start;
+    gap: 8px;
+    padding-left: 16px;
     border-left: 2px solid color-mix(in srgb, var(--desktop-ink) 50%, var(--border));
   }
 
   .sandbox-row b {
+    font-size: 1rem;
     font-weight: 600;
   }
 
   .sandbox-row p {
     margin: 0;
     color: var(--fg-muted);
-    line-height: 1.65;
+    font-size: 0.92rem;
+    line-height: 1.58;
+  }
+
+  :lang(zh-CN) .sandbox-row p {
+    font-size: 0.98rem;
+    line-height: 1.62;
   }
 
   .note {
-    margin: 28px auto 0;
+    margin: clamp(16px, 2.2vh, 24px) auto 0;
     max-width: 80ch;
     text-align: center;
   }
 
   .pkgs {
     list-style: none;
-    margin: 22px 0 0;
+    margin: 14px 0 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px 24px;
+    gap: 6px 22px;
     font-family: var(--font-mono);
     font-size: 0.78rem;
     color: var(--fg-faint);
@@ -685,7 +694,8 @@ const copy = {
 
   .preview {
     max-width: 740px;
-    margin: 24px auto 34px;
+    margin: 14px auto 18px;
+    padding: 14px 18px;
   }
 
   .preview p {
@@ -702,7 +712,8 @@ const copy = {
   }
 
   @media (max-width: 960px) {
-    .why {
+    .why,
+    .sandbox {
       grid-template-columns: minmax(0, 1fr);
     }
 
