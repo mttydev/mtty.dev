@@ -34,8 +34,8 @@ const copy = {
     handbook: "Read the handbook",
     downloadMtty: "Download mtty",
     source: "Source",
-    cap: "Live remote · iOS + mtty",
-    shot: "Side-by-side preview of desktop mtty running an AI agent and the Miao iOS app syncing prompts, inline diffs and test results over end-to-end encryption.",
+    cap: "Live remote · iOS & Android + mtty",
+    shot: "Side-by-side preview of desktop mtty running an AI agent and the Miao iOS & Android mobile app syncing prompts, inline diffs and test results over end-to-end encryption.",
     showcaseH: "Your desktop terminal, live in your pocket.",
     showcaseBody:
       "Send a prompt on 5G or Wi-Fi and watch your desktop mtty session edit files, run checks and stream the diff right back to your phone. No SSH config, no VPN, no port forwarding.",
@@ -65,7 +65,7 @@ const copy = {
       ],
       [
         "Toggle on mobile",
-        "Open the left sidebar in the Miao iOS app, flip the Remote Control switch at the bottom and sign in with the same GitHub account.",
+        "Open the left sidebar in the Miao mobile app (iOS or Android APK), flip the Remote Control switch at the bottom and sign in with the same GitHub account.",
       ],
       [
         "Tap any session",
@@ -129,7 +129,7 @@ const copy = {
       ],
       [
         "Standalone mobile chat",
-        "Not connected to a computer? Configure any provider API key on-device to chat directly, organize folders and export history.",
+        "Not connected to a computer? Configure any provider API key on iOS or Android to chat with LaTeX math rendering, effort pickers, folder groups and history export.",
       ],
       [
         "Desktop tab lifecycle",
@@ -140,7 +140,7 @@ const copy = {
     securityH: "Private by design. Fast on LAN.",
     securityBody:
       "Remote bridges your pocket and your workstation without moving your source code or credentials into a hosted cloud IDE.",
-    securityPath: ["iPhone", "E2EE / LAN Direct", "miao-remote", "mtty & CLI agents"],
+    securityPath: ["iOS & Android", "E2EE / LAN Direct", "miao-remote", "mtty & CLI agents"],
     securityRows: [
       [
         "End-to-end encryption",
@@ -160,7 +160,7 @@ const copy = {
     startLabel: "quick start",
     startH: "Ready on desktop in three commands.",
     startFine:
-      "Need step-by-step screenshots for Windows, macOS, Linux and iOS? Follow the <a href='" +
+      "Need step-by-step screenshots for Windows, macOS, Linux, iOS and Android? Follow the <a href='" +
       `${prefix}/docs/getting-started/` +
       "'>beginner handbook</a>.",
     c1: "install or update miao (includes miao-remote host)",
@@ -169,7 +169,7 @@ const copy = {
     c4: "headless server mode (keep reachable inside tmux / systemd)",
     endLabel: "get started",
     endH: "Carry your workspace.",
-    platforms: "iOS mobile · macOS, Linux & Windows hosts · Open source",
+    platforms: "iOS & Android mobile · macOS, Linux & Windows hosts · Open source",
     docs: "Beginner handbook",
     mttyLink: "mtty downloads",
     miaoLink: "miao overview",
@@ -188,8 +188,8 @@ const copy = {
     handbook: "查看新手手册",
     downloadMtty: "下载 mtty",
     source: "源码",
-    cap: "实时远控 · iOS + mtty",
-    shot: "电脑端 mtty 运行 AI 代理与手机端 Miao Remote 实时同步的同屏演示：端到端加密发送指令、展示行内 diff 与测试结果。",
+    cap: "实时远控 · iOS & Android + mtty",
+    shot: "电脑端 mtty 运行 AI 代理与手机端 Miao Remote（iOS / Android）实时同步的同屏演示：端到端加密发送指令、展示行内 diff 与测试结果。",
     showcaseH: "把电脑终端与 AI 代理\u2002实时装进口袋",
     showcaseBody:
       "5G 或 Wi-Fi 下发一条指令\u2002电脑上的 mtty 立刻改代码\u2002跑测试\u2002并把结果与 diff 实时同步回手机\u2002不用配 IP\u2002不用内网穿透\u2002也不用扫码",
@@ -219,7 +219,7 @@ const copy = {
       ],
       [
         "手机端打开开关",
-        "打开 Miao iOS 左侧边栏，在底部打开「远程控制」开关，登录同一个 GitHub 账号。",
+        "打开 Miao 手机端（iOS 或 Android APK）左侧边栏，在底部打开「远程控制」开关，登录同一个 GitHub 账号。",
       ],
       [
         "点开窗口即用",
@@ -283,7 +283,7 @@ const copy = {
       ],
       [
         "手机端本机直连",
-        "不连电脑也能用：在侧栏配置任意服务商 API Key 即可独立聊天，支持文件夹分组与记录导出。",
+        "不连电脑也能用：iOS 与 Android 均支持配置任意服务商 API Key 独立对话，内置 LaTeX 公式渲染、推理强度选择、文件夹分组与记录导出。",
       ],
       [
         "电脑标签全生命周期",
@@ -294,7 +294,7 @@ const copy = {
     securityH: "端到端加密\u2002代码不出本机",
     securityBody:
       "Remote 只负责把你的手机和自己的电脑连起来，不需要把仓库、密钥或开发环境托管到任何云端服务器。",
-    securityPath: ["iPhone", "端到端加密 / 局域网直传", "miao-remote", "mtty 与各类 CLI 代理"],
+    securityPath: ["iOS / Android", "端到端加密 / 局域网直传", "miao-remote", "mtty 与各类 CLI 代理"],
     securityRows: [
       [
         "端到端加密传输",
@@ -314,7 +314,7 @@ const copy = {
     startLabel: "快速开始",
     startH: "三条命令\u2002配好电脑端宿主",
     startFine:
-      "想要零基础图文操作步骤（覆盖 Windows、macOS、Linux 与 iOS）？直接阅读<a href='" +
+      "想要零基础图文操作步骤（覆盖 Windows、macOS、Linux、iOS 与 Android）？直接阅读<a href='" +
       `${prefix}/docs/getting-started/` +
       "'>新手完全上手手册</a>。",
     c1: "安装或升级 miao（已内置 miao-remote 远控宿主）",
@@ -323,7 +323,7 @@ const copy = {
     c4: "服务器无头常驻模式（可放进 tmux / systemd 后台运行）",
     endLabel: "开始使用",
     endH: "把工作台\u2002带在身边",
-    platforms: "iOS 移动端 · macOS、Linux 与 Windows 电脑端 · 开源",
+    platforms: "iOS & Android 移动端 · macOS、Linux 与 Windows 电脑端 · 开源",
     docs: "新手手册",
     mttyLink: "下载 mtty",
     miaoLink: "了解 miao",
