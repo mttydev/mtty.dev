@@ -59,6 +59,7 @@ const isCnHost = /(^|\.)miao\.biz$/i.test(window.location.hostname)
 const HUB_ORIGIN = isCnHost ? "https://hub.miao.biz" : "https://hub.mtty.dev"
 const API_ENDPOINT = isCnHost ? "https://miao.biz/v1" : "https://my.mtty.dev/v1"
 const CONSOLE_URL = isCnHost ? "https://my.miao.biz" : "https://my.mtty.dev"
+const LOGIN_CMD = isCnHost ? "miao remote login --hub https://hub.miao.biz" : "miao remote login"
 
 function defaultState(): PortalState {
   return {
@@ -336,6 +337,18 @@ if (portalRoot) {
   for (const link of portalRoot.querySelectorAll<HTMLAnchorElement>("[data-hub-link]")) {
     link.href = HUB_ORIGIN
   }
+  for (const el of portalRoot.querySelectorAll<HTMLElement>("[data-login-cmd]")) {
+    el.textContent = LOGIN_CMD
+  }
+  for (const el of portalRoot.querySelectorAll<HTMLElement>("[data-billing-note]")) {
+    el.textContent = isCnHost
+      ? zh
+        ? "人民币（CNY）计费"
+        : "Billed in CNY (¥)"
+      : zh
+        ? "美元（USD）计费"
+        : "Billed in USD ($)"
+  }
 
   const navButtons = portalRoot.querySelectorAll<HTMLButtonElement>("[data-portal-tab]")
   const panels = portalRoot.querySelectorAll<HTMLElement>("[data-portal-panel]")
@@ -382,6 +395,20 @@ if (portalRoot) {
     setText("[data-auth-mode-badge]", state.live ? "GitHub" : zh ? "预览模式" : "Preview")
     setText("[data-kpi-hosts]", zh ? `${onlineCount} 台在线` : `${onlineCount} online`)
     setText("[data-kpi-keys]", zh ? `${state.keys.length} 个` : `${state.keys.length}`)
+
+    // Currency formatting: CNY (¥) on China edition (miao.biz), USD ($) on Global (mtty.dev)
+    const sym = isCnHost ? "¥" : "$"
+    const used = state.live ? 0 : isCnHost ? 48 : 6.8
+    const limit = isCnHost ? 150 : 20
+    const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0
+    const kpiQuota = portalRoot.querySelector<HTMLElement>("[data-quota-kpi]")
+    const detailQuota = portalRoot.querySelector<HTMLElement>("[data-quota-detail]")
+    const fillQuota = portalRoot.querySelector<HTMLElement>("[data-quota-fill]")
+    if (kpiQuota) kpiQuota.innerHTML = `${sym}${used.toFixed(2)} <span>/ ${sym}${limit}</span>`
+    if (detailQuota) detailQuota.innerHTML = `${sym}${used.toFixed(2)} <span>/ ${sym}${limit.toFixed(2)}</span>`
+    if (fillQuota) fillQuota.style.width = `${pct}%`
+    setText("[data-quota-pct]", zh ? `已用 ${pct}%` : `${pct}% used`)
+    setText("[data-quota-tag]", zh ? `已用 ${pct}%` : `${pct}%`)
 
     const hostsList = portalRoot.querySelector<HTMLElement>("[data-hosts-list]")
     if (hostsList) {
@@ -612,7 +639,9 @@ if (portalRoot) {
           ? keyRevealCode?.textContent ?? ""
           : copyBtn.dataset.copyText === "__ENDPOINT__"
             ? API_ENDPOINT
-            : copyBtn.dataset.copyText ?? ""
+            : copyBtn.dataset.copyText === "__LOGIN_CMD__"
+              ? LOGIN_CMD
+              : copyBtn.dataset.copyText ?? ""
       if (value) {
         navigator.clipboard?.writeText(value).catch(() => {})
         showToast(zh ? "已复制" : "Copied")
