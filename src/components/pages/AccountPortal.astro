@@ -208,7 +208,6 @@ const description = zh
                 </div>
                 <div class="row-actions">
                   <button type="button" class="btn-ghost compact" data-jump-tab="pricing">{zh ? "模型定价" : "Pricing"}</button>
-                  <button type="button" class="btn-ghost compact" data-wallet-logout hidden>{zh ? "退出钱包" : "Disconnect"}</button>
                   <a class="btn-ghost compact" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
                     {zh ? "账单明细 ↗" : "Bills ↗"}
                   </a>
@@ -217,14 +216,6 @@ const description = zh
                   </a>
                 </div>
               </div>
-
-              <!-- Inline same-origin mtok wallet sign-in (shown on miao.biz when wallet not yet connected) -->
-              <form class="wallet-login" data-wallet-login-form hidden>
-                <input type="text" name="walletUser" required autocomplete="username" placeholder={zh ? "钱包用户名（如 dingzg）" : "Wallet username"} />
-                <input type="password" name="walletPass" required autocomplete="current-password" placeholder={zh ? "密码" : "Password"} />
-                <button type="submit" class="btn-solid">{zh ? "连接钱包" : "Connect"}</button>
-              </form>
-              <p class="auth-error" data-wallet-error hidden></p>
 
               <div class="quota-bar">
                 <div class="quota-top">
