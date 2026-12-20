@@ -342,3 +342,39 @@ for (const menu of document.querySelectorAll<HTMLElement>("[data-region-menu]"))
     }
   })
 }
+
+// Mirror login state onto the top header button (ChatGPT-style):
+// logged out -> "登录 / Log in" to /account/sign-in;
+// logged in  -> pill with orange live dot + handle straight to /account.
+const syncHeaderAccount = () => {
+  let signedIn = false
+  let handle = ""
+  try {
+    const raw = localStorage.getItem("mtty.account.portal.v1")
+    if (raw) {
+      const parsed = JSON.parse(raw) as { signedIn?: boolean; profile?: { handle?: string } }
+      signedIn = Boolean(parsed.signedIn)
+      handle = parsed.profile?.handle ?? ""
+    }
+  } catch {
+    signedIn = false
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-header-account]")) {
+    const label = link.querySelector<HTMLElement>("[data-account-label]")
+    const dot = link.querySelector<HTMLElement>("[data-account-dot]")
+    const icon = link.querySelector<SVGElement>("[data-account-icon]")
+    link.classList.toggle("is-signed-in", signedIn)
+    link.href = signedIn ? (link.dataset.portalHref ?? "/account") : (link.dataset.signinHref ?? "/account/sign-in")
+    if (dot) dot.hidden = !signedIn
+    if (icon) icon.style.display = signedIn ? "none" : ""
+    if (label) {
+      label.textContent = signedIn
+        ? handle || (link.dataset.portalLabel ?? "Account")
+        : (link.dataset.signinLabel ?? "Log in")
+    }
+  }
+}
+
+syncHeaderAccount()
+window.addEventListener("mtty-account-change", syncHeaderAccount)
+window.addEventListener("storage", syncHeaderAccount)

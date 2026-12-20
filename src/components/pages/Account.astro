@@ -1,8 +1,8 @@
 ---
-// GitHub-only sign-in and sign-up entry pages, mirrored in both languages.
-// Accounts authenticate exclusively via GitHub OAuth through hub.mtty.dev,
-// with the full account management console at /account (and /zh/account).
+// Minimal ChatGPT-style GitHub-only sign-in / sign-up screen.
+// White / Black / Orange palette, large readable typography, single focus.
 import MarketingLayout from "../../layouts/MarketingLayout.astro"
+import MiaoMark from "../site/MiaoMark.astro"
 import { prefixFor, type Locale } from "../../i18n/routes"
 
 interface Props {
@@ -11,266 +11,175 @@ interface Props {
 }
 const { lang, mode } = Astro.props
 const prefix = prefixFor(lang)
+const zh = lang === "zh"
 const signIn = mode === "sign-in"
 
-const copy = {
-  en: {
-    title: signIn ? "Sign in — mtty.dev" : "Create an account — mtty.dev",
-    description: "Sign in with GitHub for miao and mtty: hosts, API keys, usage quota, and synced preferences.",
-    eyebrow: "GitHub OAuth Account",
-    heading: signIn ? "Sign in with GitHub" : "Create account with GitHub",
-    lede: signIn
-      ? "One GitHub account across miao CLI, Desktop, Mobile remote control, and the model gateway."
-      : "No separate password required. Authorize with GitHub to link hosts, devices, and API keys.",
-    github: signIn ? "Continue with GitHub" : "Sign up with GitHub",
-    portalCta: "Open Account Console",
-    inviteLabel: "Invite code (optional)",
-    invitePlaceholder: "Enter invite code if required",
-    switchText: signIn ? "First time here?" : "Already have an account?",
-    switchLink: signIn ? "Create with GitHub" : "Sign in",
-    note: "Authentication uses GitHub OAuth 2.0 via hub.mtty.dev. Two-factor authentication and passkeys are protected directly by GitHub.",
-    perks: [
-      ["Remote Hosts", "Reach your machines from anywhere through the end-to-end encrypted relay."],
-      ["API Keys & Quota", "Issue scoped gateway keys and inspect spend across Global and China nodes."],
-      ["Zero Passwords", "GitHub-only OAuth sign-in with per-device session revocation."],
-    ],
-  },
-  zh: {
-    title: signIn ? "使用 GitHub 登录 — mtty.dev" : "使用 GitHub 注册 — mtty.dev",
-    description: "通过 GitHub 登录管理 miao 与 mtty：远程电脑、API 密钥、用量额度与跨设备偏好。",
-    eyebrow: "GitHub OAuth 账号",
-    heading: signIn ? "使用 GitHub 登录" : "使用 GitHub 创建账号",
-    lede: signIn
-      ? "一个 GitHub 账号打通 miao CLI、桌面端、移动端远程控制与模型网关。"
-      : "无需单独设置密码。使用 GitHub 授权即可管理远程主机、API 密钥与跨设备偏好。",
-    github: signIn ? "使用 GitHub 登录" : "使用 GitHub 注册",
-    portalCta: "进入账号管理面板",
-    inviteLabel: "邀请码（如需要）",
-    invitePlaceholder: "如开启邀请制，可填写邀请码",
-    switchText: signIn ? "首次使用？" : "已有账号？",
-    switchLink: signIn ? "前往注册" : "直接登录",
-    note: "登录全程通过 hub.mtty.dev 的 GitHub OAuth 2.0 完成，不保存额外密码，二次验证由 GitHub 原生保障。",
-    perks: [
-      ["远程电脑", "通过端到端加密中继随时从手机或网页连接你的电脑。"],
-      ["API 密钥与用量", "创建与吊销网关密钥，查看国内版/国际版额度与花费。"],
-      ["纯 GitHub 安全登录", "无密码攻击面，随时审查并下线任意设备会话。"],
-    ],
-  },
-}[lang]
+const title = zh
+  ? signIn
+    ? "登录 — miao"
+    : "注册 — miao"
+  : signIn
+    ? "Log in — miao"
+    : "Sign up — miao"
 
-const other = `${prefix}/account/${signIn ? "sign-up" : "sign-in"}`
+const description = zh
+  ? "使用 GitHub 账号登录，直接进入账号管理页面。"
+  : "Continue with GitHub to enter your account page."
+
+const heading = zh
+  ? signIn
+    ? "欢迎回来"
+    : "创建账号"
+  : signIn
+    ? "Welcome back"
+    : "Create your account"
+
+const subtitle = zh
+  ? "当前仅支持 GitHub 登录，授权完成后直接进入账号页面"
+  : "GitHub is currently the only sign-in method. You will land directly on your account page."
+
+const buttonLabel = zh
+  ? signIn
+    ? "使用 GitHub 登录"
+    : "使用 GitHub 注册"
+  : signIn
+    ? "Continue with GitHub"
+    : "Sign up with GitHub"
+
 const portalHref = `${prefix}/account`
+const switchHref = `${prefix}/account/${signIn ? "sign-up" : "sign-in"}`
 ---
 
-<MarketingLayout lang={lang} title={copy.title} description={copy.description} card="home" noindex>
-  <section class="account wrap">
-    <div class="panel-form">
-      <p class="eyebrow">{copy.eyebrow}</p>
-      <h1 class="heading">{copy.heading}</h1>
-      <p class="lede">{copy.lede}</p>
-
-      {
-        !signIn && (
-          <label class="invite-field">
-            <span>{copy.inviteLabel}</span>
-            <input type="text" name="invite" autocomplete="off" placeholder={copy.invitePlaceholder} />
-          </label>
-        )
-      }
-
-      <div class="auth-actions">
-        <a class="btn oauth" href="https://hub.mtty.dev" rel="noopener">
-          <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-            ></path>
-          </svg>
-          {copy.github}
-        </a>
-
-        <a class="btn secondary" href={`${portalHref}?demo=1`}>
-          {copy.portalCta}
-        </a>
+<MarketingLayout lang={lang} title={title} description={description} card="home" noindex>
+  <section class="auth-stage">
+    <div class="auth-box">
+      <div class="auth-mark" aria-hidden="true">
+        <MiaoMark size={56} />
       </div>
 
-      <p class="auth-note">{copy.note}</p>
+      <h1 class="auth-title">{heading}</h1>
+      <p class="auth-sub">{subtitle}</p>
 
-      <p class="switch">
-        {copy.switchText} <a href={other}>{copy.switchLink}</a>
-      </p>
+      <a class="github-btn" href="https://hub.mtty.dev" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+          ></path>
+        </svg>
+        <span>{buttonLabel}</span>
+      </a>
+
+      <div class="auth-links">
+        <a class="auth-preview-link" href={`${portalHref}?demo=1`}>
+          {zh ? "预览账号管理页面 →" : "Preview account page →"}
+        </a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href={switchHref}>
+          {zh ? (signIn ? "没有账号？注册" : "已有账号？登录") : signIn ? "Sign up" : "Log in"}
+        </a>
+      </div>
     </div>
-
-    <aside class="panel-aside">
-      <p class="eyebrow">{lang === "en" ? "Included" : "账号能力"}</p>
-      <ul>
-        {
-          copy.perks.map(([head, body]) => (
-            <li>
-              <strong>{head}</strong>
-              <span>{body}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </aside>
   </section>
 </MarketingLayout>
 
 <style>
-  .account {
-    padding: clamp(48px, 7vw, 96px) 0 clamp(72px, 9vw, 120px);
+  .auth-stage {
+    --orange: #ea580c;
+    min-height: calc(100svh - 170px);
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: clamp(32px, 6vw, 80px);
-    align-items: start;
+    place-items: center;
+    padding: clamp(48px, 8vw, 96px) 24px;
   }
 
-  .panel-form {
-    padding: clamp(28px, 4vw, 44px);
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+  :global(:root[data-theme="dark"]) .auth-stage {
+    --orange: #f97316;
   }
 
-  .eyebrow {
-    margin: 0 0 14px;
-    color: var(--accent);
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+  .auth-box {
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
-  .heading {
+  .auth-mark {
+    margin-bottom: 22px;
+  }
+
+  .auth-title {
     margin: 0 0 12px;
-    font-family: var(--font-display);
-    font-size: clamp(2.1rem, 4vw, 3rem);
-    font-weight: 400;
-    line-height: 1.08;
+    font-family: var(--font-sans);
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
     letter-spacing: -0.02em;
-  }
-
-  .lede {
-    margin: 0 0 26px;
-    color: var(--fg-muted);
-    font-size: 0.98rem;
-    line-height: 1.7;
-  }
-
-  .invite-field {
-    display: grid;
-    gap: 8px;
-    margin-bottom: 18px;
-    font-size: 0.84rem;
-    font-weight: 550;
-  }
-
-  .invite-field input {
-    height: 42px;
-    padding: 0 12px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg);
     color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: 0.86rem;
   }
 
-  .auth-actions {
-    display: grid;
-    gap: 12px;
+  .auth-sub {
+    margin: 0 0 32px;
+    color: var(--fg-muted);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    max-width: 34ch;
   }
 
-  .btn {
+  .github-btn {
+    width: 100%;
+    height: 54px;
+    padding: 0 24px;
+    border-radius: 999px;
+    border: 1.5px solid var(--fg);
+    background: var(--fg);
+    color: var(--bg);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    height: 48px;
-    padding: 0 20px;
-    border: 1px solid var(--fg);
+    gap: 12px;
     font-family: var(--font-sans);
-    font-size: 0.92rem;
+    font-size: 1.05rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    transition: opacity 150ms ease, background 150ms ease;
+    transition: background 160ms ease, border-color 160ms ease, transform 160ms var(--ease);
   }
 
-  .btn.oauth {
-    background: var(--fg);
-    color: var(--bg);
+  .github-btn:hover {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #ffffff;
+    transform: translateY(-1px);
   }
 
-  .btn.oauth:hover {
-    opacity: 0.88;
+  .auth-links {
+    margin-top: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.95rem;
+    color: var(--fg-muted);
   }
 
-  .btn.secondary {
-    border-color: var(--border-strong);
-    background: transparent;
-    color: var(--fg);
-    height: 44px;
+  .auth-links a {
+    color: var(--fg-muted);
+    text-decoration: none;
+    transition: color 140ms ease;
+  }
+
+  .auth-links a:hover {
+    color: var(--orange);
+  }
+
+  .auth-preview-link {
     font-weight: 550;
   }
 
-  .btn.secondary:hover {
-    border-color: var(--fg);
-    background: var(--bg-tint);
-  }
-
-  .auth-note {
-    margin: 20px 0 0;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    color: var(--fg-faint);
-    font-size: 0.8rem;
-    line-height: 1.65;
-  }
-
-  .switch {
-    margin: 18px 0 0;
-    font-size: 0.88rem;
-    color: var(--fg-muted);
-  }
-
-  .switch a {
-    color: var(--fg);
-    font-weight: 600;
-    text-underline-offset: 3px;
-  }
-
-  .panel-aside {
-    padding-top: 8px;
-  }
-
-  .panel-aside ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .panel-aside li {
-    padding: 18px 0;
-    border-top: 1px solid var(--border);
-    display: grid;
-    gap: 5px;
-  }
-
-  .panel-aside strong {
-    font-size: 0.96rem;
-    font-weight: 600;
-  }
-
-  .panel-aside span {
-    color: var(--fg-muted);
-    font-size: 0.88rem;
-    line-height: 1.6;
-  }
-
-  @media (max-width: 860px) {
-    .account {
-      grid-template-columns: 1fr;
-    }
+  .sep {
+    color: var(--border-strong);
   }
 </style>
