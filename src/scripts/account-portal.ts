@@ -1,6 +1,7 @@
-// Client controller for the beginner-friendly GitHub Account Page (/account).
-// Uses plain language, keeps demo state in localStorage, and links directly to
-// live Hub (hub.mtty.dev) and billing console (my.miao.biz / my.mtty.dev).
+// Client controller for the compact GitHub Account Page (/account) and sign-in (/account/sign-in).
+// Connects directly to hub.miao.biz (China edition) or hub.mtty.dev (Global edition)
+// for real GitHub OAuth sign-in, live host roster, and live sessions, while keeping
+// a clean local preview fallback when previewing before OAuth credentials are configured.
 
 interface StoredHost {
   id: string
@@ -10,6 +11,7 @@ interface StoredHost {
   online: boolean
   lastSeenZh: string
   lastSeenEn: string
+  live?: boolean
 }
 
 interface StoredKey {
@@ -30,10 +32,12 @@ interface StoredSession {
   current: boolean
   activeZh: string
   activeEn: string
+  live?: boolean
 }
 
 interface PortalState {
   signedIn: boolean
+  live: boolean
   profile: {
     name: string
     handle: string
@@ -49,10 +53,17 @@ interface PortalState {
 }
 
 const STORAGE_KEY = "mtty.account.portal.v1"
+const TOKEN_KEY = "mtty.account.hub.token.v1"
+
+const isCnHost = /(^|\.)miao\.biz$/i.test(window.location.hostname)
+const HUB_ORIGIN = isCnHost ? "https://hub.miao.biz" : "https://hub.mtty.dev"
+const API_ENDPOINT = isCnHost ? "https://miao.biz/v1" : "https://my.mtty.dev/v1"
+const CONSOLE_URL = isCnHost ? "https://my.miao.biz" : "https://my.mtty.dev"
 
 function defaultState(): PortalState {
   return {
     signedIn: false,
+    live: false,
     profile: {
       name: "GitHub 用户",
       handle: "mttydev-user",
@@ -181,6 +192,74 @@ function saveState(state: PortalState) {
   window.dispatchEvent(new CustomEvent("mtty-account-change"))
 }
 
+function getToken(): string | null {
+  try {
+    return sessionStorage.getItem(TOKEN_KEY)
+  } catch {
+    return null
+  }
+}
+
+function setToken(token: string | null) {
+  try {
+    if (token) sessionStorage.setItem(TOKEN_KEY, token)
+    else sessionStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+async function hubFetch<T>(path: string, opts: RequestInit = {}): Promise<T> {
+  const token = getToken()
+  const headers = new Headers(opts.headers)
+  if (token) headers.set("Authorization", `Bearer ${token}`)
+  if (opts.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json")
+  const res = await fetch(`${HUB_ORIGIN}${path}`, { ...opts, headers })
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>
+  if (!res.ok) {
+    const code = typeof data.code === "string" ? data.code : `http_${res.status}`
+    throw new Error(code)
+  }
+  return data as T
+}
+
+async function startGithubOAuth(portalHref: string, zh: boolean, errorEl: HTMLElement | null, btn: HTMLButtonElement) {
+  const label = btn.querySelector<HTMLElement>("[data-github-label]")
+  const originalText = label?.textContent ?? ""
+  btn.disabled = true
+  if (errorEl) errorEl.hidden = true
+  if (label) label.textContent = zh ? "正在跳转 GitHub…" : "Redirecting to GitHub…"
+
+  try {
+    const callbackURL = `${window.location.origin}${portalHref}`
+    const data = await hubFetch<{ url?: string }>("/api/auth/sign-in/social", {
+      method: "POST",
+      body: JSON.stringify({ provider: "github", callbackURL }),
+    })
+    if (data.url) {
+      window.location.assign(data.url)
+      return
+    }
+    throw new Error("missing_url")
+  } catch (err) {
+    const code = err instanceof Error ? err.message : ""
+    if (code === "invalid_provider") {
+      if (errorEl) {
+        errorEl.textContent = zh
+          ? "当前节点的 GitHub OAuth 尚未配置密钥，请先完成配置或点下方预览账号页面。"
+          : "GitHub OAuth credentials are not configured on this hub yet."
+        errorEl.hidden = false
+      }
+    } else {
+      // Fallback: open the hub sign-in directly if cross-origin callback is not enabled on this hub.
+      window.location.assign(HUB_ORIGIN)
+      return
+    }
+    btn.disabled = false
+    if (label) label.textContent = originalText
+  }
+}
+
 function randomSecretKey(): { full: string; prefix: string } {
   const alphabet = "abcdef0123456789"
   const bytes = new Uint8Array(32)
@@ -199,30 +278,40 @@ function escapeHtml(text: string): string {
     .replaceAll('"', "&quot;")
 }
 
+function formatRelativeTime(ms: number, zh: boolean): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000))
+  if (diffSec < 60) return zh ? "刚刚" : "Just now"
+  if (diffSec < 3600) return zh ? `${Math.floor(diffSec / 60)} 分钟前` : `${Math.floor(diffSec / 60)}m ago`
+  if (diffSec < 86400) return zh ? `${Math.floor(diffSec / 3600)} 小时前` : `${Math.floor(diffSec / 3600)}h ago`
+  return zh ? `${Math.floor(diffSec / 86400)} 天前` : `${Math.floor(diffSec / 86400)}d ago`
+}
+
+// Standalone sign-in / sign-up pages (/account/sign-in, /zh/account/sign-in)
+const authStage = document.querySelector<HTMLElement>("[data-account-auth]")
+if (authStage) {
+  const zh = authStage.dataset.lang === "zh"
+  const portalHref = authStage.dataset.portalHref ?? (zh ? "/zh/account/" : "/account/")
+  const btn = authStage.querySelector<HTMLButtonElement>("[data-github-signin]")
+  const err = authStage.querySelector<HTMLElement>("[data-auth-error]")
+  btn?.addEventListener("click", () => {
+    void startGithubOAuth(portalHref, zh, err, btn)
+  })
+}
+
+// Full Account Management Portal (/account, /zh/account)
 const portalRoot = document.querySelector<HTMLElement>("[data-account-portal]")
 if (portalRoot) {
   const lang = portalRoot.dataset.lang === "zh" ? "zh" : "en"
   const zh = lang === "zh"
-  const isCn = /(^|\.)miao\.biz$/i.test(window.location.hostname)
-  const apiEndpoint = isCn ? "https://miao.biz/v1" : "https://my.mtty.dev/v1"
-  const consoleUrl = isCn ? "https://my.miao.biz" : "https://my.mtty.dev"
-  const editionName = isCn ? (zh ? "国内版" : "China") : zh ? "国际版" : "Global"
+  const portalHref = portalRoot.dataset.portalHref ?? (zh ? "/zh/account/" : "/account/")
+  const editionName = isCnHost ? (zh ? "国内版" : "China") : zh ? "国际版" : "Global"
 
   let state = loadState()
-  const params = new URLSearchParams(window.location.search)
-  if ((params.get("demo") === "1" || params.get("code")) && !state.signedIn) {
-    state.signedIn = true
-    saveState(state)
-    if (params.get("demo") === "1") {
-      params.delete("demo")
-      const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`
-      window.history.replaceState(null, "", clean)
-    }
-  }
 
   const authGate = portalRoot.querySelector<HTMLElement>("[data-portal-gate]")
   const workspace = portalRoot.querySelector<HTMLElement>("[data-portal-workspace]")
   const toastEl = portalRoot.querySelector<HTMLElement>("[data-portal-toast]")
+  const authErr = portalRoot.querySelector<HTMLElement>("[data-auth-error]")
 
   let toastTimer: number | undefined
   const showToast = (msg: string) => {
@@ -232,17 +321,20 @@ if (portalRoot) {
     window.clearTimeout(toastTimer)
     toastTimer = window.setTimeout(() => {
       toastEl.hidden = true
-    }, 2800)
+    }, 2600)
   }
 
   for (const el of portalRoot.querySelectorAll<HTMLElement>("[data-edition-label]")) {
     el.textContent = editionName
   }
   for (const el of portalRoot.querySelectorAll<HTMLElement>("[data-api-endpoint]")) {
-    el.textContent = apiEndpoint
+    el.textContent = API_ENDPOINT
   }
   for (const link of portalRoot.querySelectorAll<HTMLAnchorElement>("[data-console-link]")) {
-    link.href = consoleUrl
+    link.href = CONSOLE_URL
+  }
+  for (const link of portalRoot.querySelectorAll<HTMLAnchorElement>("[data-hub-link]")) {
+    link.href = HUB_ORIGIN
   }
 
   const navButtons = portalRoot.querySelectorAll<HTMLButtonElement>("[data-portal-tab]")
@@ -284,17 +376,17 @@ if (portalRoot) {
       const node = portalRoot.querySelector<HTMLElement>(sel)
       if (node) node.textContent = val
     }
-    setText("[data-profile-name]", zh ? state.profile.name : "GitHub User")
-    setText("[data-profile-handle]", `@${state.profile.handle}`)
+    setText("[data-profile-name]", state.profile.name || (zh ? "GitHub 用户" : "GitHub User"))
+    setText("[data-profile-handle]", state.profile.handle ? `@${state.profile.handle}` : "")
     setText("[data-profile-email]", state.profile.email)
+    setText("[data-auth-mode-badge]", state.live ? "GitHub" : zh ? "预览模式" : "Preview")
     setText("[data-kpi-hosts]", zh ? `${onlineCount} 台在线` : `${onlineCount} online`)
     setText("[data-kpi-keys]", zh ? `${state.keys.length} 个` : `${state.keys.length}`)
 
-    // My Computers
     const hostsList = portalRoot.querySelector<HTMLElement>("[data-hosts-list]")
     if (hostsList) {
       if (state.hosts.length === 0) {
-        hostsList.innerHTML = `<p class="empty">${zh ? "还没有绑定电脑。在电脑上打开 Miao 登录同一个 GitHub 账号即可出现。" : "No computers linked yet. Sign in with GitHub on Miao Desktop to add one."}</p>`
+        hostsList.innerHTML = `<p class="empty">${zh ? "还没有绑定电脑。在电脑上登录同一个 GitHub 账号后会自动显示。" : "No computers linked yet."}</p>`
       } else {
         hostsList.innerHTML = state.hosts
           .map(
@@ -304,15 +396,15 @@ if (portalRoot) {
                 <div class="row-title">
                   <span class="status-dot ${h.online ? "is-online" : ""}" aria-hidden="true"></span>
                   <strong>${escapeHtml(h.name)}</strong>
-                  <span class="tag ${h.online ? "accent" : ""}">${h.online ? (zh ? "在线" : "Online") : zh ? "离线" : "Offline"}</span>
+                  <span class="tag ${h.online ? "online" : ""}">${h.online ? (zh ? "在线" : "Online") : zh ? "离线" : "Offline"}</span>
                 </div>
                 <p class="row-sub">${escapeHtml(zh ? h.descZh : h.descEn)} · ${escapeHtml(zh ? h.lastSeenZh : h.lastSeenEn)}</p>
               </div>
               <div class="row-actions">
                 ${
                   h.online
-                    ? `<a class="btn-ghost" href="https://hub.mtty.dev" target="_blank" rel="noopener">${zh ? "远程查看 ↗" : "Open ↗"}</a>`
-                    : `<button type="button" class="btn-ghost danger" data-revoke-host="${escapeHtml(h.id)}">${zh ? "删除这台电脑" : "Remove"}</button>`
+                    ? `<a class="btn-ghost compact" href="${HUB_ORIGIN}" target="_blank" rel="noopener">${zh ? "查看 ↗" : "Open ↗"}</a>`
+                    : `<button type="button" class="btn-ghost compact danger" data-revoke-host="${escapeHtml(h.id)}">${zh ? "删除" : "Remove"}</button>`
                 }
               </div>
             </div>`,
@@ -321,7 +413,6 @@ if (portalRoot) {
       }
     }
 
-    // API Keys
     const keysList = portalRoot.querySelector<HTMLElement>("[data-keys-list]")
     if (keysList) {
       if (state.keys.length === 0) {
@@ -332,13 +423,11 @@ if (portalRoot) {
             (k) => `
             <div class="row-item">
               <div class="row-main">
-                <div class="row-title">
-                  <strong>${escapeHtml(k.name)}</strong>
-                </div>
-                <p class="row-sub"><code>${escapeHtml(k.prefix)}</code> · ${zh ? "创建于 " : "Created "}${escapeHtml(k.created)} · ${escapeHtml(zh ? k.lastUsedZh : k.lastUsedEn)}</p>
+                <div class="row-title"><strong>${escapeHtml(k.name)}</strong></div>
+                <p class="row-sub"><code>${escapeHtml(k.prefix)}</code> · ${escapeHtml(k.created)} · ${escapeHtml(zh ? k.lastUsedZh : k.lastUsedEn)}</p>
               </div>
               <div class="row-actions">
-                <button type="button" class="btn-ghost danger" data-revoke-key="${escapeHtml(k.id)}">${zh ? "删除" : "Delete"}</button>
+                <button type="button" class="btn-ghost compact danger" data-revoke-key="${escapeHtml(k.id)}">${zh ? "删除" : "Delete"}</button>
               </div>
             </div>`,
           )
@@ -346,7 +435,6 @@ if (portalRoot) {
       }
     }
 
-    // Signed-in devices
     const sessionsList = portalRoot.querySelector<HTMLElement>("[data-sessions-list]")
     if (sessionsList) {
       sessionsList.innerHTML = state.sessions
@@ -356,7 +444,7 @@ if (portalRoot) {
             <div class="row-main">
               <div class="row-title">
                 <strong>${escapeHtml(zh ? s.deviceZh : s.deviceEn)}</strong>
-                ${s.current ? `<span class="tag active">${zh ? "当前设备" : "Current"}</span>` : ""}
+                ${s.current ? `<span class="tag active">${zh ? "当前" : "Current"}</span>` : ""}
               </div>
               <p class="row-sub">${escapeHtml(zh ? s.locationZh : s.locationEn)} · ${escapeHtml(zh ? s.activeZh : s.activeEn)}</p>
             </div>
@@ -364,7 +452,7 @@ if (portalRoot) {
               ${
                 s.current
                   ? ""
-                  : `<button type="button" class="btn-ghost danger" data-revoke-session="${escapeHtml(s.id)}">${zh ? "退出这台设备" : "Log out"}</button>`
+                  : `<button type="button" class="btn-ghost compact danger" data-revoke-session="${escapeHtml(s.id)}">${zh ? "退出" : "Log out"}</button>`
               }
             </div>
           </div>`,
@@ -380,9 +468,93 @@ if (portalRoot) {
     setTab(activeTab)
   }
 
+  async function hydrateLiveHub() {
+    if (!getToken()) return
+    try {
+      const [acct, hostsResp, sessResp] = await Promise.all([
+        hubFetch<{ id?: string; name?: string; email?: string; identities?: Array<{ provider?: string; login?: string; email?: string }> }>("/api/hub/account"),
+        hubFetch<{ data?: Array<{ hostID: string; name: string; online: boolean; createdAt: number }> }>("/api/hub/hosts"),
+        hubFetch<{ data?: Array<{ id: string; client?: string; current?: boolean; lastUsedAt?: number; createdAt?: number }> }>("/api/hub/account/sessions"),
+      ])
+      const gh = acct.identities?.find((i) => i.provider === "github")
+      state.signedIn = true
+      state.live = true
+      state.profile = {
+        name: acct.name || gh?.login || (zh ? "GitHub 用户" : "GitHub User"),
+        handle: gh?.login || acct.id?.slice(0, 10) || "github",
+        email: acct.email || gh?.email || "",
+      }
+      state.hosts = (hostsResp.data ?? []).map((h) => ({
+        id: h.hostID,
+        name: h.name,
+        descZh: h.online ? "远程电脑" : "已绑定电脑",
+        descEn: h.online ? "Remote computer" : "Linked computer",
+        online: h.online,
+        lastSeenZh: h.online ? "正在运行" : formatRelativeTime(h.createdAt, true),
+        lastSeenEn: h.online ? "Running now" : formatRelativeTime(h.createdAt, false),
+        live: true,
+      }))
+      state.sessions = (sessResp.data ?? []).map((s) => ({
+        id: s.id,
+        deviceZh: s.client === "web" ? "网页浏览器" : s.client || "客户端设备",
+        deviceEn: s.client === "web" ? "Web browser" : s.client || "Client device",
+        locationZh: "GitHub 登录",
+        locationEn: "GitHub OAuth",
+        current: Boolean(s.current),
+        activeZh: formatRelativeTime(s.lastUsedAt ?? s.createdAt ?? Date.now(), true),
+        activeEn: formatRelativeTime(s.lastUsedAt ?? s.createdAt ?? Date.now(), false),
+        live: true,
+      }))
+      saveState(state)
+      renderAll()
+    } catch {
+      setToken(null)
+    }
+  }
+
+  // Handle OAuth callback (?code=...) or preview (?demo=1)
+  const params = new URLSearchParams(window.location.search)
+  const oauthCode = params.get("code")
+  if (oauthCode) {
+    params.delete("code")
+    params.delete("state")
+    const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`
+    window.history.replaceState(null, "", clean)
+    void hubFetch<{ token?: string }>("/api/auth/exchange", {
+      method: "POST",
+      body: JSON.stringify({ code: oauthCode, client: "web" }),
+    })
+      .then((res) => {
+        if (!res.token) throw new Error("missing_token")
+        setToken(res.token)
+        return hydrateLiveHub()
+      })
+      .catch(() => {
+        if (authErr) {
+          authErr.textContent = zh ? "GitHub 登录回调失效，请重试。" : "GitHub sign-in expired. Please try again."
+          authErr.hidden = false
+        }
+      })
+  } else if (params.get("demo") === "1") {
+    state.signedIn = true
+    state.live = false
+    saveState(state)
+    params.delete("demo")
+    const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`
+    window.history.replaceState(null, "", clean)
+  } else if (getToken()) {
+    void hydrateLiveHub()
+  }
+
+  const ghBtn = portalRoot.querySelector<HTMLButtonElement>("[data-github-signin]")
+  ghBtn?.addEventListener("click", () => {
+    void startGithubOAuth(portalHref, zh, authErr, ghBtn)
+  })
+
   for (const btn of portalRoot.querySelectorAll<HTMLButtonElement>("[data-enter-preview]")) {
     btn.addEventListener("click", () => {
       state.signedIn = true
+      state.live = false
       saveState(state)
       renderAll()
     })
@@ -390,7 +562,12 @@ if (portalRoot) {
 
   for (const btn of portalRoot.querySelectorAll<HTMLButtonElement>("[data-sign-out]")) {
     btn.addEventListener("click", () => {
+      if (state.live && getToken()) {
+        void hubFetch("/api/auth/sign-out", { method: "POST" }).catch(() => {})
+      }
+      setToken(null)
       state.signedIn = false
+      state.live = false
       saveState(state)
       renderAll()
       showToast(zh ? "已退出登录" : "Logged out")
@@ -423,7 +600,7 @@ if (portalRoot) {
       keyReveal.hidden = false
     }
     renderAll()
-    showToast(zh ? `已创建密钥「${name}」` : `Created key "${name}"`)
+    showToast(zh ? `已创建密钥「${name}」` : `Created "${name}"`)
   })
 
   portalRoot.addEventListener("click", (event) => {
@@ -434,7 +611,7 @@ if (portalRoot) {
         copyBtn.dataset.copyText === "__NEW_KEY__"
           ? keyRevealCode?.textContent ?? ""
           : copyBtn.dataset.copyText === "__ENDPOINT__"
-            ? apiEndpoint
+            ? API_ENDPOINT
             : copyBtn.dataset.copyText ?? ""
       if (value) {
         navigator.clipboard?.writeText(value).catch(() => {})
@@ -446,6 +623,11 @@ if (portalRoot) {
     const revokeHost = target.closest<HTMLButtonElement>("[data-revoke-host]")
     if (revokeHost) {
       const id = revokeHost.dataset.revokeHost
+      if (!id) return
+      const host = state.hosts.find((h) => h.id === id)
+      if (host?.live && getToken()) {
+        void hubFetch(`/api/hub/hosts/${encodeURIComponent(id)}/revoke`, { method: "POST" }).catch(() => {})
+      }
       state.hosts = state.hosts.filter((h) => h.id !== id)
       saveState(state)
       renderAll()
@@ -466,6 +648,11 @@ if (portalRoot) {
     const revokeSession = target.closest<HTMLButtonElement>("[data-revoke-session]")
     if (revokeSession) {
       const id = revokeSession.dataset.revokeSession
+      if (!id) return
+      const sess = state.sessions.find((s) => s.id === id)
+      if (sess?.live && getToken()) {
+        void hubFetch(`/api/hub/account/sessions/${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {})
+      }
       state.sessions = state.sessions.filter((s) => s.id !== id)
       saveState(state)
       renderAll()
@@ -474,6 +661,9 @@ if (portalRoot) {
   })
 
   portalRoot.querySelector<HTMLButtonElement>("[data-revoke-all-sessions]")?.addEventListener("click", () => {
+    if (state.live && getToken()) {
+      void hubFetch("/api/auth/sign-out/all", { method: "POST" }).catch(() => {})
+    }
     state.sessions = state.sessions.filter((s) => s.current)
     saveState(state)
     renderAll()
@@ -483,12 +673,12 @@ if (portalRoot) {
   portalRoot.querySelector<HTMLSelectElement>("[data-pref-model]")?.addEventListener("change", (event) => {
     state.prefs.defaultModel = (event.target as HTMLSelectElement).value
     saveState(state)
-    showToast(zh ? "已保存默认模型" : "Default model saved")
+    showToast(zh ? "已保存" : "Saved")
   })
   portalRoot.querySelector<HTMLSelectElement>("[data-pref-effort]")?.addEventListener("change", (event) => {
     state.prefs.reasoningEffort = (event.target as HTMLSelectElement).value
     saveState(state)
-    showToast(zh ? "已保存思考深度" : "Thinking depth saved")
+    showToast(zh ? "已保存" : "Saved")
   })
 
   portalRoot.querySelector<HTMLButtonElement>("[data-export-account]")?.addEventListener("click", () => {
@@ -496,10 +686,10 @@ if (portalRoot) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = isCn ? "miao-biz-account.json" : "mtty-dev-account.json"
+    a.download = isCnHost ? "miao-biz-account.json" : "mtty-dev-account.json"
     a.click()
     URL.revokeObjectURL(url)
-    showToast(zh ? "已导出账号数据" : "Account data exported")
+    showToast(zh ? "已导出数据" : "Exported")
   })
 
   renderAll()
