@@ -1,6 +1,6 @@
 ---
 import MarketingLayout from "../../layouts/MarketingLayout.astro"
-import MiaoMark from "../site/MiaoMark.astro"
+import AuthCard from "../account/AuthCard.astro"
 import { prefixFor, type Locale } from "../../i18n/routes"
 
 interface Props {
@@ -13,43 +13,15 @@ const portalHref = `${prefix}/account/`
 
 const title = zh ? "我的账号 — miao" : "My Account — miao"
 const description = zh
-  ? "使用 GitHub 登录管理你的电脑、额度、密钥与账号安全。"
-  : "Sign in with GitHub to manage your computers, usage, keys, and account security."
+  ? "使用手机号或 GitHub 登录，管理你的电脑、额度、密钥与账号安全。"
+  : "Sign in with phone or GitHub to manage your computers, usage, keys, and account security."
 ---
 
-<MarketingLayout lang={lang} title={title} description={description} card="home" noindex>
+<MarketingLayout lang={lang} title={title} description={description} card="home" noindex hideFooter>
   <section class="portal" data-account-portal data-lang={lang} data-portal-href={portalHref}>
-    <!-- Unauthenticated: Compact centered ChatGPT-style GitHub login -->
+    <!-- Unauthenticated: Full-viewport ChatGPT-style Phone + GitHub login -->
     <div class="gate" data-portal-gate>
-      <div class="gate-box">
-        <div class="gate-mark" aria-hidden="true">
-          <MiaoMark size={44} />
-        </div>
-        <h1 class="gate-title">{zh ? "欢迎回来" : "Welcome back"}</h1>
-        <p class="gate-sub">
-          {
-            zh
-              ? "当前仅支持 GitHub 登录，授权完成后直接进入账号页面"
-              : "Sign in with GitHub to go straight to your account page."
-          }
-        </p>
-
-        <button class="github-btn" type="button" data-github-signin>
-          <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-            ></path>
-          </svg>
-          <span data-github-label>{zh ? "使用 GitHub 登录" : "Continue with GitHub"}</span>
-        </button>
-
-        <p class="auth-error" data-auth-error hidden></p>
-
-        <button class="preview-link" type="button" data-enter-preview>
-          {zh ? "先预览账号页面 →" : "Preview account page →"}
-        </button>
-      </div>
+      <AuthCard lang={lang} mode="sign-in" inlinePreview />
     </div>
 
     <!-- Authenticated: Compact one-screen neutral Account Page -->
@@ -393,9 +365,27 @@ const description = zh
               <div class="card">
                 <div class="card-head">
                   <h3>{zh ? "登录方式" : "Sign-In"}</h3>
-                  <span class="tag">{zh ? "仅 GitHub" : "GitHub Only"}</span>
+                  <span class="tag" data-security-provider>{zh ? "手机号 / GitHub" : "Phone / GitHub"}</span>
                 </div>
-                <p class="card-desc">{zh ? "使用 GitHub 账号登录，无需单独记密码。" : "Signed in via GitHub OAuth with no separate password."}</p>
+                <p class="card-desc">
+                  {zh ? "支持手机号验证码、手机号密码与 GitHub 登录。可在此设置或修改手机登录密码：" : "Supports phone SMS code, phone password, and GitHub OAuth. Set or update your phone password:"}
+                </p>
+                <form class="pwd-bind-form" data-set-password-form>
+                  <input
+                    type="tel"
+                    name="phone"
+                    placeholder={zh ? "手机号（已绑定手机号可留空）" : "Phone (optional if already linked)"}
+                  />
+                  <input
+                    type="password"
+                    name="password"
+                    required
+                    minlength="8"
+                    maxlength="128"
+                    placeholder={zh ? "新密码（至少 8 位）" : "New password (min 8 chars)"}
+                  />
+                  <button type="submit" class="btn-solid">{zh ? "保存密码" : "Save Password"}</button>
+                </form>
                 <div class="link-row">
                   <a class="btn-ghost" href="https://github.com/settings/applications" target="_blank" rel="noopener">
                     {zh ? "GitHub 授权管理 ↗" : "GitHub Settings ↗"}
@@ -452,14 +442,14 @@ const description = zh
 </MarketingLayout>
 
 <style>
-  /* Compact, one-screen, calm neutral monochrome styling */
+  /* Spacious, full-viewport neutral monochrome styling (no dark footer) */
   .portal {
-    padding: 20px 0 32px;
-    min-height: calc(100svh - 150px);
+    padding: 32px 0 60px;
+    min-height: calc(100svh - 72px);
   }
 
   .gate {
-    min-height: calc(100svh - 210px);
+    min-height: calc(100svh - 140px);
     display: grid;
     place-items: center;
     padding: 20px;
@@ -470,115 +460,34 @@ const description = zh
     display: none;
   }
 
-  .gate-box {
-    width: 100%;
-    max-width: 360px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  .workspace.wrap {
+    max-width: 1180px;
   }
 
-  .gate-mark {
-    margin-bottom: 16px;
-  }
-
-  .gate-title {
-    margin: 0 0 8px;
-    font-family: var(--font-sans);
-    font-size: 1.6rem;
-    font-weight: 650;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: var(--fg);
-  }
-
-  .gate-sub {
-    margin: 0 0 24px;
-    color: var(--fg-muted);
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-
-  .github-btn {
-    width: 100%;
-    height: 44px;
-    padding: 0 20px;
-    border-radius: 999px;
-    border: 1px solid var(--fg);
-    background: var(--fg);
-    color: var(--bg);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-family: var(--font-sans);
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 150ms ease;
-  }
-
-  .github-btn:hover {
-    opacity: 0.86;
-  }
-
-  .github-btn:disabled {
-    opacity: 0.55;
-    cursor: wait;
-  }
-
-  .auth-error {
-    margin: 12px 0 0;
-    color: #b91c1c;
-    font-size: 0.82rem;
-    line-height: 1.5;
-  }
-
-  .auth-error[hidden] {
-    display: none;
-  }
-
-  .preview-link {
-    margin-top: 16px;
-    padding: 4px 8px;
-    border: 0;
-    background: transparent;
-    color: var(--fg-muted);
-    font-family: var(--font-sans);
-    font-size: 0.84rem;
-    cursor: pointer;
-    transition: color 140ms ease;
-  }
-
-  .preview-link:hover {
-    color: var(--fg);
-  }
-
-  /* ---- Compact One-Screen Workspace ---- */
+  /* ---- Full-Viewport Neutral Workspace ---- */
   .account-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
     flex-wrap: wrap;
-    padding: 12px 18px;
+    padding: 18px 24px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 14px;
     background: var(--surface);
-    margin-bottom: 14px;
+    margin-bottom: 20px;
   }
 
   .identity {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     min-width: 0;
   }
 
   .avatar {
-    width: 38px;
-    height: 38px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -591,38 +500,38 @@ const description = zh
   .identity-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     flex-wrap: wrap;
   }
 
   .identity-row strong {
-    font-size: 0.98rem;
+    font-size: 1.12rem;
     font-weight: 650;
     color: var(--fg);
   }
 
   .handle {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.88rem;
     color: var(--fg-muted);
   }
 
   .identity-sub {
-    margin: 2px 0 0;
+    margin: 3px 0 0;
     color: var(--fg-faint);
-    font-size: 0.8rem;
+    font-size: 0.88rem;
   }
 
   .account-bar-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
 
   .shell {
     display: grid;
-    grid-template-columns: 186px minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 22px;
     align-items: start;
   }
 
@@ -630,25 +539,25 @@ const description = zh
     position: sticky;
     top: 88px;
     display: grid;
-    gap: 3px;
-    padding: 6px;
+    gap: 5px;
+    padding: 10px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 14px;
     background: var(--surface);
   }
 
   .nav-item {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     width: 100%;
-    padding: 9px 11px;
+    padding: 12px 14px;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: 9px;
     background: transparent;
     color: var(--fg-muted);
     font-family: var(--font-sans);
-    font-size: 0.86rem;
+    font-size: 0.95rem;
     font-weight: 500;
     text-align: left;
     cursor: pointer;
@@ -669,7 +578,7 @@ const description = zh
 
   .panel {
     display: grid;
-    gap: 14px;
+    gap: 18px;
   }
 
   .panel[hidden] {
@@ -679,34 +588,34 @@ const description = zh
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 16px;
   }
 
   .kpi {
-    padding: 14px 16px;
+    padding: 20px 22px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 14px;
     background: var(--surface);
     display: grid;
-    gap: 4px;
+    gap: 8px;
   }
 
   .kpi-label {
     color: var(--fg-muted);
-    font-size: 0.78rem;
+    font-size: 0.88rem;
     font-weight: 550;
   }
 
   .kpi-value {
     font-family: var(--font-sans);
-    font-size: 1.42rem;
+    font-size: 1.72rem;
     font-weight: 650;
     line-height: 1.2;
     color: var(--fg);
   }
 
   .kpi-value span {
-    font-size: 0.86rem;
+    font-size: 0.96rem;
     font-weight: 400;
     color: var(--fg-faint);
   }
@@ -715,8 +624,8 @@ const description = zh
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 2px;
-    font-size: 0.78rem;
+    margin-top: 4px;
+    font-size: 0.86rem;
     color: var(--fg-faint);
   }
 
@@ -726,7 +635,7 @@ const description = zh
     background: transparent;
     color: var(--fg);
     font-family: var(--font-sans);
-    font-size: 0.78rem;
+    font-size: 0.86rem;
     font-weight: 550;
     cursor: pointer;
   }
@@ -736,48 +645,71 @@ const description = zh
   }
 
   .card {
-    padding: 16px 18px;
+    padding: 22px 26px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 14px;
     background: var(--surface);
     display: grid;
-    gap: 12px;
+    gap: 16px;
   }
 
   .card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: wrap;
   }
 
   .card-head h3 {
     margin: 0;
-    font-size: 0.94rem;
+    font-size: 1.08rem;
     font-weight: 650;
     color: var(--fg);
   }
 
   .card-hint {
-    font-size: 0.78rem;
+    font-size: 0.86rem;
     color: var(--fg-faint);
   }
 
   .card-desc {
     margin: 0;
     color: var(--fg-muted);
-    font-size: 0.84rem;
-    line-height: 1.55;
+    font-size: 0.92rem;
+    line-height: 1.6;
   }
 
   .card-desc code {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    padding: 1px 6px;
+    font-size: 0.86rem;
+    padding: 2px 7px;
     border-radius: 5px;
     background: var(--bg-tint);
     border: 1px solid var(--border);
+  }
+
+  .pwd-bind-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .pwd-bind-form input {
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+  }
+
+  @media (max-width: 720px) {
+    .pwd-bind-form {
+      grid-template-columns: 1fr;
+    }
   }
 
   .inline-copy {

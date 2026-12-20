@@ -18,8 +18,10 @@ interface Props {
   card?: string
   /** Keep the page out of search results, for pages that are not content. */
   noindex?: boolean
+  /** Omit the dark marketing footer for full-viewport app/account screens. */
+  hideFooter?: boolean
 }
-const { title, description, lang = "en", card, noindex = false } = Astro.props
+const { title, description, lang = "en", card, noindex = false, hideFooter = false } = Astro.props
 
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const alternate = new URL(alternateFor(lang, Astro.url.pathname), Astro.site)
@@ -94,7 +96,7 @@ const ogImage = new URL(`/og/${card ?? (route === "" ? "home" : route)}-${lang}.
     <main id="main">
       <slot />
     </main>
-    <SiteFooter lang={lang} product={route} />
+    {!hideFooter && <SiteFooter lang={lang} product={route} />}
     <script src="../scripts/site.ts"></script>
   </body>
 </html>

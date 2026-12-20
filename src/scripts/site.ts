@@ -352,9 +352,9 @@ const syncHeaderAccount = () => {
   try {
     const raw = localStorage.getItem("mtty.account.portal.v1")
     if (raw) {
-      const parsed = JSON.parse(raw) as { signedIn?: boolean; profile?: { handle?: string } }
+      const parsed = JSON.parse(raw) as { signedIn?: boolean; profile?: { handle?: string; name?: string } }
       signedIn = Boolean(parsed.signedIn)
-      handle = parsed.profile?.handle ?? ""
+      handle = parsed.profile?.handle || parsed.profile?.name || ""
     }
   } catch {
     signedIn = false
