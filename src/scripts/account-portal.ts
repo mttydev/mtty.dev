@@ -209,6 +209,7 @@ function saveState(state: PortalState) {
   } catch {
     // Private browsing or quota full; keep running in memory.
   }
+  window.dispatchEvent(new CustomEvent("mtty-account-change"))
 }
 
 function nowStamp(): string {
@@ -251,9 +252,15 @@ if (portalRoot) {
       : "Global · mtty.dev"
 
   let state = loadState()
-  if (new URLSearchParams(window.location.search).get("demo") === "1" && !state.signedIn) {
+  const params = new URLSearchParams(window.location.search)
+  if ((params.get("demo") === "1" || params.get("code")) && !state.signedIn) {
     state.signedIn = true
     saveState(state)
+    if (params.get("demo") === "1") {
+      params.delete("demo")
+      const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`
+      window.history.replaceState(null, "", clean)
+    }
   }
 
   const authGate = portalRoot.querySelector<HTMLElement>("[data-portal-gate]")

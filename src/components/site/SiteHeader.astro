@@ -21,7 +21,6 @@ const here = Astro.url.pathname.replace(/\/+$/, "") || "/"
 const isCurrent = (href: string) => here === href.replace(/\/+$/, "")
 
 const alternate = alternateFor(lang, Astro.url.pathname)
-const account = `${prefix}/account`
 ---
 
 <header class="site-header">
@@ -140,15 +139,21 @@ const account = `${prefix}/account`
       </div>
       <a
         class="account"
-        href={account}
+        href={`${prefix}/account/sign-in`}
+        data-header-account
+        data-signin-href={`${prefix}/account/sign-in`}
+        data-portal-href={`${prefix}/account`}
+        data-signin-label={lang === "en" ? "Log in" : "登录"}
+        data-portal-label={lang === "en" ? "Account" : "账号"}
         aria-current={here.startsWith(`${prefix}/account`) ? "page" : undefined}
-        aria-label={lang === "en" ? "Account" : "账户"}
+        aria-label={lang === "en" ? "Account" : "账号"}
       >
-        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+        <span class="account-dot" data-account-dot hidden aria-hidden="true"></span>
+        <svg class="account-icon" data-account-icon width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="7.5" r="4.25" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
           <path d="M4 21c.9-4.2 4.1-6.75 8-6.75s7.1 2.55 8 6.75" fill="none" stroke="currentColor" stroke-width="1.4"></path>
         </svg>
-        <span class="account-label">{lang === "en" ? "Account" : "账号"}</span>
+        <span class="account-label" data-account-label>{lang === "en" ? "Log in" : "登录"}</span>
       </a>
       <button
         class="theme"
@@ -466,6 +471,23 @@ const account = `${prefix}/account`
 
   .account {
     gap: 6px;
+  }
+
+  .account.is-signed-in {
+    margin-left: 4px;
+    padding: 0 11px !important;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-tint);
+    color: var(--fg);
+  }
+
+  .account-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ea580c;
+    flex: none;
   }
 
   .account[aria-current="page"] {
