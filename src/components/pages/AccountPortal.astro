@@ -302,9 +302,9 @@ const description = zh
               <div class="card-head">
                 <div class="row-title">
                   <h3>{zh ? "模型定价（人民币）" : "Model Pricing (CNY)"}</h3>
-                  <span class="tag online">{zh ? "DeepSeek 官网价 5 折" : "50% off DeepSeek Official"}</span>
+                  <span class="tag online">{zh ? "DeepSeek 5 折 · GLM 8 折" : "DeepSeek 50% · GLM 20% off"}</span>
                 </div>
-                <span class="card-hint">{zh ? "单位：元 / 百万 tokens（北京时间）" : "CNY / 1M tokens (UTC+8)"}</span>
+                <span class="card-hint">{zh ? "单位：元 / 百万 tokens · 缓存命中按官网原价" : "CNY / 1M tokens · Cached input at list price"}</span>
               </div>
 
               <div class="price-table-wrap">
@@ -312,47 +312,56 @@ const description = zh
                   <thead>
                     <tr>
                       <th>{zh ? "模型 / 时段" : "Model / Window"}</th>
-                      <th>{zh ? "输入（缓存命中）" : "Cached Input"}</th>
-                      <th>{zh ? "输入（未命中）" : "Input"}</th>
-                      <th>{zh ? "输出" : "Output"}</th>
+                      <th>{zh ? "缓存命中（原价）" : "Cached (List)"}</th>
+                      <th>{zh ? "输入（折后）" : "Input"}</th>
+                      <th>{zh ? "输出（折后）" : "Output"}</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4.1-Flash</strong>
+                        <strong>DeepSeek-V4.1-Flash</strong> <span class="tag">{zh ? "5 折" : "50% off"}</span>
                         <span class="price-sub">{zh ? "高峰 · 工作日 09:00–12:00 / 14:00–18:00" : "Peak · Mon–Fri 09:00–12:00, 14:00–18:00"}</span>
                       </td>
-                      <td><strong>¥0.02</strong> <s>¥0.04</s></td>
+                      <td><strong>¥0.04</strong></td>
                       <td><strong>¥1.00</strong> <s>¥2.00</s></td>
                       <td><strong>¥4.00</strong> <s>¥8.00</s></td>
                     </tr>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4.1-Flash</strong>
+                        <strong>DeepSeek-V4.1-Flash</strong> <span class="tag">{zh ? "5 折" : "50% off"}</span>
                         <span class="price-sub">{zh ? "闲时 · 夜间、周末及法定节假日" : "Off-peak · Nights, weekends & holidays"}</span>
                       </td>
-                      <td><strong>¥0.01</strong> <s>¥0.02</s></td>
+                      <td><strong>¥0.02</strong></td>
                       <td><strong>¥0.50</strong> <s>¥1.00</s></td>
                       <td><strong>¥2.00</strong> <s>¥4.00</s></td>
                     </tr>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4-Pro</strong> <span class="tag">{zh ? "按需开放" : "On demand"}</span>
-                        <span class="price-sub">{zh ? "高峰 · 工作日 09:00–12:00 / 14:00–18:00" : "Peak · Mon–Fri 09:00–12:00, 14:00–18:00"}</span>
+                        <strong>DeepSeek-V4-Pro</strong> <span class="tag">{zh ? "5 折" : "50% off"}</span>
+                        <span class="price-sub">{zh ? "高峰 / 闲时（括号为闲时）" : "Peak / Off-peak in parens"}</span>
                       </td>
-                      <td><strong>¥0.15</strong> <s>¥0.30</s></td>
-                      <td><strong>¥4.50</strong> <s>¥9.00</s></td>
-                      <td><strong>¥13.50</strong> <s>¥27.00</s></td>
+                      <td><strong>¥0.30</strong> <span class="price-alt">(¥0.15)</span></td>
+                      <td><strong>¥4.50</strong> <s>¥9.00</s> <span class="price-alt">(¥2.25)</span></td>
+                      <td><strong>¥13.50</strong> <s>¥27.00</s> <span class="price-alt">(¥6.75)</span></td>
                     </tr>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4-Pro</strong> <span class="tag">{zh ? "按需开放" : "On demand"}</span>
-                        <span class="price-sub">{zh ? "闲时 · 夜间、周末及法定节假日" : "Off-peak · Nights, weekends & holidays"}</span>
+                        <strong>GLM-5.4 / GLM-5.2</strong> <span class="tag">{zh ? "8 折" : "20% off"}</span>
+                        <span class="price-sub">{zh ? "旗舰模型 · 1M 上下文（全时段同价）" : "Flagship · 1M context"}</span>
                       </td>
-                      <td><strong>¥0.075</strong> <s>¥0.15</s></td>
-                      <td><strong>¥2.25</strong> <s>¥4.50</s></td>
-                      <td><strong>¥6.75</strong> <s>¥13.50</s></td>
+                      <td><strong>¥2.00</strong></td>
+                      <td><strong>¥6.40</strong> <s>¥8.00</s></td>
+                      <td><strong>¥22.40</strong> <s>¥28.00</s></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>GLM-5.3-Flash</strong> <span class="tag">{zh ? "8 折" : "20% off"}</span>
+                        <span class="price-sub">{zh ? "高性价比主力 · 1M 上下文（全时段同价）" : "Fast & affordable · 1M context"}</span>
+                      </td>
+                      <td><strong>¥0.23</strong></td>
+                      <td><strong>¥0.64</strong> <s>¥0.80</s></td>
+                      <td><strong>¥2.24</strong> <s>¥2.80</s></td>
                     </tr>
                     <tr>
                       <td>
@@ -368,8 +377,8 @@ const description = zh
               <p class="card-desc">
                 {
                   zh
-                    ? "当前已上线网关模型：deepseek-v4.1-flash、deepseek-v4-1-flash-261017；按实际 token 消耗人民币扣费，无月租、无最低消费。"
-                    : "Live gateway models: deepseek-v4.1-flash, deepseek-v4-1-flash-261017. Pay per token in CNY with no monthly fee."
+                    ? "按实际 token 消耗人民币结算，无月租、无最低消费；输入/输出享对应折扣，缓存命中统一按官网原价计费。"
+                    : "Pay per token in CNY with no monthly fee. Input/output carry the listed discount; cached input is billed at list price."
                 }
               </p>
             </div>
@@ -1203,6 +1212,12 @@ const description = zh
     margin-top: 2px;
     color: var(--fg-faint);
     font-size: 0.74rem;
+  }
+
+  .price-alt {
+    margin-left: 4px;
+    color: var(--fg-faint);
+    font-size: 0.76rem;
   }
 
   .portal :global(.empty) {
