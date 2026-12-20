@@ -10,10 +10,10 @@ const { lang } = Astro.props
 const zh = lang === "zh"
 const prefix = prefixFor(lang)
 
-const title = zh ? "账号 — miao" : "Account — miao"
+const title = zh ? "我的账号 — miao" : "My Account — miao"
 const description = zh
-  ? "使用 GitHub 登录管理你的 miao 与 mtty 账号：远程电脑、API 密钥、用量额度、安全会话与偏好设置。"
-  : "Sign in with GitHub to manage your miao and mtty account: remote hosts, API keys, usage quota, security, and preferences."
+  ? "使用 GitHub 登录管理你的电脑、额度、密钥与账号安全。"
+  : "Sign in with GitHub to manage your computers, usage, keys, and account security."
 ---
 
 <MarketingLayout lang={lang} title={title} description={description} card="home" noindex>
@@ -29,7 +29,7 @@ const description = zh
           {
             zh
               ? "当前仅支持 GitHub 登录，授权完成后直接进入账号页面"
-              : "GitHub is currently the only sign-in method. You will land directly on your account page."
+              : "Sign in with GitHub to go straight to your account page."
           }
         </p>
 
@@ -44,12 +44,12 @@ const description = zh
         </a>
 
         <button class="preview-link" type="button" data-enter-preview>
-          {zh ? "先预览账号管理页面 →" : "Preview account page →"}
+          {zh ? "先预览账号页面 →" : "Preview account page →"}
         </button>
       </div>
     </div>
 
-    <!-- Authenticated: Spacious White / Black / Orange Account Management Page -->
+    <!-- Authenticated: Beginner-friendly White / Black / Orange Account Page -->
     <div class="workspace wrap" data-portal-workspace hidden>
       <header class="account-bar">
         <div class="identity">
@@ -63,21 +63,19 @@ const description = zh
           </div>
           <div class="identity-text">
             <div class="identity-row">
-              <strong data-profile-name>GitHub Developer</strong>
+              <strong data-profile-name>GitHub 用户</strong>
               <span class="handle" data-profile-handle>@mttydev-user</span>
-              <span class="tag accent">GitHub</span>
-              <span class="tag" data-edition-label>{zh ? "国际版 · mtty.dev" : "Global · mtty.dev"}</span>
+              <span class="tag accent">{zh ? "GitHub 已登录" : "GitHub"}</span>
+              <span class="tag" data-edition-label>{zh ? "国内版" : "Global"}</span>
             </div>
             <p class="identity-sub">
               <span data-profile-email>developer@users.noreply.github.com</span>
-              <span aria-hidden="true">·</span>
-              <span data-profile-plan>{zh ? "Pro 开发者计划" : "Pro Developer Plan"}</span>
             </p>
           </div>
         </div>
         <div class="account-bar-actions">
-          <a class="btn-ghost" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
-            {zh ? "账单与充值 ↗" : "Billing ↗"}
+          <a class="btn-orange" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
+            {zh ? "充值与账单 ↗" : "Billing ↗"}
           </a>
           <button class="btn-ghost" type="button" data-sign-out>
             {zh ? "退出登录" : "Log out"}
@@ -86,46 +84,36 @@ const description = zh
       </header>
 
       <div class="shell">
-        <nav class="sidebar" aria-label={zh ? "账号管理导航" : "Account sections"}>
+        <!-- Simple 4-tab sidebar -->
+        <nav class="sidebar" aria-label={zh ? "账号菜单" : "Account menu"}>
           <button type="button" class="nav-item is-active" data-portal-tab="overview" aria-current="page">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"></path>
             </svg>
-            <span>{zh ? "概览" : "Overview"}</span>
+            <span>{zh ? "概览" : "Home"}</span>
           </button>
 
           <button type="button" class="nav-item" data-portal-tab="hosts" aria-current="false">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <rect x="2" y="4" width="20" height="13" rx="2"></rect>
               <path d="M8 21h8M12 17v4"></path>
             </svg>
-            <span>{zh ? "远程电脑" : "Remote Hosts"}</span>
+            <span>{zh ? "我的电脑" : "My Computers"}</span>
           </button>
 
           <button type="button" class="nav-item" data-portal-tab="keys" aria-current="false">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <circle cx="8" cy="15" r="4"></circle>
               <path d="M11 12l9-9M16 7l3 3M19 4l2 2"></path>
             </svg>
-            <span>{zh ? "API 密钥与用量" : "API Keys"}</span>
+            <span>{zh ? "额度与密钥" : "Usage & Keys"}</span>
           </button>
 
           <button type="button" class="nav-item" data-portal-tab="security" aria-current="false">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"></path>
             </svg>
-            <span>{zh ? "安全与会话" : "Security"}</span>
-          </button>
-
-          <button type="button" class="nav-item" data-portal-tab="preferences" aria-current="false">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"></path>
-            </svg>
-            <span>{zh ? "偏好设置" : "Preferences"}</span>
+            <span>{zh ? "账号与安全" : "Account & Security"}</span>
           </button>
         </nav>
 
@@ -133,154 +121,165 @@ const description = zh
           <!-- TAB 1: OVERVIEW -->
           <div class="panel" data-portal-panel="overview">
             <div class="panel-head">
-              <h2>{zh ? "账号概览" : "Account Overview"}</h2>
-              <p>{zh ? "查看远程电脑、API 密钥、额度用量与活跃会话。" : "Monitor remote hosts, API keys, usage quota, and active sessions."}</p>
+              <h2>{zh ? "账号概览" : "Overview"}</h2>
+              <p>{zh ? "在这里一眼查看你的额度、绑定的电脑和软件下载入口。" : "See your usage, linked computers, and downloads at a glance."}</p>
             </div>
 
             <div class="kpi-grid">
               <div class="kpi">
-                <span class="kpi-label">{zh ? "在线电脑" : "Online Hosts"}</span>
-                <strong class="kpi-value" data-kpi-hosts>2 / 3</strong>
-                <span class="kpi-sub">{zh ? "端到端加密中继" : "E2EE relay"}</span>
+                <span class="kpi-label">{zh ? "本月已用额度" : "Used This Month"}</span>
+                <strong class="kpi-value orange">$6.80</strong>
+                <span class="kpi-sub">{zh ? "总额度 $20.00（已用 34%）" : "of $20.00 limit (34%)"}</span>
+                <button type="button" class="kpi-link" data-jump-tab="keys">{zh ? "查看明细 →" : "View usage →"}</button>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">{zh ? "我的电脑" : "My Computers"}</span>
+                <strong class="kpi-value" data-kpi-hosts>2 台在线</strong>
+                <span class="kpi-sub">{zh ? "手机打开即可远程控制" : "Ready for mobile remote"}</span>
+                <button type="button" class="kpi-link" data-jump-tab="hosts">{zh ? "管理电脑 →" : "Manage →"}</button>
               </div>
               <div class="kpi">
                 <span class="kpi-label">{zh ? "API 密钥" : "API Keys"}</span>
-                <strong class="kpi-value" data-kpi-keys>2</strong>
-                <span class="kpi-sub" data-api-endpoint>https://my.mtty.dev/v1</span>
-              </div>
-              <div class="kpi">
-                <span class="kpi-label">{zh ? "本月额度" : "Monthly Quota"}</span>
-                <strong class="kpi-value orange">34%</strong>
-                <span class="kpi-sub">{zh ? "已用 $6.80 / $20.00" : "$6.80 / $20.00 used"}</span>
-              </div>
-              <div class="kpi">
-                <span class="kpi-label">{zh ? "活跃会话" : "Sessions"}</span>
-                <strong class="kpi-value" data-kpi-sessions>3</strong>
-                <span class="kpi-sub">GitHub OAuth</span>
+                <strong class="kpi-value" data-kpi-keys>2 个</strong>
+                <span class="kpi-sub">{zh ? "用于在其他工具中调用模型" : "For external tools"}</span>
+                <button type="button" class="kpi-link" data-jump-tab="keys">{zh ? "管理密钥 →" : "Manage →"}</button>
               </div>
             </div>
 
+            <!-- Beginner 3-step quickstart -->
             <div class="card">
               <div class="card-head">
-                <h3>{zh ? "快速连接" : "Quick Connect"}</h3>
+                <h3>{zh ? "三步开始使用" : "Get Started in 3 Steps"}</h3>
               </div>
-              <div class="quick-grid">
-                <div class="cmd-box">
-                  <span class="meta-k">{zh ? "终端绑定当前账号" : "Link terminal to this account"}</span>
-                  <div class="cmd-line">
-                    <code>miao remote login</code>
-                    <button type="button" class="btn-ghost" data-copy-text="miao remote login">{zh ? "复制" : "Copy"}</button>
+              <div class="steps-grid">
+                <div class="step-box">
+                  <span class="step-num">1</span>
+                  <div>
+                    <strong>{zh ? "下载桌面版或手机版" : "Install the app"}</strong>
+                    <p>{zh ? "在电脑装 Miao Desktop，手机装 Miao Remote。" : "Get Miao Desktop on your computer and Miao Remote on your phone."}</p>
+                    <div class="step-links">
+                      <a class="btn-ghost" href={`${prefix}/desktop`}>{zh ? "下载电脑版" : "Desktop"}</a>
+                      <a class="btn-ghost" href={`${prefix}/remote`}>{zh ? "手机远程版" : "Mobile"}</a>
+                    </div>
                   </div>
                 </div>
-                <div class="cmd-box">
-                  <span class="meta-k">{zh ? "网关 API 地址" : "Gateway Base URL"}</span>
-                  <div class="cmd-line">
-                    <code data-api-endpoint>https://my.mtty.dev/v1</code>
-                    <button type="button" class="btn-ghost" data-copy-text="__ENDPOINT__">{zh ? "复制" : "Copy"}</button>
-                  </div>
-                </div>
-              </div>
-              <div class="link-row">
-                <a class="btn-ghost" href={`${prefix}/desktop`}>{zh ? "下载桌面版 →" : "Download Desktop →"}</a>
-                <a class="btn-ghost" href={`${prefix}/remote`}>{zh ? "手机远程控制 →" : "Mobile Remote →"}</a>
-                <a class="btn-ghost" href="https://hub.mtty.dev" target="_blank" rel="noopener">
-                  {zh ? "打开 Hub 控制台 ↗" : "Open Hub Console ↗"}
-                </a>
-              </div>
-            </div>
 
-            <div class="card">
-              <div class="card-head">
-                <h3>{zh ? "近期动态" : "Recent Activity"}</h3>
+                <div class="step-box">
+                  <span class="step-num">2</span>
+                  <div>
+                    <strong>{zh ? "用同一个 GitHub 账号登录" : "Sign in with GitHub"}</strong>
+                    <p>{zh ? "电脑端与手机端登录同一个 GitHub，会自动互相发现，不用配 IP 或端口。" : "Sign in with the same GitHub account on each device — no IP setup needed."}</p>
+                  </div>
+                </div>
+
+                <div class="step-box">
+                  <span class="step-num">3</span>
+                  <div>
+                    <strong>{zh ? "（可选）命令行一键绑定" : "(Optional) Link from terminal"}</strong>
+                    <p>{zh ? "如果你用命令行，粘贴下面这行回车即可完成登录：" : "Using the CLI? Paste this line and press Enter:"}</p>
+                    <div class="cmd-line">
+                      <code>miao remote login</code>
+                      <button type="button" class="btn-ghost" data-copy-text="miao remote login">{zh ? "复制" : "Copy"}</button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="audit-list" data-audit-list></div>
             </div>
           </div>
 
-          <!-- TAB 2: HOSTS -->
+          <!-- TAB 2: MY COMPUTERS -->
           <div class="panel" data-portal-panel="hosts" hidden>
             <div class="panel-head">
-              <h2>{zh ? "远程电脑与设备" : "Remote Hosts & Devices"}</h2>
-              <p>{zh ? "管理绑定到当前 GitHub 账号的所有电脑，可随时移除离线主机。" : "Manage every computer linked to your GitHub account and revoke offline hosts."}</p>
+              <h2>{zh ? "我的电脑" : "My Computers"}</h2>
+              <p>{zh ? "这里会显示登录了你账号的所有电脑。不再使用的离线电脑可以直接删掉。" : "Every computer signed into your account appears here. Remove old offline ones anytime."}</p>
             </div>
 
             <div class="card">
               <div class="card-head">
-                <h3>{zh ? "已绑定主机" : "Linked Computers"}</h3>
-                <a class="btn-ghost" href="https://hub.mtty.dev" target="_blank" rel="noopener">{zh ? "Hub 实时管理 ↗" : "Manage in Hub ↗"}</a>
+                <h3>{zh ? "已绑定的电脑" : "Connected Computers"}</h3>
+                <a class="btn-ghost" href="https://hub.mtty.dev" target="_blank" rel="noopener">{zh ? "打开远程控制台 ↗" : "Open Hub ↗"}</a>
               </div>
               <div class="row-list" data-hosts-list></div>
             </div>
 
             <div class="card">
               <div class="card-head">
-                <h3>{zh ? "绑定新电脑" : "Add a Computer"}</h3>
+                <h3>{zh ? "怎么绑定一台新电脑？" : "How to add a new computer"}</h3>
               </div>
               <p class="card-desc">
                 {
                   zh
-                    ? "在电脑终端执行下方命令，通过 GitHub 授权即可自动加入列表："
-                    : "Run this command on any machine to authorize with GitHub and join your roster:"
+                    ? "在这台新电脑上打开 Miao 桌面版并点「GitHub 登录」即可；如果是无界面的 Linux 服务器，在终端运行下方命令："
+                    : "Open Miao Desktop on your computer and click Sign in with GitHub. On a Linux server, run:"
                 }
               </p>
               <div class="cmd-line">
-                <code>miao remote login --hub https://hub.mtty.dev</code>
-                <button type="button" class="btn-ghost" data-copy-text="miao remote login --hub https://hub.mtty.dev">
+                <code>miao remote login</code>
+                <button type="button" class="btn-ghost" data-copy-text="miao remote login">
                   {zh ? "复制命令" : "Copy"}
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- TAB 3: API KEYS & USAGE -->
+          <!-- TAB 3: USAGE & API KEYS -->
           <div class="panel" data-portal-panel="keys" hidden>
             <div class="panel-head">
-              <h2>{zh ? "API 密钥与用量" : "API Keys & Usage"}</h2>
-              <p>{zh ? "创建与管理网关密钥，查看当前周期的额度消耗。" : "Create and manage gateway keys and monitor usage across your billing period."}</p>
+              <h2>{zh ? "额度与密钥" : "Usage & API Keys"}</h2>
+              <p>{zh ? "查看本月花费，或者创建密钥给其他 AI 工具使用。" : "Check monthly spend or create API keys for external AI tools."}</p>
             </div>
 
             <div class="card">
               <div class="card-head">
-                <h3>{zh ? "本月额度与花费" : "Monthly Quota & Spend"}</h3>
-                <a class="btn-ghost" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
-                  {zh ? "充值与明细 ↗" : "Top-up & Invoices ↗"}
+                <h3>{zh ? "本月额度" : "Monthly Usage"}</h3>
+                <a class="btn-orange" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
+                  {zh ? "去充值 / 看详细账单 ↗" : "Top up & Invoices ↗"}
                 </a>
               </div>
               <div class="quota-bar">
                 <div class="quota-top">
                   <strong>$6.80 <span>/ $20.00</span></strong>
-                  <span class="tag accent">34%</span>
+                  <span class="tag accent">{zh ? "已用 34%" : "34% used"}</span>
                 </div>
                 <div class="meter"><div class="meter-fill" style="width: 34%"></div></div>
                 <p class="card-desc">
-                  {zh ? "接入端点：" : "Base URL: "}
+                  {
+                    zh
+                      ? "在第三方软件里接入时填写接口地址："
+                      : "Base URL for third-party apps: "
+                  }
                   <code data-api-endpoint>https://my.mtty.dev/v1</code>
+                  <button type="button" class="inline-copy" data-copy-text="__ENDPOINT__">{zh ? "复制地址" : "Copy"}</button>
                 </p>
               </div>
             </div>
 
             <div class="card">
               <div class="card-head">
-                <h3>{zh ? "新建 API 密钥" : "Create API Key"}</h3>
+                <h3>{zh ? "我的 API 密钥" : "API Keys"}</h3>
               </div>
+              <p class="card-desc">
+                {
+                  zh
+                    ? "平时只用 Miao 桌面版或手机版不需要手动管这里；如果你要在其他编辑器或脚本里调用模型，可以在下面新建一个密钥。"
+                    : "You don't need to touch this for Miao Desktop or Mobile. Create a key below if you want to call models from other editors or scripts."
+                }
+              </p>
+
               <form class="key-form" data-create-key-form>
                 <input
                   type="text"
                   name="keyName"
                   required
                   maxlength="48"
-                  placeholder={zh ? "输入密钥名称（例如 macbook-work）" : "Key label (e.g. macbook-work)"}
+                  placeholder={zh ? "给密钥起个名字（例如：我的笔记本）" : "Name your key (e.g. My Laptop)"}
                 />
-                <select name="keyScope" aria-label={zh ? "权限范围" : "Scope"}>
-                  <option value="all">{zh ? "全权限" : "All models"}</option>
-                  <option value="inference">{zh ? "仅推理" : "Inference only"}</option>
-                </select>
-                <button type="submit" class="btn-primary">{zh ? "生成密钥" : "Create Key"}</button>
+                <button type="submit" class="btn-orange">{zh ? "新建密钥" : "Create Key"}</button>
               </form>
 
               <div class="new-key-banner" data-new-key-banner hidden>
                 <div>
-                  <span class="meta-k">{zh ? "新密钥仅展示一次，请立即保存：" : "Shown once — copy and store now:"}</span>
+                  <span class="meta-k">{zh ? "请立刻复制保存，关闭页面后将无法再次查看完整内容：" : "Copy and save this key now — it won't be shown again:"}</span>
                   <code data-new-key-value></code>
                 </div>
                 <button type="button" class="btn-ghost" data-copy-text="__NEW_KEY__">{zh ? "复制密钥" : "Copy Key"}</button>
@@ -290,11 +289,11 @@ const description = zh
             </div>
           </div>
 
-          <!-- TAB 4: SECURITY -->
+          <!-- TAB 4: ACCOUNT & SECURITY -->
           <div class="panel" data-portal-panel="security" hidden>
             <div class="panel-head">
-              <h2>{zh ? "安全与会话" : "Security & Sessions"}</h2>
-              <p>{zh ? "账号仅通过 GitHub OAuth 登录，随时管理活跃设备会话。" : "Authenticated strictly via GitHub OAuth. Audit and revoke active sessions anytime."}</p>
+              <h2>{zh ? "账号与安全" : "Account & Security"}</h2>
+              <p>{zh ? "管理登录方式、已登录的设备和常用默认偏好。" : "Manage your sign-in method, active devices, and default preferences."}</p>
             </div>
 
             <div class="card">
@@ -305,16 +304,16 @@ const description = zh
               <div class="row-item">
                 <div class="row-main">
                   <div class="row-title">
-                    <strong>GitHub OAuth</strong>
-                    <span class="tag active">{zh ? "已连接" : "Connected"}</span>
+                    <strong>GitHub 账号登录</strong>
+                    <span class="tag active">{zh ? "已绑定" : "Connected"}</span>
                   </div>
                   <p class="row-sub">
-                    {zh ? "无独立密码，两步验证（2FA / Passkey）由 GitHub 直接保护。" : "No password stored. 2FA and passkeys are enforced by GitHub."}
+                    {zh ? "不需要单独记密码，直接由你的 GitHub 账号保护安全。" : "No password needed — protected directly by your GitHub account."}
                   </p>
                 </div>
                 <div class="row-actions">
                   <a class="btn-ghost" href="https://github.com/settings/applications" target="_blank" rel="noopener">
-                    {zh ? "管理 GitHub 授权 ↗" : "GitHub Settings ↗"}
+                    {zh ? "前往 GitHub 管理 ↗" : "GitHub Settings ↗"}
                   </a>
                 </div>
               </div>
@@ -322,29 +321,21 @@ const description = zh
 
             <div class="card">
               <div class="card-head">
-                <h3>{zh ? "活跃会话" : "Active Sessions"}</h3>
+                <h3>{zh ? "已登录的设备" : "Signed-in Devices"}</h3>
                 <button type="button" class="btn-ghost danger" data-revoke-all-sessions>
-                  {zh ? "退出所有其他设备" : "Sign out other devices"}
+                  {zh ? "退出其他所有设备" : "Log out other devices"}
                 </button>
               </div>
               <div class="row-list" data-sessions-list></div>
             </div>
-          </div>
-
-          <!-- TAB 5: PREFERENCES -->
-          <div class="panel" data-portal-panel="preferences" hidden>
-            <div class="panel-head">
-              <h2>{zh ? "偏好设置" : "Preferences"}</h2>
-              <p>{zh ? "同步默认模型、推理强度，或导出账号配置数据。" : "Sync default model and reasoning effort, or export your account settings."}</p>
-            </div>
 
             <div class="card">
               <div class="card-head">
-                <h3>{zh ? "默认模型与推理" : "Model Defaults"}</h3>
+                <h3>{zh ? "常用默认设置" : "Default Preferences"}</h3>
               </div>
               <div class="pref-grid">
                 <label class="pref-field">
-                  <span>{zh ? "默认模型" : "Default Model"}</span>
+                  <span>{zh ? "默认 AI 模型" : "Default AI Model"}</span>
                   <select data-pref-model>
                     <option value="deepseek-v4-1-flash">deepseek-v4-1-flash</option>
                     <option value="gpt-5.3-codex">gpt-5.3-codex</option>
@@ -354,26 +345,19 @@ const description = zh
                 </label>
 
                 <label class="pref-field">
-                  <span>{zh ? "默认推理强度" : "Default Reasoning Effort"}</span>
+                  <span>{zh ? "默认思考深度" : "Default Thinking Depth"}</span>
                   <select data-pref-effort>
-                    <option value="low">{zh ? "低（快速响应）" : "Low (fast)"}</option>
-                    <option value="medium">{zh ? "中（均衡推荐）" : "Medium (balanced)"}</option>
-                    <option value="high">{zh ? "高（深度推理）" : "High (deep reasoning)"}</option>
-                    <option value="xhigh">{zh ? "极高（复杂任务）" : "Extra High"}</option>
+                    <option value="low">{zh ? "快速（回答更快）" : "Fast"}</option>
+                    <option value="medium">{zh ? "均衡（日常推荐）" : "Balanced (recommended)"}</option>
+                    <option value="high">{zh ? "深度（适合复杂问题）" : "Deep"}</option>
+                    <option value="xhigh">{zh ? "极深（最强推理）" : "Maximum"}</option>
                   </select>
                 </label>
               </div>
-            </div>
-
-            <div class="card">
-              <div class="card-head">
-                <h3>{zh ? "数据管理" : "Account Data"}</h3>
-              </div>
               <div class="link-row">
-                <button type="button" class="btn-ghost" data-export-account>{zh ? "导出配置 JSON" : "Export JSON"}</button>
-                <button type="button" class="btn-ghost" data-reset-preview>{zh ? "重置预览数据" : "Reset Preview"}</button>
+                <button type="button" class="btn-ghost" data-export-account>{zh ? "导出账号数据" : "Export my data"}</button>
                 <a class="btn-ghost danger" href="https://hub.mtty.dev" target="_blank" rel="noopener">
-                  {zh ? "前往 Hub 注销账号 ↗" : "Close Account in Hub ↗"}
+                  {zh ? "注销账号 ↗" : "Delete account ↗"}
                 </a>
               </div>
             </div>
@@ -389,7 +373,7 @@ const description = zh
 </MarketingLayout>
 
 <style>
-  /* Strict White / Black / Orange palette with larger, crisp typography */
+  /* Strict White / Black / Orange palette with large, clear typography */
   .portal {
     --orange: #ea580c;
     --orange-soft: rgb(234 88 12 / 0.1);
@@ -431,7 +415,7 @@ const description = zh
   .gate-title {
     margin: 0 0 12px;
     font-family: var(--font-sans);
-    font-size: clamp(2rem, 4vw, 2.5rem);
+    font-size: clamp(2.1rem, 4vw, 2.6rem);
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.02em;
@@ -441,14 +425,14 @@ const description = zh
   .gate-sub {
     margin: 0 0 32px;
     color: var(--fg-muted);
-    font-size: 1.06rem;
+    font-size: 1.08rem;
     line-height: 1.65;
     max-width: 34ch;
   }
 
   .github-btn {
     width: 100%;
-    height: 54px;
+    height: 56px;
     padding: 0 24px;
     border-radius: 999px;
     border: 1.5px solid var(--fg);
@@ -459,7 +443,7 @@ const description = zh
     justify-content: center;
     gap: 12px;
     font-family: var(--font-sans);
-    font-size: 1.06rem;
+    font-size: 1.08rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -480,7 +464,7 @@ const description = zh
     background: transparent;
     color: var(--fg-muted);
     font-family: var(--font-sans);
-    font-size: 0.96rem;
+    font-size: 0.98rem;
     font-weight: 550;
     cursor: pointer;
     transition: color 140ms ease;
@@ -490,7 +474,7 @@ const description = zh
     color: var(--orange);
   }
 
-  /* ---- Authenticated Account Workspace (Bigger Type, White / Black / Orange) ---- */
+  /* ---- Account Workspace ---- */
   .account-bar {
     display: flex;
     align-items: center;
@@ -499,7 +483,7 @@ const description = zh
     flex-wrap: wrap;
     padding: 24px 28px;
     border: 1px solid var(--border-strong);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--surface);
     margin-bottom: 28px;
   }
@@ -512,8 +496,8 @@ const description = zh
   }
 
   .avatar {
-    width: 52px;
-    height: 52px;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -530,24 +514,21 @@ const description = zh
   }
 
   .identity-row strong {
-    font-size: 1.32rem;
+    font-size: 1.38rem;
     font-weight: 700;
     color: var(--fg);
   }
 
   .handle {
     font-family: var(--font-mono);
-    font-size: 0.96rem;
+    font-size: 0.98rem;
     color: var(--fg-muted);
   }
 
   .identity-sub {
     margin: 6px 0 0;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
     color: var(--fg-muted);
-    font-size: 0.96rem;
+    font-size: 0.98rem;
   }
 
   .account-bar-actions {
@@ -559,7 +540,7 @@ const description = zh
 
   .shell {
     display: grid;
-    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
     gap: 28px;
     align-items: start;
   }
@@ -571,23 +552,22 @@ const description = zh
     gap: 6px;
     padding: 10px;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--surface);
   }
 
   .nav-item {
-    position: relative;
     display: flex;
     align-items: center;
     gap: 12px;
     width: 100%;
-    padding: 13px 16px;
+    padding: 14px 16px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 10px;
     background: transparent;
     color: var(--fg-muted);
     font-family: var(--font-sans);
-    font-size: 1.02rem;
+    font-size: 1.05rem;
     font-weight: 550;
     text-align: left;
     cursor: pointer;
@@ -622,7 +602,7 @@ const description = zh
   .panel-head h2 {
     margin: 0 0 8px;
     font-family: var(--font-sans);
-    font-size: clamp(1.65rem, 2.6vw, 2rem);
+    font-size: clamp(1.75rem, 2.6vw, 2.1rem);
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--fg);
@@ -631,34 +611,35 @@ const description = zh
   .panel-head p {
     margin: 0;
     color: var(--fg-muted);
-    font-size: 1.05rem;
-    line-height: 1.6;
+    font-size: 1.06rem;
+    line-height: 1.65;
   }
 
   .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
 
   .kpi {
-    padding: 22px;
+    padding: 24px;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--surface);
     display: grid;
     gap: 8px;
+    align-content: start;
   }
 
   .kpi-label {
     color: var(--fg-muted);
-    font-size: 0.9rem;
+    font-size: 0.96rem;
     font-weight: 600;
   }
 
   .kpi-value {
-    font-family: var(--font-mono);
-    font-size: 2rem;
+    font-family: var(--font-sans);
+    font-size: 2.05rem;
     font-weight: 700;
     line-height: 1.15;
     color: var(--fg);
@@ -669,15 +650,31 @@ const description = zh
   }
 
   .kpi-sub {
-    color: var(--fg-faint);
-    font-size: 0.88rem;
-    overflow-wrap: anywhere;
+    color: var(--fg-muted);
+    font-size: 0.94rem;
+  }
+
+  .kpi-link {
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--orange);
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .kpi-link:hover {
+    text-decoration: underline;
   }
 
   .card {
-    padding: 26px 28px;
+    padding: 28px 30px;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--surface);
     display: grid;
     gap: 18px;
@@ -693,33 +690,99 @@ const description = zh
 
   .card-head h3 {
     margin: 0;
-    font-size: 1.18rem;
-    font-weight: 650;
+    font-size: 1.24rem;
+    font-weight: 700;
     color: var(--fg);
   }
 
   .card-desc {
     margin: 0;
     color: var(--fg-muted);
+    font-size: 1.02rem;
+    line-height: 1.7;
+  }
+
+  .card-desc code {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--bg-tint);
+    border: 1px solid var(--border);
+  }
+
+  .inline-copy {
+    margin-left: 8px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--fg);
+    font-size: 0.88rem;
+    font-weight: 550;
+    cursor: pointer;
+  }
+
+  .inline-copy:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  .steps-grid {
+    display: grid;
+    gap: 18px;
+  }
+
+  .step-box {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .step-box:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .step-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--orange-soft);
+    color: var(--orange);
+    font-size: 1.05rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .step-box strong {
+    display: block;
+    font-size: 1.08rem;
+    font-weight: 650;
+    margin-bottom: 4px;
+  }
+
+  .step-box p {
+    margin: 0 0 12px;
+    color: var(--fg-muted);
     font-size: 1rem;
     line-height: 1.65;
   }
 
-  .meta-k {
-    color: var(--fg-muted);
-    font-size: 0.92rem;
-    font-weight: 600;
-  }
-
-  .quick-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .cmd-box {
-    display: grid;
+  .step-links {
+    display: flex;
     gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .meta-k {
+    color: var(--fg);
+    font-size: 0.96rem;
+    font-weight: 600;
   }
 
   .cmd-line {
@@ -735,7 +798,7 @@ const description = zh
 
   .cmd-line code {
     font-family: var(--font-mono);
-    font-size: 0.95rem;
+    font-size: 0.98rem;
     overflow-x: auto;
   }
 
@@ -775,19 +838,19 @@ const description = zh
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    font-size: 1.06rem;
+    font-size: 1.08rem;
   }
 
   .portal :global(.row-sub) {
     margin: 0;
     color: var(--fg-muted);
-    font-size: 0.95rem;
+    font-size: 0.98rem;
     line-height: 1.55;
   }
 
   .portal :global(.row-sub code) {
     font-family: var(--font-mono);
-    font-size: 0.9rem;
+    font-size: 0.94rem;
   }
 
   .portal :global(.row-actions) {
@@ -799,7 +862,7 @@ const description = zh
 
   .portal :global(.row-meta) {
     color: var(--fg-faint);
-    font-size: 0.92rem;
+    font-size: 0.94rem;
   }
 
   .portal :global(.status-dot) {
@@ -818,11 +881,11 @@ const description = zh
   .portal :global(.tag) {
     display: inline-flex;
     align-items: center;
-    padding: 3px 10px;
+    padding: 3px 11px;
     border-radius: 999px;
     border: 1px solid var(--border-strong);
     color: var(--fg-muted);
-    font-size: 0.82rem;
+    font-size: 0.86rem;
     font-weight: 600;
   }
 
@@ -842,14 +905,14 @@ const description = zh
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 40px;
-    padding: 0 16px;
-    border-radius: 8px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
     border: 1px solid var(--border-strong);
     background: transparent;
     color: var(--fg);
     font-family: var(--font-sans);
-    font-size: 0.94rem;
+    font-size: 0.96rem;
     font-weight: 550;
     text-decoration: none;
     cursor: pointer;
@@ -867,41 +930,45 @@ const description = zh
     color: var(--orange);
   }
 
-  .btn-primary {
+  .btn-orange {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     height: 44px;
     padding: 0 22px;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1px solid var(--orange);
     background: var(--orange);
     color: #ffffff;
     font-family: var(--font-sans);
     font-size: 0.98rem;
     font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
+    white-space: nowrap;
     transition: opacity 150ms ease;
   }
 
-  .btn-primary:hover {
+  .btn-orange:hover {
     opacity: 0.9;
   }
 
   .key-form {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
   }
 
   .key-form input,
-  .key-form select,
   .pref-field select {
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 8px;
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 10px;
     border: 1px solid var(--border-strong);
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
-    font-size: 0.98rem;
+    font-size: 1rem;
   }
 
   .new-key-banner {
@@ -920,13 +987,13 @@ const description = zh
     display: block;
     margin-top: 6px;
     font-family: var(--font-mono);
-    font-size: 0.96rem;
+    font-size: 0.98rem;
     word-break: break-all;
   }
 
   .quota-bar {
     display: grid;
-    gap: 12px;
+    gap: 14px;
   }
 
   .quota-top {
@@ -936,18 +1003,19 @@ const description = zh
   }
 
   .quota-top strong {
-    font-family: var(--font-mono);
-    font-size: 1.55rem;
+    font-family: var(--font-sans);
+    font-size: 1.75rem;
+    font-weight: 700;
   }
 
   .quota-top strong span {
     color: var(--fg-faint);
-    font-size: 1.05rem;
+    font-size: 1.1rem;
     font-weight: 400;
   }
 
   .meter {
-    height: 8px;
+    height: 10px;
     border-radius: 999px;
     background: var(--bg-tint);
     border: 1px solid var(--border);
@@ -960,38 +1028,6 @@ const description = zh
     background: var(--orange);
   }
 
-  .portal :global(.audit-list) {
-    display: grid;
-    gap: 6px;
-  }
-
-  .portal :global(.audit-row) {
-    display: grid;
-    grid-template-columns: 160px minmax(0, 1fr) auto;
-    gap: 14px;
-    align-items: center;
-    padding: 12px 0;
-    border-top: 1px solid var(--border);
-    font-size: 0.96rem;
-  }
-
-  .portal :global(.audit-row:first-child) {
-    border-top: 0;
-    padding-top: 0;
-  }
-
-  .portal :global(.audit-time) {
-    font-family: var(--font-mono);
-    color: var(--fg-faint);
-    font-size: 0.9rem;
-  }
-
-  .portal :global(.audit-row code) {
-    font-family: var(--font-mono);
-    color: var(--fg-muted);
-    font-size: 0.88rem;
-  }
-
   .pref-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1001,14 +1037,14 @@ const description = zh
   .pref-field {
     display: grid;
     gap: 10px;
-    font-size: 0.98rem;
+    font-size: 1rem;
     font-weight: 600;
   }
 
   .portal :global(.empty) {
     margin: 0;
     color: var(--fg-faint);
-    font-size: 1rem;
+    font-size: 1.02rem;
   }
 
   .portal-toast {
@@ -1016,12 +1052,12 @@ const description = zh
     right: 24px;
     bottom: 24px;
     z-index: 50;
-    padding: 13px 20px;
+    padding: 14px 20px;
     border-radius: 10px;
     border: 1px solid var(--fg);
     background: var(--fg);
     color: var(--bg);
-    font-size: 0.96rem;
+    font-size: 0.98rem;
     box-shadow: var(--shadow);
   }
 
@@ -1031,13 +1067,9 @@ const description = zh
 
   @media (max-width: 980px) {
     .shell,
-    .quick-grid,
-    .pref-grid {
-      grid-template-columns: 1fr;
-    }
-
+    .pref-grid,
     .kpi-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr;
     }
 
     .sidebar {
@@ -1054,12 +1086,7 @@ const description = zh
   }
 
   @media (max-width: 640px) {
-    .key-form,
-    .portal :global(.audit-row) {
-      grid-template-columns: 1fr;
-    }
-
-    .kpi-grid {
+    .key-form {
       grid-template-columns: 1fr;
     }
   }
