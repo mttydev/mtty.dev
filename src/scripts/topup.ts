@@ -1,0 +1,302 @@
+// Client controller for the ChatGPT-style Credit Top-Up page (/account/topup).
+// Supports preset amounts + custom amount input, WeChat Pay / Alipay selection,
+// live DeepSeek token estimate, real mtok /portal/api/topup/* checkout submission,
+// and inline voucher code redemption fallback.
+export {}
+
+interface TopupPackageDto {
+  id: string
+  name: string
+  quota: string
+  price: string
+  currency: string
+  enabled: boolean
+  sortOrder: number
+}
+
+interface PaymentChannelDto {
+  id: string
+  name: string
+  kind: string
+  enabled: boolean
+  sortOrder: number
+  methods: string[]
+}
+
+interface TopupPayDto {
+  kind: string
+  action: string
+  method: string
+  params: Record<string, string>
+}
+
+const isCnHost = /(^|\.)miao\.biz$/i.test(window.location.hostname)
+const CONSOLE_URL = isCnHost ? "https://my.miao.biz" : "https://my.mtty.dev"
+
+function submitTopupPayment(pay: TopupPayDto): void {
+  const parsed = new URL(pay.action)
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error("Invalid payment gateway URL")
+  }
+  if (pay.method.toUpperCase() === "GET") {
+    for (const [k, v] of Object.entries(pay.params ?? {})) {
+      parsed.searchParams.set(k, v)
+    }
+    window.location.assign(parsed.toString())
+    return
+  }
+  const form = document.createElement("form")
+  form.method = "POST"
+  form.action = pay.action
+  form.style.display = "none"
+  for (const [k, v] of Object.entries(pay.params ?? {})) {
+    const input = document.createElement("input")
+    input.type = "hidden"
+    input.name = k
+    input.value = v
+    form.appendChild(input)
+  }
+  document.body.appendChild(form)
+  form.submit()
+  form.remove()
+}
+
+const root = document.querySelector<HTMLElement>("[data-topup-page]")
+if (root) {
+  const zh = root.dataset.lang === "zh"
+  const sym = isCnHost ? "¥" : "$"
+  const presets = root.querySelectorAll<HTMLButtonElement>("[data-amount-preset]")
+  const amountInput = root.querySelector<HTMLInputElement>("[data-amount-input]")
+  const methodBtns = root.querySelectorAll<HTMLButtonElement>("[data-pay-method]")
+  const estimateEl = root.querySelector<HTMLElement>("[data-token-estimate]")
+  const summaryEl = root.querySelector<HTMLElement>("[data-summary-amount]")
+  const submitBtn = root.querySelector<HTMLButtonElement>("[data-pay-submit]")
+  const noticeEl = root.querySelector<HTMLElement>("[data-pay-notice]")
+  const redeemForm = root.querySelector<HTMLFormElement>("[data-topup-redeem]")
+  const toastEl = root.querySelector<HTMLElement>("[data-topup-toast]")
+
+  for (const link of root.querySelectorAll<HTMLAnchorElement>("[data-console-link]")) {
+    link.href = CONSOLE_URL
+  }
+
+  let selectedAmount = 50
+  let selectedMethod: "wxpay" | "alipay" = "wxpay"
+  let livePackages: TopupPackageDto[] = []
+  let liveChannels: PaymentChannelDto[] = []
+  let walletSignedIn = false
+
+  let toastTimer: number | undefined
+  const showToast = (msg: string) => {
+    if (!toastEl) return
+    toastEl.textContent = msg
+    toastEl.hidden = false
+    window.clearTimeout(toastTimer)
+    toastTimer = window.setTimeout(() => {
+      toastEl.hidden = true
+    }, 3000)
+  }
+
+  const showNotice = (msg: string, isError = false) => {
+    if (!noticeEl) return
+    noticeEl.textContent = msg
+    noticeEl.classList.toggle("is-error", isError)
+    noticeEl.hidden = false
+  }
+
+  const hideNotice = () => {
+    if (noticeEl) noticeEl.hidden = true
+  }
+
+  const formatAmount = (val: number) => (Number.isFinite(val) && val > 0 ? val.toFixed(2) : "0.00")
+
+  const syncUi = () => {
+    const valid = Number.isFinite(selectedAmount) && selectedAmount >= 1 && selectedAmount <= 10000
+    for (const btn of presets) {
+      const val = Number(btn.dataset.amountPreset)
+      btn.classList.toggle("is-active", val === selectedAmount)
+      btn.setAttribute("aria-pressed", String(val === selectedAmount))
+    }
+    for (const btn of methodBtns) {
+      const active = btn.dataset.payMethod === selectedMethod
+      btn.classList.toggle("is-active", active)
+      btn.setAttribute("aria-checked", String(active))
+    }
+    const formatted = `${sym}${formatAmount(selectedAmount)}`
+    if (summaryEl) summaryEl.textContent = formatted
+    if (submitBtn) {
+      submitBtn.disabled = !valid
+      const methodLabel =
+        selectedMethod === "wxpay"
+          ? zh
+            ? "前往微信支付"
+            : "Pay with WeChat Pay"
+          : zh
+            ? "前往支付宝支付"
+            : "Pay with Alipay"
+      submitBtn.textContent = valid ? `${methodLabel} ${formatted}` : zh ? "请输入有效金额（¥1–¥10,000）" : "Enter ¥1–¥10,000"
+    }
+    if (estimateEl) {
+      if (!valid) {
+        estimateEl.textContent = zh ? "单笔充值金额支持 ¥1 – ¥10,000" : "Supported range: ¥1 – ¥10,000"
+      } else {
+        // Based on DeepSeek-V4.1-Flash 50%-off peak: ¥1/1M input, ¥4/1M output
+        const inputM = Math.round(selectedAmount)
+        const outputM = +(selectedAmount / 4).toFixed(1)
+        estimateEl.textContent = zh
+          ? `约可调用 DeepSeek-V4.1-Flash 高峰 ${inputM}M 输入 或 ${outputM}M 输出 tokens（闲时翻倍）`
+          : `≈ ${inputM}M input or ${outputM}M output tokens on DeepSeek-V4.1-Flash peak (2× off-peak)`
+      }
+    }
+  }
+
+  for (const btn of presets) {
+    btn.addEventListener("click", () => {
+      selectedAmount = Number(btn.dataset.amountPreset) || 50
+      if (amountInput) amountInput.value = String(selectedAmount)
+      hideNotice()
+      syncUi()
+    })
+  }
+
+  amountInput?.addEventListener("input", () => {
+    const parsed = Number(amountInput.value)
+    selectedAmount = Number.isFinite(parsed) ? parsed : 0
+    hideNotice()
+    syncUi()
+  })
+
+  for (const btn of methodBtns) {
+    btn.addEventListener("click", () => {
+      selectedMethod = btn.dataset.payMethod === "alipay" ? "alipay" : "wxpay"
+      hideNotice()
+      syncUi()
+    })
+  }
+
+  // Hydrate real mtok packages & payment channels on same-origin (miao.biz)
+  if (isCnHost) {
+    void Promise.all([
+      fetch("/portal/api/topup/packages", { credentials: "include" }),
+      fetch("/portal/api/topup/channels", { credentials: "include" }),
+    ])
+      .then(async ([pRes, cRes]) => {
+        if (pRes.ok) {
+          walletSignedIn = true
+          const pkgs = (await pRes.json()) as TopupPackageDto[]
+          livePackages = pkgs.filter((p) => p.enabled)
+        }
+        if (cRes.ok) {
+          const chs = (await cRes.json()) as PaymentChannelDto[]
+          liveChannels = chs.filter((c) => c.enabled)
+        }
+      })
+      .catch(() => {})
+  }
+
+  submitBtn?.addEventListener("click", async () => {
+    if (!Number.isFinite(selectedAmount) || selectedAmount < 1 || selectedAmount > 10000) return
+    hideNotice()
+    const methodText = selectedMethod === "wxpay" ? (zh ? "微信支付" : "WeChat Pay") : zh ? "支付宝" : "Alipay"
+
+    if (!isCnHost) {
+      showNotice(
+        zh
+          ? `人民币在线充值请在国内版 miao.biz 使用，或前往 ${CONSOLE_URL} 完成支付。`
+          : `CNY top-up is served on miao.biz, or visit ${CONSOLE_URL}.`,
+      )
+      return
+    }
+
+    if (!walletSignedIn) {
+      showNotice(
+        zh
+          ? "请先在账号页「额度与密钥」中连接你的钱包账号，再发起微信/支付宝在线支付。"
+          : "Connect your wallet in Account → Usage & Keys before starting checkout.",
+      )
+      return
+    }
+
+    // Match an enabled payment channel supporting wxpay/alipay (or any non-manual channel)
+    const channel =
+      liveChannels.find(
+        (c) =>
+          c.kind !== "manual" &&
+          (c.methods?.some((m) => m.toLowerCase().includes(selectedMethod === "wxpay" ? "wx" : "ali")) ||
+            c.kind.toLowerCase().includes(selectedMethod === "wxpay" ? "wx" : "ali")),
+      ) ?? liveChannels.find((c) => c.kind !== "manual")
+
+    if (!channel) {
+      showNotice(
+        zh
+          ? `已选 ${methodText} ¥${formatAmount(selectedAmount)}。当前后台尚未绑定微信/支付宝商户收款通道，请先在 my.miao.biz → 支付通道 中配置商户密钥，或直接使用下方兑换码入账。`
+          : `Selected ${methodText} ¥${formatAmount(selectedAmount)}. No online payment channel is configured in my.miao.biz yet — configure a merchant channel or redeem a voucher below.`,
+      )
+      return
+    }
+
+    // Match package by exact CNY price
+    const pkg = livePackages.find((p) => Math.abs(Number(p.price) - selectedAmount) < 0.005)
+    if (!pkg) {
+      showNotice(
+        zh
+          ? `当前仅预置了标准充值档位（¥10 / ¥50 / ¥100 / ¥500），请选择预设金额或前往 my.miao.biz 自定义开单。`
+          : `Preset top-up packages are ¥10 / ¥50 / ¥100 / ¥500. Pick a preset or place a custom order in my.miao.biz.`,
+      )
+      return
+    }
+
+    const originalText = submitBtn.textContent ?? ""
+    submitBtn.disabled = true
+    submitBtn.textContent = zh ? `正在跳转${methodText}…` : `Redirecting to ${methodText}…`
+    try {
+      const orderRes = await fetch("/portal/api/topup/orders", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ packageId: pkg.id, channelId: channel.id }),
+      })
+      if (!orderRes.ok) {
+        const err = (await orderRes.json().catch(() => ({}))) as { error?: { message?: string } }
+        throw new Error(err.error?.message || "创建充值订单失败")
+      }
+      const order = (await orderRes.json()) as { id: string }
+      const payRes = await fetch(`/portal/api/topup/orders/${encodeURIComponent(order.id)}/pay`, {
+        credentials: "include",
+      })
+      if (!payRes.ok) {
+        const err = (await payRes.json().catch(() => ({}))) as { error?: { message?: string } }
+        throw new Error(err.error?.message || "获取支付链接失败")
+      }
+      const pay = (await payRes.json()) as TopupPayDto
+      submitTopupPayment(pay)
+    } catch (e) {
+      showNotice(e instanceof Error ? e.message : zh ? "发起支付失败，请重试" : "Checkout failed", true)
+      submitBtn.disabled = false
+      submitBtn.textContent = originalText
+    }
+  })
+
+  redeemForm?.addEventListener("submit", async (event) => {
+    event.preventDefault()
+    const code = String(new FormData(redeemForm).get("redeemCode") ?? "").trim()
+    if (!code) return
+    try {
+      const res = await fetch("/portal/api/redeem", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      })
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } }
+        throw new Error(err.error?.message || (zh ? "兑换码无效或未登录钱包" : "Invalid voucher or wallet not signed in"))
+      }
+      redeemForm.reset()
+      showToast(zh ? "兑换成功，余额已入账" : "Voucher redeemed")
+    } catch (e) {
+      showNotice(e instanceof Error ? e.message : zh ? "兑换失败" : "Redeem failed", true)
+    }
+  })
+
+  syncUi()
+}
