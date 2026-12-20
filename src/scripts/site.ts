@@ -268,20 +268,49 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-t
   })
 }
 
-// Region edition preview menu (Global / China Mainland). The China Mainland
-// domain is pending ICP filing, so selecting it previews the notice inline
-// while keeping the current Global edition active.
+// Region edition switcher (Global mtty.dev <-> China Mainland miao.biz).
+// Detects the current host at runtime so the same static build works seamlessly
+// on both domains and preserves the current route when switching editions.
+const isCnEdition = /(^|\.)miao\.biz$/i.test(window.location.hostname)
+const currentEdition = isCnEdition ? "cn" : "global"
+
+if (isCnEdition) {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-site-wordmark]")) {
+    el.innerHTML = "MIAO<em>.BIZ</em>"
+  }
+  for (const el of document.querySelectorAll<HTMLElement>("[data-footer-brand-text]")) {
+    el.innerHTML = 'miao<span class="tld">.biz</span>'
+  }
+  for (const el of document.querySelectorAll<HTMLElement>("[data-footer-copy]")) {
+    el.textContent = el.textContent?.replace("mtty.dev", "miao.biz") ?? el.textContent
+  }
+}
+
 for (const menu of document.querySelectorAll<HTMLElement>("[data-region-menu]")) {
   const trigger = menu.querySelector<HTMLButtonElement>("[data-region-trigger]")
+  const label = menu.querySelector<HTMLElement>("[data-region-label]")
   const panel = menu.querySelector<HTMLElement>("[data-region-panel]")
-  const note = menu.querySelector<HTMLElement>("[data-region-note]")
   const options = menu.querySelectorAll<HTMLButtonElement>("[data-region-choice]")
   if (!trigger || !panel) continue
+
+  for (const option of options) {
+    const choice = option.dataset.regionChoice
+    const active = choice === currentEdition
+    option.classList.toggle("is-active", active)
+    option.setAttribute("aria-checked", String(active))
+    const badge = option.querySelector<HTMLElement>("[data-region-badge]")
+    if (badge) {
+      badge.classList.toggle("active", active)
+      badge.textContent = active ? badge.dataset.activeText ?? "" : badge.dataset.idleText ?? ""
+    }
+    if (active && label && option.dataset.choiceLabel) {
+      label.textContent = option.dataset.choiceLabel
+    }
+  }
 
   const setOpen = (open: boolean) => {
     panel.hidden = !open
     trigger.setAttribute("aria-expanded", String(open))
-    if (!open && note) note.hidden = true
   }
 
   trigger.addEventListener("click", (event) => {
@@ -292,12 +321,13 @@ for (const menu of document.querySelectorAll<HTMLElement>("[data-region-menu]"))
   for (const option of options) {
     option.addEventListener("click", () => {
       const choice = option.dataset.regionChoice
-      if (choice === "cn") {
-        if (note) note.hidden = false
+      if (choice === currentEdition) {
+        setOpen(false)
         return
       }
-      if (note) note.hidden = true
-      setOpen(false)
+      const targetOrigin = choice === "cn" ? "https://miao.biz" : "https://mtty.dev"
+      const suffix = `${window.location.pathname}${window.location.search}${window.location.hash}`
+      window.location.href = `${targetOrigin}${suffix}`
     })
   }
 
