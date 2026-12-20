@@ -122,10 +122,10 @@ const description = zh
           <div class="panel" data-portal-panel="overview">
             <div class="kpi-grid">
               <div class="kpi">
-                <span class="kpi-label">{zh ? "本月已用额度" : "Monthly Usage"}</span>
-                <strong class="kpi-value" data-quota-kpi>$6.80 <span>/ $20</span></strong>
+                <span class="kpi-label">{zh ? "本月用量" : "Monthly Usage"}</span>
+                <strong class="kpi-value" data-quota-kpi>--</strong>
                 <div class="kpi-foot">
-                  <span data-quota-pct>{zh ? "已用 34%" : "34% used"}</span>
+                  <span data-quota-pct>{zh ? "按实际账单计费" : "Pay as you go"}</span>
                   <button type="button" class="kpi-link" data-jump-tab="keys">{zh ? "明细 →" : "Details →"}</button>
                 </div>
               </div>
@@ -222,12 +222,12 @@ const description = zh
               </div>
               <div class="quota-bar">
                 <div class="quota-top">
-                  <strong data-quota-detail>$6.80 <span>/ $20.00</span></strong>
-                  <span class="tag" data-quota-tag>{zh ? "已用 34%" : "34%"}</span>
+                  <strong data-quota-detail>--</strong>
+                  <span class="tag" data-quota-tag>{zh ? "人民币计费" : "CNY"}</span>
                 </div>
-                <div class="meter"><div class="meter-fill" data-quota-fill style="width: 34%"></div></div>
+                <div class="meter" data-quota-meter hidden><div class="meter-fill" data-quota-fill style="width: 0%"></div></div>
                 <p class="card-desc">
-                  <span data-billing-note>{zh ? "美元计费" : "Billed in USD"}</span>
+                  <span data-billing-note>{zh ? "人民币（CNY）计费" : "Billed in CNY"}</span>
                   {" · "}
                   {zh ? "第三方工具接口地址：" : "Base URL: "}
                   <code data-api-endpoint>https://my.mtty.dev/v1</code>
