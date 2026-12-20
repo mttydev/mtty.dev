@@ -75,8 +75,8 @@ const description = zh
           </div>
         </div>
         <div class="account-bar-actions">
-          <a class="btn-solid" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
-            {zh ? "充值与账单 ↗" : "Billing ↗"}
+          <a class="btn-solid" href={`${prefix}/account/topup/`}>
+            {zh ? "账户充值" : "Add Credit"}
           </a>
           <button class="btn-ghost" type="button" data-sign-out>
             {zh ? "退出登录" : "Log out"}
@@ -230,8 +230,11 @@ const description = zh
                 <div class="row-actions">
                   <button type="button" class="btn-ghost compact" data-jump-tab="pricing">{zh ? "模型定价" : "Pricing"}</button>
                   <button type="button" class="btn-ghost compact" data-wallet-logout hidden>{zh ? "退出钱包" : "Disconnect"}</button>
-                  <a class="btn-solid" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
-                    {zh ? "账单与充值 ↗" : "Billing ↗"}
+                  <a class="btn-ghost compact" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
+                    {zh ? "账单明细 ↗" : "Bills ↗"}
+                  </a>
+                  <a class="btn-solid" href={`${prefix}/account/topup/`}>
+                    {zh ? "立即充值" : "Top up"}
                   </a>
                 </div>
               </div>
