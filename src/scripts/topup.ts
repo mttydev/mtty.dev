@@ -180,24 +180,53 @@ if (root) {
     })
   }
 
-  // Hydrate real mtok packages & payment channels on same-origin (miao.biz)
-  if (isCnHost) {
-    void Promise.all([
-      fetch("/portal/api/topup/packages", { credentials: "include" }),
-      fetch("/portal/api/topup/channels", { credentials: "include" }),
-    ])
-      .then(async ([pRes, cRes]) => {
-        if (pRes.ok) {
-          walletSignedIn = true
-          const pkgs = (await pRes.json()) as TopupPackageDto[]
-          livePackages = pkgs.filter((p) => p.enabled)
-        }
-        if (cRes.ok) {
-          const chs = (await cRes.json()) as PaymentChannelDto[]
-          liveChannels = chs.filter((c) => c.enabled)
-        }
+  const HUB_TOKEN_KEY = "mtty.account.hub.token.v1"
+  const getHubToken = (): string | null => {
+    try {
+      return sessionStorage.getItem(HUB_TOKEN_KEY)
+    } catch {
+      return null
+    }
+  }
+
+  const ensureWalletReady = async (): Promise<boolean> => {
+    if (!isCnHost) return false
+    const loadTopupMeta = async (): Promise<boolean> => {
+      const [pRes, cRes] = await Promise.all([
+        fetch("/portal/api/topup/packages", { credentials: "include" }),
+        fetch("/portal/api/topup/channels", { credentials: "include" }),
+      ])
+      if (pRes.ok) {
+        walletSignedIn = true
+        const pkgs = (await pRes.json()) as TopupPackageDto[]
+        livePackages = pkgs.filter((p) => p.enabled)
+      }
+      if (cRes.ok) {
+        const chs = (await cRes.json()) as PaymentChannelDto[]
+        liveChannels = chs.filter((c) => c.enabled)
+      }
+      return walletSignedIn
+    }
+
+    try {
+      if (await loadTopupMeta()) return true
+      const hubToken = getHubToken()
+      if (!hubToken) return false
+      const ssoRes = await fetch("/portal/api/sso", {
+        method: "POST",
+        credentials: "include",
+        headers: { Authorization: `Bearer ${hubToken}` },
       })
-      .catch(() => {})
+      if (!ssoRes.ok) return false
+      return await loadTopupMeta()
+    } catch {
+      return false
+    }
+  }
+
+  // Auto-provision & hydrate wallet packages/channels immediately on miao.biz
+  if (isCnHost) {
+    void ensureWalletReady()
   }
 
   submitBtn?.addEventListener("click", async () => {
@@ -216,10 +245,13 @@ if (root) {
     }
 
     if (!walletSignedIn) {
+      await ensureWalletReady()
+    }
+    if (!walletSignedIn) {
       showNotice(
         zh
-          ? "请先在账号页「额度与密钥」中连接你的钱包账号，再发起微信/支付宝在线支付。"
-          : "Connect your wallet in Account → Usage & Keys before starting checkout.",
+          ? "请先登录你的 miao 账号（登录后将自动开通钱包并继续支付）。"
+          : "Please sign in to your miao account first (your wallet is created automatically).",
       )
       return
     }
@@ -288,6 +320,9 @@ if (root) {
     event.preventDefault()
     const code = String(new FormData(redeemForm).get("redeemCode") ?? "").trim()
     if (!code) return
+    if (isCnHost && !walletSignedIn) {
+      await ensureWalletReady()
+    }
     try {
       const res = await fetch("/portal/api/redeem", {
         method: "POST",
