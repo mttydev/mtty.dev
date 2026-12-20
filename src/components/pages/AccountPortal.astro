@@ -109,6 +109,14 @@ const description = zh
             <span>{zh ? "额度与密钥" : "Usage & Keys"}</span>
           </button>
 
+          <button type="button" class="nav-item" data-portal-tab="pricing" aria-current="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"></path>
+              <circle cx="7" cy="7" r="1.5"></circle>
+            </svg>
+            <span>{zh ? "模型定价" : "Pricing"}</span>
+          </button>
+
           <button type="button" class="nav-item" data-portal-tab="security" aria-current="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
               <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"></path>
@@ -220,6 +228,7 @@ const description = zh
                   <span class="tag" data-wallet-user hidden></span>
                 </div>
                 <div class="row-actions">
+                  <button type="button" class="btn-ghost compact" data-jump-tab="pricing">{zh ? "模型定价" : "Pricing"}</button>
                   <button type="button" class="btn-ghost compact" data-wallet-logout hidden>{zh ? "退出钱包" : "Disconnect"}</button>
                   <a class="btn-solid" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
                     {zh ? "账单与充值 ↗" : "Billing ↗"}
@@ -287,7 +296,86 @@ const description = zh
             </div>
           </div>
 
-          <!-- TAB 4: ACCOUNT & SECURITY -->
+          <!-- TAB 4: MODEL PRICING (50% of DeepSeek official) -->
+          <div class="panel" data-portal-panel="pricing" hidden>
+            <div class="card">
+              <div class="card-head">
+                <div class="row-title">
+                  <h3>{zh ? "模型定价（人民币）" : "Model Pricing (CNY)"}</h3>
+                  <span class="tag online">{zh ? "DeepSeek 官网价 5 折" : "50% off DeepSeek Official"}</span>
+                </div>
+                <span class="card-hint">{zh ? "单位：元 / 百万 tokens（北京时间）" : "CNY / 1M tokens (UTC+8)"}</span>
+              </div>
+
+              <div class="price-table-wrap">
+                <table class="price-table">
+                  <thead>
+                    <tr>
+                      <th>{zh ? "模型 / 时段" : "Model / Window"}</th>
+                      <th>{zh ? "输入（缓存命中）" : "Cached Input"}</th>
+                      <th>{zh ? "输入（未命中）" : "Input"}</th>
+                      <th>{zh ? "输出" : "Output"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <strong>DeepSeek-V4.1-Flash</strong>
+                        <span class="price-sub">{zh ? "高峰 · 工作日 09:00–12:00 / 14:00–18:00" : "Peak · Mon–Fri 09:00–12:00, 14:00–18:00"}</span>
+                      </td>
+                      <td><strong>¥0.02</strong> <s>¥0.04</s></td>
+                      <td><strong>¥1.00</strong> <s>¥2.00</s></td>
+                      <td><strong>¥4.00</strong> <s>¥8.00</s></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>DeepSeek-V4.1-Flash</strong>
+                        <span class="price-sub">{zh ? "闲时 · 夜间、周末及法定节假日" : "Off-peak · Nights, weekends & holidays"}</span>
+                      </td>
+                      <td><strong>¥0.01</strong> <s>¥0.02</s></td>
+                      <td><strong>¥0.50</strong> <s>¥1.00</s></td>
+                      <td><strong>¥2.00</strong> <s>¥4.00</s></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>DeepSeek-V4-Pro</strong> <span class="tag">{zh ? "按需开放" : "On demand"}</span>
+                        <span class="price-sub">{zh ? "高峰 · 工作日 09:00–12:00 / 14:00–18:00" : "Peak · Mon–Fri 09:00–12:00, 14:00–18:00"}</span>
+                      </td>
+                      <td><strong>¥0.15</strong> <s>¥0.30</s></td>
+                      <td><strong>¥4.50</strong> <s>¥9.00</s></td>
+                      <td><strong>¥13.50</strong> <s>¥27.00</s></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>DeepSeek-V4-Pro</strong> <span class="tag">{zh ? "按需开放" : "On demand"}</span>
+                        <span class="price-sub">{zh ? "闲时 · 夜间、周末及法定节假日" : "Off-peak · Nights, weekends & holidays"}</span>
+                      </td>
+                      <td><strong>¥0.075</strong> <s>¥0.15</s></td>
+                      <td><strong>¥2.25</strong> <s>¥4.50</s></td>
+                      <td><strong>¥6.75</strong> <s>¥13.50</s></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>{zh ? "自带 API Key（BYOK）" : "Bring Your Own Key (BYOK)"}</strong>
+                        <span class="price-sub">{zh ? "直接使用你自己的各供应商密钥或 OAuth" : "Use your own provider keys or OAuth directly"}</span>
+                      </td>
+                      <td colspan="3"><strong>{zh ? "¥0 平台费（直接按供应商原价结算）" : "¥0 platform fee (billed directly by your provider)"}</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p class="card-desc">
+                {
+                  zh
+                    ? "当前已上线网关模型：deepseek-v4.1-flash、deepseek-v4-1-flash-261017；按实际 token 消耗人民币扣费，无月租、无最低消费。"
+                    : "Live gateway models: deepseek-v4.1-flash, deepseek-v4-1-flash-261017. Pay per token in CNY with no monthly fee."
+                }
+              </p>
+            </div>
+          </div>
+
+          <!-- TAB 5: ACCOUNT & SECURITY -->
           <div class="panel" data-portal-panel="security" hidden>
             <div class="two-col">
               <div class="card">
@@ -1076,6 +1164,45 @@ const description = zh
     font-size: 0.8rem;
     font-weight: 550;
     color: var(--fg-muted);
+  }
+
+  .price-table-wrap {
+    overflow-x: auto;
+  }
+
+  .price-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  .price-table th,
+  .price-table td {
+    padding: 9px 10px;
+    border-top: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .price-table thead th {
+    border-top: 0;
+    padding-top: 2px;
+    color: var(--fg-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  .price-table td s {
+    margin-left: 5px;
+    color: var(--fg-faint);
+    font-size: 0.76rem;
+  }
+
+  .price-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--fg-faint);
+    font-size: 0.74rem;
   }
 
   .portal :global(.empty) {
