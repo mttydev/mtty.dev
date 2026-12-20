@@ -26,10 +26,12 @@ interface StoredKey {
 
 interface BillingState {
   connected: boolean
+  userName: string
   currency: "CNY" | "USD"
   used: number | null
   limit: number | null
   pct: number | null
+  models: string[]
 }
 
 interface StoredSession {
@@ -77,10 +79,12 @@ function defaultState(): PortalState {
     live: false,
     billing: {
       connected: false,
+      userName: "",
       currency: isCnHost ? "CNY" : "USD",
       used: null,
       limit: null,
       pct: null,
+      models: [],
     },
     profile: {
       name: "GitHub 用户",
@@ -420,6 +424,29 @@ if (portalRoot) {
     const detailQuota = portalRoot.querySelector<HTMLElement>("[data-quota-detail]")
     const meterWrap = portalRoot.querySelector<HTMLElement>("[data-quota-meter]")
     const fillQuota = portalRoot.querySelector<HTMLElement>("[data-quota-fill]")
+    const walletLoginForm = portalRoot.querySelector<HTMLFormElement>("[data-wallet-login-form]")
+    const walletUserTag = portalRoot.querySelector<HTMLElement>("[data-wallet-user]")
+    const walletLogoutBtn = portalRoot.querySelector<HTMLButtonElement>("[data-wallet-logout]")
+    const redeemForm = portalRoot.querySelector<HTMLFormElement>("[data-redeem-form]")
+    const modelsStrip = portalRoot.querySelector<HTMLElement>("[data-models-strip]")
+
+    if (walletLoginForm) walletLoginForm.hidden = !(state.live && isCnHost && !state.billing.connected)
+    if (walletUserTag) {
+      walletUserTag.hidden = !(state.live && state.billing.connected && state.billing.userName)
+      walletUserTag.textContent = state.billing.userName
+    }
+    if (walletLogoutBtn) walletLogoutBtn.hidden = !(state.live && isCnHost && state.billing.connected)
+    if (redeemForm) redeemForm.hidden = !(state.live && isCnHost && state.billing.connected)
+    if (modelsStrip) {
+      if (state.live && state.billing.connected && state.billing.models.length > 0) {
+        modelsStrip.hidden = false
+        modelsStrip.innerHTML = `<span class="meta-k">${zh ? "可用模型：" : "Models:"}</span>${state.billing.models
+          .map((m) => `<span class="model-pill">${escapeHtml(m)}</span>`)
+          .join("")}`
+      } else {
+        modelsStrip.hidden = true
+      }
+    }
 
     if (!state.live) {
       // Demo preview mode only
@@ -448,10 +475,10 @@ if (portalRoot) {
         setText("[data-quota-tag]", zh ? "按量计费" : "Pay as you go")
       }
     } else {
-      if (kpiQuota) kpiQuota.textContent = zh ? "未关联账单" : "Not linked"
-      if (detailQuota) detailQuota.textContent = zh ? "尚未登录账单后台" : "Billing not signed in"
+      if (kpiQuota) kpiQuota.textContent = zh ? "未连接钱包" : "Not linked"
+      if (detailQuota) detailQuota.textContent = zh ? "在上方输入钱包账号即可关联" : "Connect wallet above"
       if (meterWrap) meterWrap.hidden = true
-      setText("[data-quota-pct]", zh ? "点右上角进入充值与账单" : "Open Billing to view")
+      setText("[data-quota-pct]", zh ? "点击进入「额度与密钥」连接" : "Open Usage & Keys to connect")
       setText("[data-quota-tag]", isCnHost ? (zh ? "人民币计费" : "CNY") : "USD")
     }
 
@@ -540,6 +567,73 @@ if (portalRoot) {
     setTab(activeTab)
   }
 
+  async function hydrateMtokWallet() {
+    state.billing = {
+      connected: false,
+      userName: "",
+      currency: isCnHost ? "CNY" : "USD",
+      used: null,
+      limit: null,
+      pct: null,
+      models: [],
+    }
+    state.keys = []
+    if (!isCnHost) return
+    try {
+      const ctxRes = await fetch("/portal/api/context", { credentials: "include" })
+      if (!ctxRes.ok) return
+      const ctx = (await ctxRes.json()) as { user?: { name?: string } }
+      const [usageRes, quotaRes, keysRes, modelsRes] = await Promise.all([
+        fetch("/portal/api/usage", { credentials: "include" }),
+        fetch("/portal/api/quota", { credentials: "include" }),
+        fetch("/portal/api/keys", { credentials: "include" }),
+        fetch("/portal/api/models", { credentials: "include" }),
+      ])
+      let costNum = 0
+      let currency: "CNY" | "USD" = "CNY"
+      if (usageRes.ok) {
+        const u = (await usageRes.json()) as { summary?: { cost?: string; currency?: string | null } }
+        const parsed = Number(u.summary?.cost ?? 0)
+        if (Number.isFinite(parsed)) costNum = parsed
+        if (u.summary?.currency === "USD") currency = "USD"
+      }
+      let limitNum: number | null = null
+      if (quotaRes.ok) {
+        const windows = (await quotaRes.json()) as Array<{ limit?: string }>
+        const first = windows.find((w) => Number(w.limit) > 0)
+        if (first) limitNum = Number(first.limit)
+      }
+      let modelNames: string[] = []
+      if (modelsRes.ok) {
+        const ms = (await modelsRes.json()) as Array<{ name: string; permitted?: boolean }>
+        modelNames = ms.filter((m) => m.permitted !== false && m.name !== "mock-model").map((m) => m.name)
+      }
+      state.billing = {
+        connected: true,
+        userName: ctx.user?.name ?? "",
+        currency,
+        used: costNum,
+        limit: limitNum,
+        pct: limitNum && limitNum > 0 ? Math.min(100, Math.round((costNum / limitNum) * 100)) : null,
+        models: modelNames,
+      }
+      if (keysRes.ok) {
+        const ks = (await keysRes.json()) as Array<{ id: string; name: string; prefix: string }>
+        state.keys = ks.map((k) => ({
+          id: k.id,
+          name: k.name,
+          prefix: k.prefix,
+          created: "",
+          lastUsedZh: "有效",
+          lastUsedEn: "Active",
+          live: true,
+        }))
+      }
+    } catch {
+      // Wallet not logged in yet.
+    }
+  }
+
   async function hydrateLiveHub() {
     if (!getToken()) return
     try {
@@ -577,55 +671,7 @@ if (portalRoot) {
         activeEn: formatRelativeTime(s.lastUsedAt ?? s.createdAt ?? Date.now(), false),
         live: true,
       }))
-      // Also try hydrating real mtok billing/quota/keys on same-origin (miao.biz -> /portal/api/*)
-      state.billing = {
-        connected: false,
-        currency: isCnHost ? "CNY" : "USD",
-        used: null,
-        limit: null,
-        pct: null,
-      }
-      state.keys = []
-      if (isCnHost) {
-        try {
-          const [usageRes, quotaRes, keysRes] = await Promise.all([
-            fetch("/portal/api/usage", { credentials: "include" }),
-            fetch("/portal/api/quota", { credentials: "include" }),
-            fetch("/portal/api/keys", { credentials: "include" }),
-          ])
-          if (usageRes.ok) {
-            const u = (await usageRes.json()) as { summary?: { cost?: string; currency?: string | null } }
-            const costNum = Number(u.summary?.cost ?? 0)
-            let limitNum: number | null = null
-            if (quotaRes.ok) {
-              const windows = (await quotaRes.json()) as Array<{ limit?: string; used?: string }>
-              const first = windows.find((w) => Number(w.limit) > 0)
-              if (first) limitNum = Number(first.limit)
-            }
-            state.billing = {
-              connected: true,
-              currency: u.summary?.currency === "USD" ? "USD" : "CNY",
-              used: Number.isFinite(costNum) ? costNum : 0,
-              limit: limitNum,
-              pct: limitNum && limitNum > 0 ? Math.min(100, Math.round((costNum / limitNum) * 100)) : null,
-            }
-          }
-          if (keysRes.ok) {
-            const ks = (await keysRes.json()) as Array<{ id: string; name: string; prefix: string }>
-            state.keys = ks.map((k) => ({
-              id: k.id,
-              name: k.name,
-              prefix: k.prefix,
-              created: "",
-              lastUsedZh: "有效",
-              lastUsedEn: "Active",
-              live: true,
-            }))
-          }
-        } catch {
-          // mtok portal not signed in yet; keep billing.connected = false cleanly.
-        }
-      }
+      await hydrateMtokWallet()
       saveState(state)
       renderAll()
     } catch {
@@ -694,6 +740,84 @@ if (portalRoot) {
       showToast(zh ? "已退出登录" : "Logged out")
     })
   }
+
+  // Inline mtok wallet sign-in / logout / voucher redeem on miao.biz
+  const walletLoginForm = portalRoot.querySelector<HTMLFormElement>("[data-wallet-login-form]")
+  const walletErr = portalRoot.querySelector<HTMLElement>("[data-wallet-error]")
+  walletLoginForm?.addEventListener("submit", (event) => {
+    event.preventDefault()
+    if (walletErr) walletErr.hidden = true
+    const fd = new FormData(walletLoginForm)
+    const name = String(fd.get("walletUser") ?? "").trim()
+    const password = String(fd.get("walletPass") ?? "")
+    if (!name || !password) return
+    void fetch("/portal/api/login", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, password }),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } }
+          throw new Error(err.error?.message || (zh ? "用户名或密码错误" : "Invalid credentials"))
+        }
+        walletLoginForm.reset()
+        await hydrateMtokWallet()
+        saveState(state)
+        renderAll()
+        showToast(zh ? "已连接人民币钱包" : "Wallet connected")
+      })
+      .catch((e: unknown) => {
+        if (walletErr) {
+          walletErr.textContent = e instanceof Error ? e.message : zh ? "登录失败" : "Login failed"
+          walletErr.hidden = false
+        }
+      })
+  })
+
+  portalRoot.querySelector<HTMLButtonElement>("[data-wallet-logout]")?.addEventListener("click", () => {
+    void fetch("/portal/api/logout", { method: "POST", credentials: "include" }).finally(() => {
+      state.billing = {
+        connected: false,
+        userName: "",
+        currency: isCnHost ? "CNY" : "USD",
+        used: null,
+        limit: null,
+        pct: null,
+        models: [],
+      }
+      state.keys = []
+      saveState(state)
+      renderAll()
+      showToast(zh ? "已退出钱包登录" : "Wallet disconnected")
+    })
+  })
+
+  const redeemForm = portalRoot.querySelector<HTMLFormElement>("[data-redeem-form]")
+  redeemForm?.addEventListener("submit", (event) => {
+    event.preventDefault()
+    const code = String(new FormData(redeemForm).get("redeemCode") ?? "").trim()
+    if (!code) return
+    void fetch("/portal/api/redeem", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } }
+          throw new Error(err.error?.message || (zh ? "兑换码无效" : "Invalid voucher"))
+        }
+        redeemForm.reset()
+        await hydrateMtokWallet()
+        saveState(state)
+        renderAll()
+        showToast(zh ? "兑换成功，额度已更新" : "Voucher redeemed")
+      })
+      .catch((e: unknown) => showToast(e instanceof Error ? e.message : zh ? "兑换失败" : "Redeem failed"))
+  })
 
   const keyForm = portalRoot.querySelector<HTMLFormElement>("[data-create-key-form]")
   const keyReveal = portalRoot.querySelector<HTMLElement>("[data-new-key-banner]")

@@ -215,31 +215,53 @@ const description = zh
           <div class="panel" data-portal-panel="keys" hidden>
             <div class="card">
               <div class="card-head">
-                <h3>{zh ? "本月额度" : "Monthly Usage"}</h3>
-                <a class="btn-solid" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
-                  {zh ? "充值与账单 ↗" : "Top up & Bills ↗"}
-                </a>
+                <div class="row-title">
+                  <h3>{zh ? "人民币钱包与用量" : "Wallet & Usage"}</h3>
+                  <span class="tag" data-wallet-user hidden></span>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="btn-ghost compact" data-wallet-logout hidden>{zh ? "退出钱包" : "Disconnect"}</button>
+                  <a class="btn-solid" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
+                    {zh ? "账单与充值 ↗" : "Billing ↗"}
+                  </a>
+                </div>
               </div>
+
+              <!-- Inline same-origin mtok wallet sign-in (shown on miao.biz when wallet not yet connected) -->
+              <form class="wallet-login" data-wallet-login-form hidden>
+                <input type="text" name="walletUser" required autocomplete="username" placeholder={zh ? "钱包用户名（如 dingzg）" : "Wallet username"} />
+                <input type="password" name="walletPass" required autocomplete="current-password" placeholder={zh ? "密码" : "Password"} />
+                <button type="submit" class="btn-solid">{zh ? "连接钱包" : "Connect"}</button>
+              </form>
+              <p class="auth-error" data-wallet-error hidden></p>
+
               <div class="quota-bar">
                 <div class="quota-top">
                   <strong data-quota-detail>--</strong>
                   <span class="tag" data-quota-tag>{zh ? "人民币计费" : "CNY"}</span>
                 </div>
                 <div class="meter" data-quota-meter hidden><div class="meter-fill" data-quota-fill style="width: 0%"></div></div>
-                <p class="card-desc">
-                  <span data-billing-note>{zh ? "人民币（CNY）计费" : "Billed in CNY"}</span>
-                  {" · "}
-                  {zh ? "第三方工具接口地址：" : "Base URL: "}
-                  <code data-api-endpoint>https://my.mtty.dev/v1</code>
-                  <button type="button" class="inline-copy" data-copy-text="__ENDPOINT__">{zh ? "复制" : "Copy"}</button>
-                </p>
+                <div class="wallet-meta-row">
+                  <p class="card-desc">
+                    <span data-billing-note>{zh ? "人民币（CNY）计费" : "Billed in CNY"}</span>
+                    {" · "}
+                    {zh ? "接口地址：" : "Base URL: "}
+                    <code data-api-endpoint>https://my.mtty.dev/v1</code>
+                    <button type="button" class="inline-copy" data-copy-text="__ENDPOINT__">{zh ? "复制" : "Copy"}</button>
+                  </p>
+                  <form class="redeem-form" data-redeem-form hidden>
+                    <input type="text" name="redeemCode" required placeholder={zh ? "输入兑换码" : "Voucher code"} />
+                    <button type="submit" class="btn-ghost compact">{zh ? "兑换" : "Redeem"}</button>
+                  </form>
+                </div>
+                <div class="models-strip" data-models-strip hidden></div>
               </div>
             </div>
 
             <div class="card">
               <div class="card-head">
                 <h3>{zh ? "API 密钥" : "API Keys"}</h3>
-                <span class="card-hint">{zh ? "仅在第三方工具接入时需要" : "Only needed for external tools"}</span>
+                <span class="card-hint">{zh ? "用于 CLI、桌面端或第三方工具接入" : "For CLI, Desktop, or external tools"}</span>
               </div>
 
               <form class="key-form" data-create-key-form>
@@ -914,7 +936,66 @@ const description = zh
     gap: 8px;
   }
 
+  .wallet-login {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .wallet-login[hidden],
+  .redeem-form[hidden],
+  .models-strip[hidden],
+  [data-wallet-user][hidden],
+  [data-wallet-logout][hidden] {
+    display: none;
+  }
+
+  .wallet-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .redeem-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .redeem-form input {
+    height: 28px;
+    width: 148px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .models-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+
+  .portal :global(.model-pill) {
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-tint);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--fg-muted);
+  }
+
   .key-form input,
+  .wallet-login input,
   .pref-field select {
     height: 34px;
     padding: 0 11px;
@@ -1044,6 +1125,7 @@ const description = zh
 
   @media (max-width: 640px) {
     .key-form,
+    .wallet-login,
     .pref-grid {
       grid-template-columns: 1fr;
     }
