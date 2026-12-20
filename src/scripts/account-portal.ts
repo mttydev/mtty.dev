@@ -21,6 +21,15 @@ interface StoredKey {
   created: string
   lastUsedZh: string
   lastUsedEn: string
+  live?: boolean
+}
+
+interface BillingState {
+  connected: boolean
+  currency: "CNY" | "USD"
+  used: number | null
+  limit: number | null
+  pct: number | null
 }
 
 interface StoredSession {
@@ -38,6 +47,7 @@ interface StoredSession {
 interface PortalState {
   signedIn: boolean
   live: boolean
+  billing: BillingState
   profile: {
     name: string
     handle: string
@@ -65,6 +75,13 @@ function defaultState(): PortalState {
   return {
     signedIn: false,
     live: false,
+    billing: {
+      connected: false,
+      currency: isCnHost ? "CNY" : "USD",
+      used: null,
+      limit: null,
+      pct: null,
+    },
     profile: {
       name: "GitHub 用户",
       handle: "mttydev-user",
@@ -173,6 +190,7 @@ function loadState(): PortalState {
     return {
       ...base,
       ...parsed,
+      billing: { ...base.billing, ...(parsed.billing ?? {}) },
       profile: { ...base.profile, ...(parsed.profile ?? {}) },
       prefs: { ...base.prefs, ...(parsed.prefs ?? {}) },
       hosts: validHosts,
@@ -396,19 +414,46 @@ if (portalRoot) {
     setText("[data-kpi-hosts]", zh ? `${onlineCount} 台在线` : `${onlineCount} online`)
     setText("[data-kpi-keys]", zh ? `${state.keys.length} 个` : `${state.keys.length}`)
 
-    // Currency formatting: CNY (¥) on China edition (miao.biz), USD ($) on Global (mtty.dev)
-    const sym = isCnHost ? "¥" : "$"
-    const used = state.live ? 0 : isCnHost ? 48 : 6.8
-    const limit = isCnHost ? 150 : 20
-    const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0
+    // Real billing display — never show fake quota caps when signed into a live account
+    const sym = state.billing.currency === "CNY" || isCnHost ? "¥" : "$"
     const kpiQuota = portalRoot.querySelector<HTMLElement>("[data-quota-kpi]")
     const detailQuota = portalRoot.querySelector<HTMLElement>("[data-quota-detail]")
+    const meterWrap = portalRoot.querySelector<HTMLElement>("[data-quota-meter]")
     const fillQuota = portalRoot.querySelector<HTMLElement>("[data-quota-fill]")
-    if (kpiQuota) kpiQuota.innerHTML = `${sym}${used.toFixed(2)} <span>/ ${sym}${limit}</span>`
-    if (detailQuota) detailQuota.innerHTML = `${sym}${used.toFixed(2)} <span>/ ${sym}${limit.toFixed(2)}</span>`
-    if (fillQuota) fillQuota.style.width = `${pct}%`
-    setText("[data-quota-pct]", zh ? `已用 ${pct}%` : `${pct}% used`)
-    setText("[data-quota-tag]", zh ? `已用 ${pct}%` : `${pct}%`)
+
+    if (!state.live) {
+      // Demo preview mode only
+      const used = isCnHost ? 48 : 6.8
+      if (kpiQuota) kpiQuota.innerHTML = `${sym}${used.toFixed(2)}`
+      if (detailQuota) detailQuota.innerHTML = `${sym}${used.toFixed(2)}`
+      if (meterWrap) meterWrap.hidden = true
+      setText("[data-quota-pct]", zh ? "示例 · 按量计费" : "Preview · Pay as you go")
+      setText("[data-quota-tag]", zh ? "示例" : "Preview")
+    } else if (state.billing.connected) {
+      const usedVal = state.billing.used ?? 0
+      const limitVal = state.billing.limit
+      if (limitVal !== null && limitVal > 0) {
+        const pct = Math.min(100, Math.round((usedVal / limitVal) * 100))
+        if (kpiQuota) kpiQuota.innerHTML = `${sym}${usedVal.toFixed(2)} <span>/ ${sym}${limitVal.toFixed(2)}</span>`
+        if (detailQuota) detailQuota.innerHTML = `${sym}${usedVal.toFixed(2)} <span>/ ${sym}${limitVal.toFixed(2)}</span>`
+        if (meterWrap) meterWrap.hidden = false
+        if (fillQuota) fillQuota.style.width = `${pct}%`
+        setText("[data-quota-pct]", zh ? `已用 ${pct}%` : `${pct}% used`)
+        setText("[data-quota-tag]", zh ? `已用 ${pct}%` : `${pct}%`)
+      } else {
+        if (kpiQuota) kpiQuota.innerHTML = `${sym}${usedVal.toFixed(2)}`
+        if (detailQuota) detailQuota.innerHTML = `${sym}${usedVal.toFixed(2)}`
+        if (meterWrap) meterWrap.hidden = true
+        setText("[data-quota-pct]", zh ? "无上限 · 按量计费" : "No cap · Pay as you go")
+        setText("[data-quota-tag]", zh ? "按量计费" : "Pay as you go")
+      }
+    } else {
+      if (kpiQuota) kpiQuota.textContent = zh ? "未关联账单" : "Not linked"
+      if (detailQuota) detailQuota.textContent = zh ? "尚未登录账单后台" : "Billing not signed in"
+      if (meterWrap) meterWrap.hidden = true
+      setText("[data-quota-pct]", zh ? "点右上角进入充值与账单" : "Open Billing to view")
+      setText("[data-quota-tag]", isCnHost ? (zh ? "人民币计费" : "CNY") : "USD")
+    }
 
     const hostsList = portalRoot.querySelector<HTMLElement>("[data-hosts-list]")
     if (hostsList) {
@@ -532,6 +577,55 @@ if (portalRoot) {
         activeEn: formatRelativeTime(s.lastUsedAt ?? s.createdAt ?? Date.now(), false),
         live: true,
       }))
+      // Also try hydrating real mtok billing/quota/keys on same-origin (miao.biz -> /portal/api/*)
+      state.billing = {
+        connected: false,
+        currency: isCnHost ? "CNY" : "USD",
+        used: null,
+        limit: null,
+        pct: null,
+      }
+      state.keys = []
+      if (isCnHost) {
+        try {
+          const [usageRes, quotaRes, keysRes] = await Promise.all([
+            fetch("/portal/api/usage", { credentials: "include" }),
+            fetch("/portal/api/quota", { credentials: "include" }),
+            fetch("/portal/api/keys", { credentials: "include" }),
+          ])
+          if (usageRes.ok) {
+            const u = (await usageRes.json()) as { summary?: { cost?: string; currency?: string | null } }
+            const costNum = Number(u.summary?.cost ?? 0)
+            let limitNum: number | null = null
+            if (quotaRes.ok) {
+              const windows = (await quotaRes.json()) as Array<{ limit?: string; used?: string }>
+              const first = windows.find((w) => Number(w.limit) > 0)
+              if (first) limitNum = Number(first.limit)
+            }
+            state.billing = {
+              connected: true,
+              currency: u.summary?.currency === "USD" ? "USD" : "CNY",
+              used: Number.isFinite(costNum) ? costNum : 0,
+              limit: limitNum,
+              pct: limitNum && limitNum > 0 ? Math.min(100, Math.round((costNum / limitNum) * 100)) : null,
+            }
+          }
+          if (keysRes.ok) {
+            const ks = (await keysRes.json()) as Array<{ id: string; name: string; prefix: string }>
+            state.keys = ks.map((k) => ({
+              id: k.id,
+              name: k.name,
+              prefix: k.prefix,
+              created: "",
+              lastUsedZh: "有效",
+              lastUsedEn: "Active",
+              live: true,
+            }))
+          }
+        } catch {
+          // mtok portal not signed in yet; keep billing.connected = false cleanly.
+        }
+      }
       saveState(state)
       renderAll()
     } catch {
@@ -609,6 +703,40 @@ if (portalRoot) {
     const formData = new FormData(keyForm)
     const name = String(formData.get("keyName") ?? "").trim()
     if (!name) return
+    if (state.live && isCnHost && state.billing.connected) {
+      void fetch("/portal/api/keys", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, expiresAtMs: null, organizationId: null, teamId: null, retainSecret: false }),
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("create_failed"))))
+        .then((created: { id: string; name: string; prefix: string; token: string }) => {
+          state.keys.unshift({
+            id: created.id,
+            name: created.name,
+            prefix: created.prefix,
+            created: "",
+            lastUsedZh: "有效",
+            lastUsedEn: "Active",
+            live: true,
+          })
+          saveState(state)
+          keyForm.reset()
+          if (keyReveal && keyRevealCode) {
+            keyRevealCode.textContent = created.token
+            keyReveal.hidden = false
+          }
+          renderAll()
+          showToast(zh ? `已创建密钥「${created.name}」` : `Created "${created.name}"`)
+        })
+        .catch(() => showToast(zh ? "请先登录账单后台后再新建密钥" : "Please sign in to Billing first"))
+      return
+    }
+    if (state.live) {
+      showToast(zh ? "请先点右上角「充值与账单」登录后再新建密钥" : "Sign in to Billing first to create real API keys")
+      return
+    }
     const generated = randomSecretKey()
     const d = new Date()
     const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
@@ -667,6 +795,11 @@ if (portalRoot) {
     const revokeKey = target.closest<HTMLButtonElement>("[data-revoke-key]")
     if (revokeKey) {
       const id = revokeKey.dataset.revokeKey
+      if (!id) return
+      const key = state.keys.find((k) => k.id === id)
+      if (key?.live) {
+        void fetch(`/portal/api/keys/${encodeURIComponent(id)}`, { method: "DELETE", credentials: "include" }).catch(() => {})
+      }
       state.keys = state.keys.filter((k) => k.id !== id)
       saveState(state)
       renderAll()
