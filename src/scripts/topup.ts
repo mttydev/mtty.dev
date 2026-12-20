@@ -109,19 +109,26 @@ if (root) {
 
   const formatAmount = (val: number) => (Number.isFinite(val) && val > 0 ? val.toFixed(2) : "0.00")
 
+  const formatTokens = (millions: number) => {
+    if (millions >= 1000) return `${+(millions / 1000).toFixed(2)}B`
+    if (millions >= 1) return `${+millions.toFixed(2)}M`
+    return `${Math.round(millions * 1000)}K`
+  }
+
   const syncUi = () => {
-    const valid = Number.isFinite(selectedAmount) && selectedAmount >= 1 && selectedAmount <= 10000
+    const rounded = Math.round(selectedAmount * 100) / 100
+    const valid = Number.isFinite(selectedAmount) && rounded >= 0.01
     for (const btn of presets) {
       const val = Number(btn.dataset.amountPreset)
-      btn.classList.toggle("is-active", val === selectedAmount)
-      btn.setAttribute("aria-pressed", String(val === selectedAmount))
+      btn.classList.toggle("is-active", val === rounded)
+      btn.setAttribute("aria-pressed", String(val === rounded))
     }
     for (const btn of methodBtns) {
       const active = btn.dataset.payMethod === selectedMethod
       btn.classList.toggle("is-active", active)
       btn.setAttribute("aria-checked", String(active))
     }
-    const formatted = `${sym}${formatAmount(selectedAmount)}`
+    const formatted = `${sym}${formatAmount(rounded)}`
     if (summaryEl) summaryEl.textContent = formatted
     if (submitBtn) {
       submitBtn.disabled = !valid
@@ -133,18 +140,18 @@ if (root) {
           : zh
             ? "前往支付宝支付"
             : "Pay with Alipay"
-      submitBtn.textContent = valid ? `${methodLabel} ${formatted}` : zh ? "请输入有效金额（¥1–¥10,000）" : "Enter ¥1–¥10,000"
+      submitBtn.textContent = valid ? `${methodLabel} ${formatted}` : zh ? "请输入有效金额（最低 ¥0.01）" : "Minimum amount ¥0.01"
     }
     if (estimateEl) {
       if (!valid) {
-        estimateEl.textContent = zh ? "单笔充值金额支持 ¥1 – ¥10,000" : "Supported range: ¥1 – ¥10,000"
+        estimateEl.textContent = zh ? "单笔充值金额最低 ¥0.01，最高不设限" : "Minimum ¥0.01, no upper limit"
       } else {
         // Based on DeepSeek-V4.1-Flash 50%-off peak: ¥1/1M input, ¥4/1M output
-        const inputM = Math.round(selectedAmount)
-        const outputM = +(selectedAmount / 4).toFixed(1)
+        const inputStr = formatTokens(rounded)
+        const outputStr = formatTokens(rounded / 4)
         estimateEl.textContent = zh
-          ? `约可调用 DeepSeek-V4.1-Flash 高峰 ${inputM}M 输入 或 ${outputM}M 输出 tokens（闲时翻倍）`
-          : `≈ ${inputM}M input or ${outputM}M output tokens on DeepSeek-V4.1-Flash peak (2× off-peak)`
+          ? `约可调用 DeepSeek-V4.1-Flash 高峰 ${inputStr} 输入 或 ${outputStr} 输出 tokens（闲时翻倍）`
+          : `≈ ${inputStr} input or ${outputStr} output tokens on DeepSeek-V4.1-Flash peak (2× off-peak)`
       }
     }
   }
@@ -194,7 +201,8 @@ if (root) {
   }
 
   submitBtn?.addEventListener("click", async () => {
-    if (!Number.isFinite(selectedAmount) || selectedAmount < 1 || selectedAmount > 10000) return
+    const rounded = Math.round(selectedAmount * 100) / 100
+    if (!Number.isFinite(selectedAmount) || rounded < 0.01) return
     hideNotice()
     const methodText = selectedMethod === "wxpay" ? (zh ? "微信支付" : "WeChat Pay") : zh ? "支付宝" : "Alipay"
 
