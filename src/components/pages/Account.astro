@@ -1,8 +1,8 @@
 ---
-// Minimal ChatGPT-style GitHub-only sign-in / sign-up screen.
-// Compact, calm neutral palette, single-viewport centered card.
+// Standalone sign-in / sign-up screen (/account/sign-in, /account/sign-up).
+// Full-viewport calm neutral layout with Phone (SMS code / Password) + GitHub OAuth.
 import MarketingLayout from "../../layouts/MarketingLayout.astro"
-import MiaoMark from "../site/MiaoMark.astro"
+import AuthCard from "../account/AuthCard.astro"
 import { prefixFor, type Locale } from "../../i18n/routes"
 
 interface Props {
@@ -23,65 +23,15 @@ const title = zh
     : "Sign up — miao"
 
 const description = zh
-  ? "使用 GitHub 账号登录，直接进入账号管理页面。"
-  : "Continue with GitHub to enter your account page."
-
-const heading = zh
-  ? signIn
-    ? "欢迎回来"
-    : "创建账号"
-  : signIn
-    ? "Welcome back"
-    : "Create your account"
-
-const subtitle = zh
-  ? "当前仅支持 GitHub 登录，授权完成后直接进入账号页面"
-  : "Continue with GitHub to access your account."
-
-const buttonLabel = zh
-  ? signIn
-    ? "使用 GitHub 登录"
-    : "使用 GitHub 注册"
-  : signIn
-    ? "Continue with GitHub"
-    : "Sign up with GitHub"
+  ? "使用手机号验证码、手机号密码或 GitHub 账号登录，直接进入账号管理页面。"
+  : "Continue with phone code, password, or GitHub to access your account page."
 
 const portalHref = `${prefix}/account/`
-const switchHref = `${prefix}/account/${signIn ? "sign-up" : "sign-in"}`
 ---
 
-<MarketingLayout lang={lang} title={title} description={description} card="home" noindex>
+<MarketingLayout lang={lang} title={title} description={description} card="home" noindex hideFooter>
   <section class="auth-stage" data-account-auth data-lang={lang} data-portal-href={portalHref}>
-    <div class="auth-box">
-      <div class="auth-mark" aria-hidden="true">
-        <MiaoMark size={44} />
-      </div>
-
-      <h1 class="auth-title">{heading}</h1>
-      <p class="auth-sub">{subtitle}</p>
-
-      <button class="github-btn" type="button" data-github-signin>
-        <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-          ></path>
-        </svg>
-        <span data-github-label>{buttonLabel}</span>
-      </button>
-
-      <p class="auth-error" data-auth-error hidden></p>
-
-      <div class="auth-links">
-        <a href={`${portalHref}?demo=1`}>
-          {zh ? "预览账号页面 →" : "Preview account page →"}
-        </a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a href={switchHref}>
-          {zh ? (signIn ? "没有账号？注册" : "已有账号？登录") : signIn ? "Sign up" : "Log in"}
-        </a>
-      </div>
-    </div>
+    <AuthCard lang={lang} mode={mode} />
   </section>
 
   <script src="../../scripts/account-portal.ts"></script>
@@ -89,101 +39,9 @@ const switchHref = `${prefix}/account/${signIn ? "sign-up" : "sign-in"}`
 
 <style>
   .auth-stage {
-    min-height: calc(100svh - 160px);
+    min-height: calc(100svh - 72px);
     display: grid;
     place-items: center;
-    padding: 32px 20px;
-  }
-
-  .auth-box {
-    width: 100%;
-    max-width: 360px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .auth-mark {
-    margin-bottom: 16px;
-  }
-
-  .auth-title {
-    margin: 0 0 8px;
-    font-family: var(--font-sans);
-    font-size: 1.6rem;
-    font-weight: 650;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: var(--fg);
-  }
-
-  .auth-sub {
-    margin: 0 0 24px;
-    color: var(--fg-muted);
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-
-  .github-btn {
-    width: 100%;
-    height: 44px;
-    padding: 0 20px;
-    border-radius: 999px;
-    border: 1px solid var(--fg);
-    background: var(--fg);
-    color: var(--bg);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-family: var(--font-sans);
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 150ms ease;
-  }
-
-  .github-btn:hover {
-    opacity: 0.86;
-  }
-
-  .github-btn:disabled {
-    opacity: 0.55;
-    cursor: wait;
-  }
-
-  .auth-error {
-    margin: 12px 0 0;
-    color: #b91c1c;
-    font-size: 0.82rem;
-    line-height: 1.5;
-  }
-
-  .auth-error[hidden] {
-    display: none;
-  }
-
-  .auth-links {
-    margin-top: 18px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.84rem;
-    color: var(--fg-muted);
-  }
-
-  .auth-links a {
-    color: var(--fg-muted);
-    text-decoration: none;
-    transition: color 140ms ease;
-  }
-
-  .auth-links a:hover {
-    color: var(--fg);
-  }
-
-  .sep {
-    color: var(--border-strong);
+    padding: 36px 24px 56px;
   }
 </style>
