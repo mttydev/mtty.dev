@@ -123,9 +123,9 @@ const description = zh
             <div class="kpi-grid">
               <div class="kpi">
                 <span class="kpi-label">{zh ? "本月已用额度" : "Monthly Usage"}</span>
-                <strong class="kpi-value">$6.80 <span>/ $20</span></strong>
+                <strong class="kpi-value" data-quota-kpi>$6.80 <span>/ $20</span></strong>
                 <div class="kpi-foot">
-                  <span>{zh ? "已用 34%" : "34% used"}</span>
+                  <span data-quota-pct>{zh ? "已用 34%" : "34% used"}</span>
                   <button type="button" class="kpi-link" data-jump-tab="keys">{zh ? "明细 →" : "Details →"}</button>
                 </div>
               </div>
@@ -179,8 +179,8 @@ const description = zh
                   </div>
                   <p>{zh ? "命令行用户直接执行下方命令：" : "For terminal users, run:"}</p>
                   <div class="cmd-line">
-                    <code>miao remote login</code>
-                    <button type="button" class="btn-ghost compact" data-copy-text="miao remote login">{zh ? "复制" : "Copy"}</button>
+                    <code data-login-cmd>miao remote login</code>
+                    <button type="button" class="btn-ghost compact" data-copy-text="__LOGIN_CMD__">{zh ? "复制" : "Copy"}</button>
                   </div>
                 </div>
               </div>
@@ -202,8 +202,8 @@ const description = zh
                 <h3>{zh ? "绑定新电脑" : "Add a Computer"}</h3>
               </div>
               <div class="cmd-line">
-                <code>miao remote login</code>
-                <button type="button" class="btn-ghost compact" data-copy-text="miao remote login">{zh ? "复制命令" : "Copy"}</button>
+                <code data-login-cmd>miao remote login</code>
+                <button type="button" class="btn-ghost compact" data-copy-text="__LOGIN_CMD__">{zh ? "复制命令" : "Copy"}</button>
               </div>
               <p class="card-desc">
                 {zh ? "电脑桌面版直接点 GitHub 登录即可；无界面服务器在终端粘贴上方命令回车完成授权。" : "Sign in with GitHub on Desktop, or run the command above on headless servers."}
@@ -222,11 +222,13 @@ const description = zh
               </div>
               <div class="quota-bar">
                 <div class="quota-top">
-                  <strong>$6.80 <span>/ $20.00</span></strong>
-                  <span class="tag">{zh ? "已用 34%" : "34%"}</span>
+                  <strong data-quota-detail>$6.80 <span>/ $20.00</span></strong>
+                  <span class="tag" data-quota-tag>{zh ? "已用 34%" : "34%"}</span>
                 </div>
-                <div class="meter"><div class="meter-fill" style="width: 34%"></div></div>
+                <div class="meter"><div class="meter-fill" data-quota-fill style="width: 34%"></div></div>
                 <p class="card-desc">
+                  <span data-billing-note>{zh ? "美元计费" : "Billed in USD"}</span>
+                  {" · "}
                   {zh ? "第三方工具接口地址：" : "Base URL: "}
                   <code data-api-endpoint>https://my.mtty.dev/v1</code>
                   <button type="button" class="inline-copy" data-copy-text="__ENDPOINT__">{zh ? "复制" : "Copy"}</button>
