@@ -76,9 +76,9 @@ const columns = [
 <footer class="site-footer">
   <div class="inner">
     <div class="sign">
-      <a class="mark" href={prefix || "/"} aria-label="mtty.dev">
+      <a class="mark" href={prefix || "/"} aria-label="mtty.dev" data-footer-brand>
         <MiaoMark size={52} tone="dark" />
-        <span>mtty<span class="tld">.dev</span></span>
+        <span data-footer-brand-text>mtty<span class="tld">.dev</span></span>
       </a>
     </div>
     {
@@ -117,7 +117,7 @@ const columns = [
   </div>
   <div class="inner">
     <div class="baseline">
-      <span>© {year} mtty.dev</span>
+      <span data-footer-copy>© {year} mtty.dev</span>
       <span>miao · MIT &nbsp;/&nbsp; mtty · Apache-2.0</span>
     </div>
   </div>

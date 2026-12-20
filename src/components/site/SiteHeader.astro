@@ -21,7 +21,7 @@ const here = Astro.url.pathname.replace(/\/+$/, "") || "/"
 const isCurrent = (href: string) => here === href.replace(/\/+$/, "")
 
 const alternate = alternateFor(lang, Astro.url.pathname)
-const account = `${prefix}/account/sign-in`
+const account = `${prefix}/account`
 ---
 
 <header class="site-header">
@@ -40,11 +40,11 @@ const account = `${prefix}/account/sign-in`
       }
     </nav>
 
-    <a class="brand" href={prefix || "/"} aria-label="mtty.dev">
+    <a class="brand" href={prefix || "/"} aria-label="mtty.dev" data-site-brand-link>
       <span class="brand-mark">
         <MiaoMark size={40} />
       </span>
-      <span class="wordmark">MTTY<em>.DEV</em></span>
+      <span class="wordmark" data-site-wordmark>MTTY<em>.DEV</em></span>
     </a>
 
     <div class="tools">
@@ -106,7 +106,12 @@ const account = `${prefix}/account/sign-in`
           >
             <span class="region-opt-head">
               <b>{lang === "en" ? "Global" : "国际版"}</b>
-              <span class="region-badge active">{lang === "en" ? "Active" : "当前"}</span>
+              <span
+                class="region-badge active"
+                data-region-badge="global"
+                data-active-text={lang === "en" ? "Active" : "当前"}
+                data-idle-text={lang === "en" ? "Global" : "国际节点"}
+              >{lang === "en" ? "Active" : "当前"}</span>
             </span>
             <span class="region-opt-sub">mtty.dev</span>
           </button>
@@ -120,19 +125,17 @@ const account = `${prefix}/account/sign-in`
           >
             <span class="region-opt-head">
               <b>{lang === "en" ? "China Mainland" : "国内版"}</b>
-              <span class="region-badge">{lang === "en" ? "ICP pending" : "备案中"}</span>
+              <span
+                class="region-badge"
+                data-region-badge="cn"
+                data-active-text={lang === "en" ? "Active" : "当前"}
+                data-idle-text={lang === "en" ? "Direct" : "国内直连"}
+              >{lang === "en" ? "Direct" : "国内直连"}</span>
             </span>
             <span class="region-opt-sub">
-              {lang === "en" ? "Mirror domain coming soon" : "国内加速节点 · 域名备案完成后开放"}
+              {lang === "en" ? "miao.biz · China Mainland node" : "miao.biz · 国内加速直连节点"}
             </span>
           </button>
-          <p class="region-note" hidden data-region-note>
-            {
-              lang === "en"
-                ? "China Mainland domain ICP filing is in progress. Showing layout preview."
-                : "国内版域名正在备案中，当前为排版样板预览，备案完成后将自动切至国内节点。"
-            }
-          </p>
         </div>
       </div>
       <a
@@ -145,7 +148,7 @@ const account = `${prefix}/account/sign-in`
           <circle cx="12" cy="7.5" r="4.25" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
           <path d="M4 21c.9-4.2 4.1-6.75 8-6.75s7.1 2.55 8 6.75" fill="none" stroke="currentColor" stroke-width="1.4"></path>
         </svg>
-        <span class="account-label">{lang === "en" ? "Sign in" : "登录"}</span>
+        <span class="account-label">{lang === "en" ? "Account" : "账号"}</span>
       </a>
       <button
         class="theme"
