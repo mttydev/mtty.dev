@@ -173,7 +173,7 @@ function defaultState(): PortalState {
       },
     ],
     prefs: {
-      defaultModel: "deepseek-v4-1-flash",
+      defaultModel: "deepseek-v4-1-flash-261214",
       reasoningEffort: "medium",
     },
   }
