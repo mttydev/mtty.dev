@@ -150,8 +150,8 @@ if (root) {
         const inputStr = formatTokens(rounded)
         const outputStr = formatTokens(rounded / 4)
         estimateEl.textContent = zh
-          ? `约可调用 DeepSeek-V4.1-Flash 高峰 ${inputStr} 输入 或 ${outputStr} 输出 tokens（闲时翻倍）`
-          : `≈ ${inputStr} input or ${outputStr} output tokens on DeepSeek-V4.1-Flash peak (2× off-peak)`
+          ? `约可调用 DeepSeek-V4.1-Flash (1214) 高峰 ${inputStr} 输入 或 ${outputStr} 输出 tokens（闲时翻倍）`
+          : `≈ ${inputStr} input or ${outputStr} output tokens on DeepSeek-V4.1-Flash (1214) peak (2× off-peak)`
       }
     }
   }
