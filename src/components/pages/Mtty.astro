@@ -231,12 +231,12 @@ const copy = {
     screensH: "实景",
     screenOpen: "原图 ↗",
     screens: [
-      ["/shots/mtty-states.mp4", "代理实时状态", "标签徽章实时追踪工作\u2002等待与出错状态"],
-      ["/shots/mtty-editor.mp4", "编辑与实时预览", "同窗实时预览 Markdown\u2002Mermaid 与表格"],
-      ["/shots/mtty-review.mp4", "行内改动审阅", "行内审阅可撤销 diff\u2002命令面板一键接受"],
-      ["/shots/mtty-palette.mp4", "命令面板", "一个入口直达终端\u2002编辑器\u2002主机与代理"],
-      ["/shots/mtty-panels.mp4", "主机库与提示框", "快速切换 SSH 主机库与多行排队提示框"],
-      ["/shots/mtty-splits.mp4", "递归分屏工作区", "自由分屏\u2002代码 diff\u2002测试与服务日志并排"],
+      ["/shots/zh/mtty-states.mp4", "代理实时状态", "标签徽章实时追踪工作\u2002等待与出错状态"],
+      ["/shots/zh/mtty-editor.mp4", "编辑与实时预览", "同窗实时预览 Markdown\u2002Mermaid 与表格"],
+      ["/shots/zh/mtty-review.mp4", "行内改动审阅", "行内审阅可撤销 diff\u2002命令面板一键接受"],
+      ["/shots/zh/mtty-palette.mp4", "命令面板", "一个入口直达终端\u2002编辑器\u2002主机与代理"],
+      ["/shots/zh/mtty-panels.mp4", "主机库与提示框", "快速切换 SSH 主机库与多行排队提示框"],
+      ["/shots/zh/mtty-splits.mp4", "递归分屏工作区", "自由分屏\u2002代码 diff\u2002测试与服务日志并排"],
     ],
     agentLabel: "代理状态",
     agentH: "它知道每个窗格里的代理在做什么",
@@ -300,7 +300,7 @@ const copy = {
   <section id="mtty-preview" class="wrap chapter showcase" data-slide data-slide-label={copy.cap} data-reveal>
     <div class="showcase-media">
       <ProductMedia
-        src="/shots/miao-mtty-session.mp4"
+        src={lang === "zh" ? "/shots/zh/miao-mtty-session.mp4" : "/shots/miao-mtty-session.mp4"}
         alt={copy.shot}
         eager
         gif

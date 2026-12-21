@@ -204,12 +204,12 @@ const copy = {
     screensH: "终端内运行",
     screenOpen: "原图 ↗",
     screens: [
-      ["/shots/miao-session.mp4", "代码编辑与 diff", "行内展示改动 diff\u2002实时记录用量与上下文占比"],
-      ["/shots/miao-providers.mp4", "多模型与账号", "终端内直接切换供应商\u2002模型与已存密钥账号"],
-      ["/shots/miao-web.mp4", "文档与待办", "同会话写发布说明\u2002更新待办并设好定时唤醒"],
-      ["/shots/miao-mini.mp4", "命令面板与会话", "打开命令面板与会话列表\u2002随时跳转历史对话"],
-      ["/shots/miao-permission.mp4", "改动前人工确认", "开启 --ask 后先审阅改动\u2002确认批准后再写入"],
-      ["/shots/miao-mtty-session.mp4", "原生融入 mtty", "与 mtty 多会话状态栏和用量侧栏无缝配合运行"],
+      ["/shots/zh/miao-session.mp4", "代码编辑与 diff", "行内展示改动 diff\u2002实时记录用量与上下文占比"],
+      ["/shots/zh/miao-providers.mp4", "多模型与账号", "终端内直接切换供应商\u2002模型与已存密钥账号"],
+      ["/shots/zh/miao-web.mp4", "文档与待办", "同会话写发布说明\u2002更新待办并设好定时唤醒"],
+      ["/shots/zh/miao-mini.mp4", "命令面板与会话", "打开命令面板与会话列表\u2002随时跳转历史对话"],
+      ["/shots/zh/miao-permission.mp4", "改动前人工确认", "开启 --ask 后先审阅改动\u2002确认批准后再写入"],
+      ["/shots/zh/miao-mtty-session.mp4", "原生融入 mtty", "与 mtty 多会话状态栏和用量侧栏无缝配合运行"],
     ],
     loopLabel: "续跑",
     loopH: "长任务",
@@ -291,7 +291,7 @@ const copy = {
   <section id="miao-preview" class="wrap chapter showcase" data-slide data-slide-label={copy.cap} data-reveal>
     <div class="showcase-media">
       <ProductMedia
-        src="/shots/miao-session.mp4"
+        src={lang === "zh" ? "/shots/zh/miao-session.mp4" : "/shots/miao-session.mp4"}
         alt={copy.shot}
         eager
         gif

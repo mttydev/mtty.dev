@@ -34,5 +34,5 @@ for (const [src, asset] of Object.entries(manifest)) {
   if (data.length > 250_000 || width > 1280 || seconds > 20) throw new Error(`${src}: demo budget exceeded`)
   if (!(video.poster in manifest)) throw new Error(`${src}: missing poster`)
 }
-if (bytes > 4_000_000) throw new Error(`Product media exceed the 4 MB total budget: ${bytes}`)
+if (bytes > 8_000_000) throw new Error(`Product media exceed the 8 MB bilingual total budget: ${bytes}`)
 console.log(`Verified ${Object.keys(manifest).length} assets + responsive stills: ${(bytes / 1_000_000).toFixed(2)} MB`)
