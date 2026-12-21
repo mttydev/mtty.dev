@@ -105,12 +105,12 @@ const copy = {
     selectionLabel: "精选",
     selectionH: "能做什么",
     tiles: [
-      ["/shots/miao-session.mp4", "编码", "读仓库\u2002改代码\u2002跑检查\u2002给出 diff", "miao"],
-      ["/shots/miao-providers.mp4", "你的模型", "模型任选\u2002token 与费用逐轮记录", "miao"],
-      ["/shots/miao-web.mp4", "不止编码", "调研\u2002读图\u2002写文档\u2002跑长任务\u2002按计划醒来", "miao"],
-      ["/shots/mtty-states.mp4", "mtty", "Rust 终端与多会话\u2002知道代理何时需要你", "mtty"],
-      ["/shots/mtty-editor.mp4", "编辑与预览", "同窗实时预览 Markdown\u2002Mermaid 与表格", "mtty"],
-      ["/shots/mtty-palette.mp4", "命令与工作台", "命令面板直达终端\u2002编辑器\u2002主机库与代理", "mtty"],
+      ["/shots/zh/miao-session.mp4", "编码", "读仓库\u2002改代码\u2002跑检查\u2002给出 diff", "miao"],
+      ["/shots/zh/miao-providers.mp4", "你的模型", "模型任选\u2002token 与费用逐轮记录", "miao"],
+      ["/shots/zh/miao-web.mp4", "不止编码", "调研\u2002读图\u2002写文档\u2002跑长任务\u2002按计划醒来", "miao"],
+      ["/shots/zh/mtty-states.mp4", "mtty", "Rust 终端与多会话\u2002知道代理何时需要你", "mtty"],
+      ["/shots/zh/mtty-editor.mp4", "编辑与预览", "同窗实时预览 Markdown\u2002Mermaid 与表格", "mtty"],
+      ["/shots/zh/mtty-palette.mp4", "命令与工作台", "命令面板直达终端\u2002编辑器\u2002主机库与代理", "mtty"],
     ],
     tileMore: "了解更多",
     beyondLabel: "代码之外",
@@ -171,7 +171,7 @@ const copy = {
   <section id="showcase" class="wrap chapter showcase" data-slide data-slide-label={copy.campaignCaption} data-reveal>
     <div class="showcase-media">
       <ProductMedia
-        src="/shots/miao-mtty-session.mp4"
+        src={lang === "zh" ? "/shots/zh/miao-mtty-session.mp4" : "/shots/miao-mtty-session.mp4"}
         alt={copy.campaignAlt}
         eager
         gif

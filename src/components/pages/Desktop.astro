@@ -242,32 +242,32 @@ const copy = {
     screenOpen: "原图 ↗",
     screens: [
       [
-        "/shots/desktop-studio.mp4",
+        "/shots/zh/desktop-studio.mp4",
         "执行流、审批与用量计费",
         "折叠思考与工具操作组\u2002行内一键权限审批\u2002实时追踪步骤进度并查看 API 余额与 24 小时计费",
       ],
       [
-        "/shots/desktop-diff.mp4",
+        "/shots/zh/desktop-diff.mp4",
         "Git 工作流、Diff 与隔离工作树",
         "审阅 Unified Diff\u2002一键提交 / 推送 / 创建 PR 与打开 VS Code\u2002顶栏直切 Git Worktrees",
       ],
       [
-        "/shots/desktop-terminal.mp4",
+        "/shots/zh/desktop-terminal.mp4",
         "快捷命令、后台任务与检查点回退",
         "点击芯片快跑测试\u2002一键停止后台任务\u2002任意轮次可预览文件变动并安全回退或撤销回退",
       ],
       [
-        "/shots/desktop-palette.mp4",
+        "/shots/zh/desktop-palette.mp4",
         "模型历史、推理深度与命令面板",
         "记住历史常用模型\u2002输入框直切推理深度\u2002Ctrl+K 全局命令面板一键直达各项操作",
       ],
       [
-        "/shots/desktop-slash.mp4",
+        "/shots/zh/desktop-slash.mp4",
         "运行中插话、排队与斜杠命令",
         "执行中无需中断即可插话或排队\u2002支持编辑与取消待发消息\u2002自动补全 /new /fork /plan /build",
       ],
       [
-        "/shots/desktop-light.mp4",
+        "/shots/zh/desktop-light.mp4",
         "明暗主题、双语界面与设置",
         "一键切换黑白橙浅色与深色模式\u2002中英双语即时生效\u2002内置设置与版本更新检查",
       ],
@@ -372,7 +372,7 @@ const copy = {
   <section id="desktop-preview" class="wrap chapter showcase" data-slide data-slide-label={copy.cap} data-reveal>
     <div class="showcase-media">
       <ProductMedia
-        src="/shots/desktop-studio.mp4"
+        src={lang === "zh" ? "/shots/zh/desktop-studio.mp4" : "/shots/desktop-studio.mp4"}
         alt={copy.shot}
         eager
         gif

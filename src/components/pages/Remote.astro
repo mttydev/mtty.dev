@@ -231,32 +231,32 @@ const copy = {
     screenOpen: "原图 ↗",
     screens: [
       [
-        "/shots/remote-live.mp4",
+        "/shots/zh/remote-live.mp4",
         "实时加密同步",
         "手机发指令\u2002电脑端改代码跑测试\u2002行内 diff 与结果秒级回传",
       ],
       [
-        "/shots/remote-agents.mp4",
+        "/shots/zh/remote-agents.mp4",
         "多代理与模型切换",
         "自动识别 mtty\u2002miao\u2002agy\u2002Claude Code 与 Codex\u2002随时切换模型与推理档位",
       ],
       [
-        "/shots/remote-workspace.mp4",
+        "/shots/zh/remote-workspace.mp4",
         "远程目录与标签管理",
         "类 Apple 文件方式浏览盘符与隐藏目录\u2002远程新建或一键关闭 mtty 标签页",
       ],
       [
-        "/shots/remote-approval.mp4",
+        "/shots/zh/remote-approval.mp4",
         "提问与信任弹窗确认",
         "终端信任目录提示与多选提问自动弹出原生卡片\u2002手机点选即放行",
       ],
       [
-        "/shots/remote-usage.mp4",
+        "/shots/zh/remote-usage.mp4",
         "额度卡片与中途插话",
         "发送 /usage 弹出蓝色进度条卡片\u2002任务中支持立即插话\u2002排队或一键停止",
       ],
       [
-        "/shots/remote-files.mp4",
+        "/shots/zh/remote-files.mp4",
         "语音与 2GB 文件直传",
         "语音转文字下指令\u2002照片\u2002视频与最大 2GB 文件局域网高速直传电脑",
       ],
@@ -359,7 +359,7 @@ const copy = {
   <section id="remote-preview" class="wrap chapter showcase" data-slide data-slide-label={copy.cap} data-reveal>
     <div class="showcase-media">
       <ProductMedia
-        src="/shots/remote-live.mp4"
+        src={lang === "zh" ? "/shots/zh/remote-live.mp4" : "/shots/remote-live.mp4"}
         alt={copy.shot}
         eager
         gif
