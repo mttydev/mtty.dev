@@ -64,19 +64,7 @@ const description = zh
         <div class="block">
           <span class="block-label">{zh ? "支付方式" : "Payment method"}</span>
           <div class="method-grid" role="radiogroup" aria-label={zh ? "选择支付方式" : "Payment method"}>
-            <button type="button" class="method-card is-active" role="radio" aria-checked="true" data-pay-method="wxpay">
-              <span class="method-icon wx" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M9.5 4C5.36 4 2 6.84 2 10.35c0 2 1.09 3.78 2.8 4.94l-.7 2.13 2.48-1.24c.9.25 1.88.4 2.92.4.3 0 .6-.02.89-.05-.19-.55-.29-1.13-.29-1.73 0-3.2 3.01-5.8 6.72-5.8.23 0 .45.01.67.03C16.84 6.13 13.5 4 9.5 4Zm-2.5 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm4.82 1.25c-3.22 0-5.82 2.16-5.82 4.82 0 2.67 2.6 4.83 5.82 4.83.68 0 1.34-.1 1.95-.28l1.9.95-.53-1.64c1.24-.9 2.04-2.29 2.04-3.86 0-2.66-2.6-4.82-5.82-4.82h.46Zm-2.02 3.85a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7Zm3.8 0a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7Z" />
-                </svg>
-              </span>
-              <span class="method-text">
-                <strong>{zh ? "微信支付" : "WeChat Pay"}</strong>
-                <span>{zh ? "跳转 / 扫码支付" : "Instant checkout"}</span>
-              </span>
-            </button>
-
-            <button type="button" class="method-card" role="radio" aria-checked="false" data-pay-method="alipay">
+            <button type="button" class="method-card is-active" role="radio" aria-checked="true" data-pay-method="alipay">
               <span class="method-icon ali" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="currentColor" opacity="0.14" />
@@ -85,7 +73,19 @@ const description = zh
               </span>
               <span class="method-text">
                 <strong>{zh ? "支付宝" : "Alipay"}</strong>
-                <span>{zh ? "跳转 / 扫码支付" : "Instant checkout"}</span>
+                <span>{zh ? "官方直连 · 实时到账" : "Official · Instant"}</span>
+              </span>
+            </button>
+
+            <button type="button" class="method-card" role="radio" aria-checked="false" data-pay-method="wxpay">
+              <span class="method-icon wx" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M9.5 4C5.36 4 2 6.84 2 10.35c0 2 1.09 3.78 2.8 4.94l-.7 2.13 2.48-1.24c.9.25 1.88.4 2.92.4.3 0 .6-.02.89-.05-.19-.55-.29-1.13-.29-1.73 0-3.2 3.01-5.8 6.72-5.8.23 0 .45.01.67.03C16.84 6.13 13.5 4 9.5 4Zm-2.5 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm4.82 1.25c-3.22 0-5.82 2.16-5.82 4.82 0 2.67 2.6 4.83 5.82 4.83.68 0 1.34-.1 1.95-.28l1.9.95-.53-1.64c1.24-.9 2.04-2.29 2.04-3.86 0-2.66-2.6-4.82-5.82-4.82h.46Zm-2.02 3.85a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7Zm3.8 0a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7Z" />
+                </svg>
+              </span>
+              <span class="method-text">
+                <strong>{zh ? "微信支付" : "WeChat Pay"}</strong>
+                <span>{zh ? "商户接入中" : "Coming soon"}</span>
               </span>
             </button>
           </div>
@@ -111,7 +111,7 @@ const description = zh
           </ul>
 
           <button type="button" class="pay-btn" data-pay-submit>
-            {zh ? "前往微信支付 ¥50.00" : "Pay with WeChat Pay ¥50.00"}
+            {zh ? "前往支付宝支付 ¥50.00" : "Pay with Alipay ¥50.00"}
           </button>
 
           <p class="pay-notice" data-pay-notice hidden></p>
@@ -446,6 +446,11 @@ const description = zh
   .pay-notice.is-error {
     border-color: rgb(185 28 28 / 0.4);
     color: #b91c1c;
+  }
+
+  .pay-notice.is-success {
+    border-color: rgb(22 163 74 / 0.45);
+    color: #15803d;
   }
 
   .pay-notice[hidden] {
