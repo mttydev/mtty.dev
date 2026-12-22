@@ -80,10 +80,11 @@ if (root) {
   }
 
   let selectedAmount = 50
-  let selectedMethod: "wxpay" | "alipay" = "wxpay"
+  let selectedMethod: "wxpay" | "alipay" = "alipay"
   let livePackages: TopupPackageDto[] = []
   let liveChannels: PaymentChannelDto[] = []
   let walletSignedIn = false
+  let alipayDirectEnabled = false
 
   let toastTimer: number | undefined
   const showToast = (msg: string) => {
@@ -96,10 +97,11 @@ if (root) {
     }, 3000)
   }
 
-  const showNotice = (msg: string, isError = false) => {
+  const showNotice = (msg: string, tone: "info" | "error" | "success" = "info") => {
     if (!noticeEl) return
     noticeEl.textContent = msg
-    noticeEl.classList.toggle("is-error", isError)
+    noticeEl.classList.toggle("is-error", tone === "error")
+    noticeEl.classList.toggle("is-success", tone === "success")
     noticeEl.hidden = false
   }
 
@@ -189,12 +191,21 @@ if (root) {
     }
   }
 
+  const authHeaders = (json = false): Record<string, string> => {
+    const headers: Record<string, string> = {}
+    if (json) headers["Content-Type"] = "application/json"
+    const hubToken = getHubToken()
+    if (hubToken) headers.Authorization = `Bearer ${hubToken}`
+    return headers
+  }
+
   const ensureWalletReady = async (): Promise<boolean> => {
     if (!isCnHost) return false
     const loadTopupMeta = async (): Promise<boolean> => {
-      const [pRes, cRes] = await Promise.all([
+      const [pRes, cRes, aRes] = await Promise.all([
         fetch("/portal/api/topup/packages", { credentials: "include" }),
         fetch("/portal/api/topup/channels", { credentials: "include" }),
+        fetch("/portal/api/alipay/status", { credentials: "include" }),
       ])
       if (pRes.ok) {
         walletSignedIn = true
@@ -204,6 +215,10 @@ if (root) {
       if (cRes.ok) {
         const chs = (await cRes.json()) as PaymentChannelDto[]
         liveChannels = chs.filter((c) => c.enabled)
+      }
+      if (aRes.ok) {
+        const status = (await aRes.json()) as { enabled?: boolean }
+        alipayDirectEnabled = Boolean(status.enabled)
       }
       return walletSignedIn
     }
@@ -224,9 +239,55 @@ if (root) {
     }
   }
 
+  const handleAlipayReturn = async () => {
+    if (!isCnHost) return
+    const params = new URLSearchParams(window.location.search)
+    const orderId = params.get("out_trade_no")?.trim()
+    if (params.get("alipay_return") !== "1" || !orderId) return
+
+    // Remove query parameters from URL without reloading
+    const cleanUrl = `${window.location.pathname}${window.location.hash}`
+    window.history.replaceState(null, "", cleanUrl)
+
+    showNotice(zh ? "正在向支付宝确认付款结果，请稍候…" : "Confirming Alipay payment…")
+    await ensureWalletReady()
+
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      try {
+        const res = await fetch("/portal/api/alipay/confirm", {
+          method: "POST",
+          credentials: "include",
+          headers: authHeaders(true),
+          body: JSON.stringify({ orderId }),
+        })
+        if (res.ok) {
+          const data = (await res.json()) as { status?: string; amount?: string }
+          if (data.status === "paid") {
+            const amt = data.amount ? `¥${data.amount}` : ""
+            const msg = zh
+              ? `充值成功！${amt} 已实时入账到你的 miao 钱包，可返回账号页面查看最新余额。`
+              : `Top-up succeeded! ${amt} has been credited to your miao wallet.`
+            showNotice(msg, "success")
+            showToast(zh ? `充值成功 ${amt}` : `Credited ${amt}`)
+            return
+          }
+        }
+      } catch {
+        // retry shortly
+      }
+      await new Promise((resolve) => window.setTimeout(resolve, 1500))
+    }
+
+    showNotice(
+      zh
+        ? "支付结果正在异步同步中，如已扣款通常会在几秒内自动入账，请稍后刷新账号页面查看余额。"
+        : "Payment confirmation is syncing asynchronously. Check your account balance in a few seconds.",
+    )
+  }
+
   // Auto-provision & hydrate wallet packages/channels immediately on miao.biz
   if (isCnHost) {
-    void ensureWalletReady()
+    void ensureWalletReady().then(() => handleAlipayReturn())
   }
 
   submitBtn?.addEventListener("click", async () => {
@@ -256,6 +317,35 @@ if (root) {
       return
     }
 
+    // Official Alipay PC Web Pay (direct integration supporting any amount >= ¥0.01)
+    if (selectedMethod === "alipay" && alipayDirectEnabled) {
+      const originalText = submitBtn.textContent ?? ""
+      submitBtn.disabled = true
+      submitBtn.textContent = zh ? "正在跳转支付宝收银台…" : "Redirecting to Alipay…"
+      try {
+        const createRes = await fetch("/portal/api/alipay/create", {
+          method: "POST",
+          credentials: "include",
+          headers: authHeaders(true),
+          body: JSON.stringify({ amount: rounded.toFixed(2), lang: zh ? "zh" : "en" }),
+        })
+        if (!createRes.ok) {
+          const err = (await createRes.json().catch(() => ({}))) as { error?: string; detail?: string }
+          throw new Error(err.detail || err.error || (zh ? "创建支付宝订单失败" : "Failed to create Alipay order"))
+        }
+        const data = (await createRes.json()) as { pay?: TopupPayDto }
+        if (!data.pay) {
+          throw new Error(zh ? "未获取到支付宝收银台参数" : "Missing Alipay checkout payload")
+        }
+        submitTopupPayment(data.pay)
+      } catch (e) {
+        showNotice(e instanceof Error ? e.message : zh ? "发起支付宝支付失败，请重试" : "Alipay checkout failed", "error")
+        submitBtn.disabled = false
+        submitBtn.textContent = originalText
+      }
+      return
+    }
+
     // Match an enabled payment channel supporting wxpay/alipay (or any non-manual channel)
     const channel =
       liveChannels.find(
@@ -268,8 +358,12 @@ if (root) {
     if (!channel) {
       showNotice(
         zh
-          ? `已选 ${methodText} ¥${formatAmount(selectedAmount)}。当前后台尚未绑定微信/支付宝商户收款通道，请先在 my.miao.biz → 支付通道 中配置商户密钥，或直接使用下方兑换码入账。`
-          : `Selected ${methodText} ¥${formatAmount(selectedAmount)}. No online payment channel is configured in my.miao.biz yet — configure a merchant channel or redeem a voucher below.`,
+          ? selectedMethod === "wxpay"
+            ? `微信支付商户正在接入中，当前请先选择「支付宝」完成实时充值（支持任意金额，最低 ¥0.01）。`
+            : `已选 ${methodText} ¥${formatAmount(selectedAmount)}。当前后台尚未绑定商户收款通道，请先完成配置或使用下方兑换码入账。`
+          : selectedMethod === "wxpay"
+            ? "WeChat Pay is being connected. Please select Alipay for instant top-up (min ¥0.01)."
+            : `Selected ${methodText} ¥${formatAmount(selectedAmount)}. No online payment channel is configured yet.`,
       )
       return
     }
@@ -310,7 +404,7 @@ if (root) {
       const pay = (await payRes.json()) as TopupPayDto
       submitTopupPayment(pay)
     } catch (e) {
-      showNotice(e instanceof Error ? e.message : zh ? "发起支付失败，请重试" : "Checkout failed", true)
+      showNotice(e instanceof Error ? e.message : zh ? "发起支付失败，请重试" : "Checkout failed", "error")
       submitBtn.disabled = false
       submitBtn.textContent = originalText
     }
@@ -337,7 +431,7 @@ if (root) {
       redeemForm.reset()
       showToast(zh ? "兑换成功，余额已入账" : "Voucher redeemed")
     } catch (e) {
-      showNotice(e instanceof Error ? e.message : zh ? "兑换失败" : "Redeem failed", true)
+      showNotice(e instanceof Error ? e.message : zh ? "兑换失败" : "Redeem failed", "error")
     }
   })
 
