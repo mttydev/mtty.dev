@@ -294,7 +294,7 @@ const description = zh
                     <tr>
                       <td>
                         <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "5 折" : "50% off"}</span>
-                        <span class="price-sub">{zh ? "默认推荐 · 高峰（工作日 09:00–12:00 / 14:00–18:00）" : "Default · Peak (Mon–Fri 09:00–12:00, 14:00–18:00)"}</span>
+                        <span class="price-sub">{zh ? "默认推荐 · 高峰时段（北京时间周一至周五 09:00–12:00、14:00–18:00）" : "Default · Peak (Mon–Fri 09:00–12:00, 14:00–18:00 UTC+8)"}</span>
                       </td>
                       <td><strong>¥0.04</strong></td>
                       <td><strong>¥1.00</strong> <s>¥2.00</s></td>
@@ -303,7 +303,7 @@ const description = zh
                     <tr>
                       <td>
                         <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "5 折" : "50% off"}</span>
-                        <span class="price-sub">{zh ? "默认推荐 · 闲时（夜间、周末及法定节假日）" : "Default · Off-peak (Nights, weekends & holidays)"}</span>
+                        <span class="price-sub">{zh ? "默认推荐 · 空闲时段（北京时间其余时段及周末全天）" : "Default · Off-peak (All other hours & weekends, UTC+8)"}</span>
                       </td>
                       <td><strong>¥0.02</strong></td>
                       <td><strong>¥0.50</strong> <s>¥1.00</s></td>
@@ -312,11 +312,11 @@ const description = zh
                     <tr>
                       <td>
                         <strong>DeepSeek-V4-Pro</strong> <span class="tag">{zh ? "5 折" : "50% off"}</span>
-                        <span class="price-sub">{zh ? "高峰 / 闲时（括号为闲时）" : "Peak / Off-peak in parens"}</span>
+                        <span class="price-sub">{zh ? "全天统一价（无峰谷区分）" : "Flat all-day rate (no peak/off-peak split)"}</span>
                       </td>
-                      <td><strong>¥0.30</strong> <span class="price-alt">(¥0.15)</span></td>
-                      <td><strong>¥4.50</strong> <s>¥9.00</s> <span class="price-alt">(¥2.25)</span></td>
-                      <td><strong>¥13.50</strong> <s>¥27.00</s> <span class="price-alt">(¥6.75)</span></td>
+                      <td><strong>¥0.30</strong></td>
+                      <td><strong>¥4.50</strong> <s>¥9.00</s></td>
+                      <td><strong>¥13.50</strong> <s>¥27.00</s></td>
                     </tr>
                     <tr>
                       <td>
@@ -332,8 +332,8 @@ const description = zh
               <p class="card-desc">
                 {
                   zh
-                    ? "按实际 token 消耗人民币结算，无月租、无最低消费；输入/输出享对应折扣，缓存命中统一按官网原价计费。"
-                    : "Pay per token in CNY with no monthly fee. Input/output carry the listed discount; cached input is billed at list price."
+                    ? "按实际 token 消耗人民币结算，无月租、无最低消费；输入/输出享对应折扣，缓存命中统一按官网原价计费。峰谷时段与火山引擎方舟一致（北京时间周一至周五 09:00–12:00、14:00–18:00 为高峰，其余时段及周末全天为空闲，不含法定节假日豁免）。"
+                    : "Pay per token in CNY with no monthly fee. Input/output carry the listed discount; cached input is billed at list price. Peak/off-peak windows match Volcengine Ark (Mon–Fri 09:00–12:00 and 14:00–18:00 UTC+8 peak; all other hours and weekends off-peak; no public-holiday exemption)."
                 }
               </p>
             </div>
