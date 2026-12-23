@@ -721,15 +721,31 @@ if (portalRoot) {
     } else if (state.billing.connected) {
       const usedVal = state.billing.used ?? 0
       const limitVal = state.billing.limit
-      if (limitVal !== null && limitVal > 0) {
-        const pct = Math.min(100, Math.round((usedVal / limitVal) * 100))
-        if (kpiQuota) kpiQuota.innerHTML = `${sym}${usedVal.toFixed(2)} <span>/ ${sym}${limitVal.toFixed(2)}</span>`
-        if (detailQuota) detailQuota.innerHTML = `${sym}${usedVal.toFixed(2)} <span>/ ${sym}${limitVal.toFixed(2)}</span>`
+      if (limitVal !== null && limitVal >= 0) {
+        const remaining = Math.max(0, limitVal - usedVal)
+        const pct = limitVal > 0 ? Math.min(100, Math.round((usedVal / limitVal) * 100)) : 0
+        setText("[data-quota-label]", zh ? "可用余额" : "Available Balance")
+        if (kpiQuota) kpiQuota.innerHTML = `${sym}${remaining.toFixed(2)} <span>/ ${sym}${limitVal.toFixed(2)}</span>`
+        if (detailQuota) {
+          detailQuota.innerHTML = zh
+            ? `可用 ${sym}${remaining.toFixed(2)} <span>（已用 ${sym}${usedVal.toFixed(2)} / 总额度 ${sym}${limitVal.toFixed(2)}）</span>`
+            : `${sym}${remaining.toFixed(2)} available <span>(${sym}${usedVal.toFixed(2)} / ${sym}${limitVal.toFixed(2)} used)</span>`
+        }
         if (meterWrap) meterWrap.hidden = false
         if (fillQuota) fillQuota.style.width = `${pct}%`
-        setText("[data-quota-pct]", zh ? `已用 ${pct}%` : `${pct}% used`)
-        setText("[data-quota-tag]", zh ? `已用 ${pct}%` : `${pct}%`)
+        setText(
+          "[data-quota-pct]",
+          limitVal <= 0
+            ? zh
+              ? "余额不足，请先充值"
+              : "Top up to start"
+            : zh
+              ? `已用 ${sym}${usedVal.toFixed(2)}（${pct}%）`
+              : `${sym}${usedVal.toFixed(2)} used (${pct}%)`,
+        )
+        setText("[data-quota-tag]", zh ? `已用 ${pct}%` : `${pct}% used`)
       } else {
+        setText("[data-quota-label]", zh ? "本月用量" : "Monthly Usage")
         if (kpiQuota) kpiQuota.innerHTML = `${sym}${usedVal.toFixed(2)}`
         if (detailQuota) detailQuota.innerHTML = `${sym}${usedVal.toFixed(2)}`
         if (meterWrap) meterWrap.hidden = true
@@ -871,9 +887,24 @@ if (portalRoot) {
       }
       let limitNum: number | null = null
       if (quotaRes.ok) {
-        const windows = (await quotaRes.json()) as Array<{ limit?: string }>
-        const first = windows.find((w) => Number(w.limit) > 0)
-        if (first) limitNum = Number(first.limit)
+        const windows = (await quotaRes.json()) as Array<{
+          windowKey?: string
+          limit?: string
+          used?: string
+          unit?: string
+        }>
+        const ordered = [...windows].sort((a, b) =>
+          a.windowKey === "primary" ? -1 : b.windowKey === "primary" ? 1 : 0,
+        )
+        const first = ordered.find((w) => w.limit !== undefined && w.limit !== null && w.limit !== "" && Number(w.limit) >= 0)
+        if (first) {
+          limitNum = Number(first.limit)
+          if (first.used !== undefined && first.used !== null && first.used !== "") {
+            const qUsed = Number(first.used)
+            if (Number.isFinite(qUsed)) costNum = qUsed
+          }
+          if (first.unit === "USD" || first.unit === "CNY") currency = first.unit
+        }
       }
       let modelNames: string[] = []
       if (modelsRes.ok) {
