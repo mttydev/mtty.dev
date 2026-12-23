@@ -16,8 +16,8 @@ const description = zh
 ---
 
 <MarketingLayout lang={lang} title={title} description={description} card="home" noindex hideFooter>
-  <section class="topup-stage" data-topup-page data-lang={lang}>
-    <div class="topup-card">
+  <section class="topup-stage" data-topup-page data-lang={lang} data-account-href={`${prefix}/account/`}>
+    <div class="topup-card" data-topup-card>
       <!-- Left Column: Amount + Payment Method -->
       <div class="topup-main">
         <div class="topup-nav">
@@ -130,6 +130,60 @@ const description = zh
             </a>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Dedicated Recharge Confirmation / Success Screen (shown on Alipay return & voucher redeem) -->
+    <div class="result-card" data-topup-result hidden role="status" aria-live="polite">
+      <div class="result-icon is-loading" data-result-icon aria-hidden="true">
+        <span class="result-spinner" data-result-spinner></span>
+        <span class="result-glyph" data-result-check hidden>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 13l4.2 4.2L19 7.5" />
+          </svg>
+        </span>
+        <span class="result-glyph" data-result-info hidden>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4.5M12 16h.01" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="result-head">
+        <h1 class="result-title" data-result-title>
+          {zh ? "正在确认付款结果…" : "Confirming payment…"}
+        </h1>
+        <p class="result-amount" data-result-amount hidden></p>
+        <p class="result-desc" data-result-desc>
+          {zh ? "正在与支付宝核验入账状态，请稍候片刻。" : "Verifying your Alipay payment and crediting your wallet."}
+        </p>
+      </div>
+
+      <dl class="result-meta" data-result-meta hidden>
+        <div class="result-row">
+          <dt>{zh ? "支付方式" : "Method"}</dt>
+          <dd data-result-method>{zh ? "支付宝" : "Alipay"}</dd>
+        </div>
+        <div class="result-row" data-result-order-row hidden>
+          <dt>{zh ? "订单号" : "Order ID"}</dt>
+          <dd class="mono" data-result-order></dd>
+        </div>
+        <div class="result-row">
+          <dt>{zh ? "入账状态" : "Status"}</dt>
+          <dd data-result-status>{zh ? "实时到账 · 余额永久有效" : "Credited · Never expires"}</dd>
+        </div>
+      </dl>
+
+      <p class="result-countdown" data-result-countdown hidden></p>
+
+      <div class="result-actions">
+        <a class="result-primary" href={`${prefix}/account/`} data-result-account>
+          {zh ? "立即返回账户页面" : "Go to Account"}
+        </a>
+        <button type="button" class="result-secondary" data-result-continue>
+          {zh ? "继续充值" : "Add more credit"}
+        </button>
       </div>
     </div>
 
@@ -530,8 +584,205 @@ const description = zh
     box-shadow: var(--shadow);
   }
 
+  .topup-card[hidden],
+  .result-card[hidden],
   .topup-toast[hidden] {
     display: none;
+  }
+
+  .result-card {
+    width: 100%;
+    max-width: 500px;
+    padding: 40px 36px 34px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .result-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: var(--bg-tint);
+    border: 1px solid var(--border-strong);
+    color: var(--fg);
+  }
+
+  .result-icon.is-success {
+    background: color-mix(in srgb, #16a34a 14%, var(--surface));
+    border-color: color-mix(in srgb, #16a34a 40%, var(--border));
+    color: #16a34a;
+  }
+
+  .result-icon.is-info {
+    background: color-mix(in srgb, #1677ff 12%, var(--surface));
+    border-color: color-mix(in srgb, #1677ff 35%, var(--border));
+    color: #1677ff;
+  }
+
+  .result-spinner {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 2.5px solid var(--border-strong);
+    border-top-color: var(--fg);
+    animation: topup-spin 0.8s linear infinite;
+  }
+
+  .result-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .result-spinner[hidden],
+  .result-glyph[hidden] {
+    display: none;
+  }
+
+  @keyframes topup-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .result-head {
+    display: grid;
+    gap: 8px;
+  }
+
+  .result-title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.55rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+  }
+
+  .result-amount {
+    margin: 2px 0 0;
+    font-family: var(--font-sans);
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: #16a34a;
+  }
+
+  .result-amount[hidden] {
+    display: none;
+  }
+
+  .result-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--fg-muted);
+  }
+
+  .result-meta {
+    width: 100%;
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-tint);
+    display: grid;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .result-meta[hidden],
+  .result-row[hidden] {
+    display: none;
+  }
+
+  .result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.84rem;
+  }
+
+  .result-row dt {
+    color: var(--fg-muted);
+  }
+
+  .result-row dd {
+    margin: 0;
+    color: var(--fg);
+    font-weight: 550;
+    text-align: right;
+  }
+
+  .result-row dd.mono {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    word-break: break-all;
+  }
+
+  .result-countdown {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-countdown[hidden] {
+    display: none;
+  }
+
+  .result-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .result-primary {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 140ms ease;
+  }
+
+  .result-primary:hover {
+    opacity: 0.9;
+  }
+
+  .result-secondary {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+
+  .result-secondary:hover {
+    border-color: var(--fg);
+    background: var(--bg-tint);
   }
 
   @media (max-width: 820px) {

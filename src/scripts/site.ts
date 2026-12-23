@@ -282,7 +282,11 @@ if (isCnEdition) {
     el.innerHTML = 'miao<span class="tld">.biz</span>'
   }
   for (const el of document.querySelectorAll<HTMLElement>("[data-footer-copy]")) {
-    el.textContent = el.textContent?.replace("mtty.dev", "miao.biz") ?? el.textContent
+    const year = new Date().getFullYear()
+    el.textContent = `© ${year} 乐构未来（上海）智能科技有限公司 · miao.biz`
+  }
+  for (const el of document.querySelectorAll<HTMLElement>("[data-footer-icp], [data-cn-only]")) {
+    el.hidden = false
   }
 }
 

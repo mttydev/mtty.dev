@@ -49,6 +49,15 @@ const alternate = alternateFor(lang, Astro.url.pathname)
     <div class="tools">
       <a
         class="docs"
+        href={`${prefix}/account/topup/`}
+        data-cn-only
+        hidden
+        aria-current={isCurrent(`${prefix}/account/topup/`) ? "page" : undefined}
+      >
+        {lang === "en" ? "Top Up" : "算力充值"}
+      </a>
+      <a
+        class="docs"
         href={`${prefix}/docs/getting-started/`}
         aria-current={isCurrent(`${prefix}/docs/getting-started/`) ? "page" : undefined}
       >
@@ -331,6 +340,10 @@ const alternate = alternateFor(lang, Astro.url.pathname)
   .theme svg {
     display: block;
     flex: none;
+  }
+
+  .tools a[hidden] {
+    display: none;
   }
 
   .tools a:hover,

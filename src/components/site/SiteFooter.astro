@@ -118,6 +118,16 @@ const columns = [
   <div class="inner">
     <div class="baseline">
       <span data-footer-copy>© {year} mtty.dev</span>
+      <span data-footer-icp hidden>
+        <a
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="color:inherit;text-decoration:underline;text-underline-offset:3px"
+        >
+          沪ICP备2026065229号-2
+        </a>
+      </span>
       <span>miao · MIT &nbsp;/&nbsp; mtty · Apache-2.0</span>
     </div>
   </div>
@@ -219,6 +229,10 @@ const columns = [
   .fork a {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  [data-footer-icp][hidden] {
+    display: none;
   }
 
   .baseline {

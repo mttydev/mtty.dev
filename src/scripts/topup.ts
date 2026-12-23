@@ -64,7 +64,24 @@ function submitTopupPayment(pay: TopupPayDto): void {
 const root = document.querySelector<HTMLElement>("[data-topup-page]")
 if (root) {
   const zh = root.dataset.lang === "zh"
+  const accountHref = root.dataset.accountHref || (zh ? "/zh/account/" : "/account/")
   const sym = isCnHost ? "¥" : "$"
+  const checkoutCard = root.querySelector<HTMLElement>("[data-topup-card]")
+  const resultCard = root.querySelector<HTMLElement>("[data-topup-result]")
+  const resultIcon = root.querySelector<HTMLElement>("[data-result-icon]")
+  const resultSpinner = root.querySelector<HTMLElement>("[data-result-spinner]")
+  const resultCheck = root.querySelector<HTMLElement>("[data-result-check]")
+  const resultInfo = root.querySelector<HTMLElement>("[data-result-info]")
+  const resultTitle = root.querySelector<HTMLElement>("[data-result-title]")
+  const resultAmount = root.querySelector<HTMLElement>("[data-result-amount]")
+  const resultDesc = root.querySelector<HTMLElement>("[data-result-desc]")
+  const resultMeta = root.querySelector<HTMLElement>("[data-result-meta]")
+  const resultMethod = root.querySelector<HTMLElement>("[data-result-method]")
+  const resultOrderRow = root.querySelector<HTMLElement>("[data-result-order-row]")
+  const resultOrder = root.querySelector<HTMLElement>("[data-result-order]")
+  const resultStatus = root.querySelector<HTMLElement>("[data-result-status]")
+  const resultCountdown = root.querySelector<HTMLElement>("[data-result-countdown]")
+  const resultContinueBtn = root.querySelector<HTMLButtonElement>("[data-result-continue]")
   const presets = root.querySelectorAll<HTMLButtonElement>("[data-amount-preset]")
   const amountInput = root.querySelector<HTMLInputElement>("[data-amount-input]")
   const methodBtns = root.querySelectorAll<HTMLButtonElement>("[data-pay-method]")
@@ -87,6 +104,94 @@ if (root) {
   let alipayDirectEnabled = false
 
   let toastTimer: number | undefined
+  let redirectTimer: number | undefined
+  const clearAutoRedirect = () => {
+    if (redirectTimer !== undefined) {
+      window.clearInterval(redirectTimer)
+      redirectTimer = undefined
+    }
+  }
+
+  const startAutoRedirect = (seconds: number) => {
+    clearAutoRedirect()
+    let left = seconds
+    const render = () => {
+      if (!resultCountdown) return
+      resultCountdown.textContent = zh
+        ? `${left} 秒后自动返回账户页面…`
+        : `Returning to your account in ${left}s…`
+      resultCountdown.hidden = false
+    }
+    render()
+    redirectTimer = window.setInterval(() => {
+      left -= 1
+      if (left <= 0) {
+        clearAutoRedirect()
+        window.location.assign(accountHref)
+        return
+      }
+      render()
+    }, 1000)
+  }
+
+  const showResultView = (opts: {
+    state: "loading" | "success" | "info"
+    title: string
+    desc: string
+    amount?: string
+    method?: string
+    orderId?: string
+    statusText?: string
+    autoRedirectSeconds?: number
+  }) => {
+    clearAutoRedirect()
+    if (checkoutCard) checkoutCard.hidden = true
+    if (resultCard) resultCard.hidden = false
+    if (resultIcon) {
+      resultIcon.classList.toggle("is-loading", opts.state === "loading")
+      resultIcon.classList.toggle("is-success", opts.state === "success")
+      resultIcon.classList.toggle("is-info", opts.state === "info")
+    }
+    if (resultSpinner) resultSpinner.hidden = opts.state !== "loading"
+    if (resultCheck) resultCheck.hidden = opts.state !== "success"
+    if (resultInfo) resultInfo.hidden = opts.state !== "info"
+    if (resultTitle) resultTitle.textContent = opts.title
+    if (resultDesc) resultDesc.textContent = opts.desc
+    if (resultAmount) {
+      if (opts.amount) {
+        resultAmount.textContent = `+${opts.amount}`
+        resultAmount.hidden = false
+      } else {
+        resultAmount.hidden = true
+      }
+    }
+    if (resultMeta) {
+      const showMeta = Boolean(opts.method || opts.orderId || opts.statusText)
+      resultMeta.hidden = !showMeta
+      if (resultMethod && opts.method) resultMethod.textContent = opts.method
+      if (resultOrderRow && resultOrder) {
+        if (opts.orderId) {
+          resultOrder.textContent = opts.orderId
+          resultOrderRow.hidden = false
+        } else {
+          resultOrderRow.hidden = true
+        }
+      }
+      if (resultStatus && opts.statusText) resultStatus.textContent = opts.statusText
+    }
+    if (resultCountdown) resultCountdown.hidden = true
+    if (opts.autoRedirectSeconds && opts.autoRedirectSeconds > 0) {
+      startAutoRedirect(opts.autoRedirectSeconds)
+    }
+  }
+
+  resultContinueBtn?.addEventListener("click", () => {
+    clearAutoRedirect()
+    if (resultCard) resultCard.hidden = true
+    if (checkoutCard) checkoutCard.hidden = false
+    hideNotice()
+  })
+
   const showToast = (msg: string) => {
     if (!toastEl) return
     toastEl.textContent = msg
@@ -249,10 +354,18 @@ if (root) {
     const cleanUrl = `${window.location.pathname}${window.location.hash}`
     window.history.replaceState(null, "", cleanUrl)
 
-    showNotice(zh ? "正在向支付宝确认付款结果，请稍候…" : "Confirming Alipay payment…")
+    // Immediately switch to the dedicated confirmation / success screen
+    showResultView({
+      state: "loading",
+      title: zh ? "正在确认付款结果…" : "Confirming Alipay payment…",
+      desc: zh ? "正在与支付宝核验入账状态，请稍候片刻。" : "Verifying your payment and updating your wallet balance.",
+      method: zh ? "支付宝" : "Alipay",
+      orderId,
+      statusText: zh ? "核验中" : "Verifying",
+    })
     await ensureWalletReady()
 
-    for (let attempt = 0; attempt < 4; attempt += 1) {
+    for (let attempt = 0; attempt < 6; attempt += 1) {
       try {
         const res = await fetch("/portal/api/alipay/confirm", {
           method: "POST",
@@ -264,30 +377,49 @@ if (root) {
           const data = (await res.json()) as { status?: string; amount?: string }
           if (data.status === "paid") {
             const amt = data.amount ? `¥${data.amount}` : ""
-            const msg = zh
-              ? `充值成功！${amt} 已实时入账到你的 miao 钱包，可返回账号页面查看最新余额。`
-              : `Top-up succeeded! ${amt} has been credited to your miao wallet.`
-            showNotice(msg, "success")
-            showToast(zh ? `充值成功 ${amt}` : `Credited ${amt}`)
+            showResultView({
+              state: "success",
+              title: zh ? "充值成功" : "Top-up successful",
+              amount: amt || undefined,
+              desc: zh
+                ? "款项已实时入账到你的 miao 算力钱包，现在可以直接使用全部模型。"
+                : "Your miao wallet has been credited and is ready to use immediately.",
+              method: zh ? "支付宝" : "Alipay",
+              orderId,
+              statusText: zh ? "已实时入账 · 余额永久有效" : "Credited · Never expires",
+              autoRedirectSeconds: 3,
+            })
             return
           }
         }
       } catch {
         // retry shortly
       }
-      await new Promise((resolve) => window.setTimeout(resolve, 1500))
+      await new Promise((resolve) => window.setTimeout(resolve, 1200))
     }
 
-    showNotice(
-      zh
-        ? "支付结果正在异步同步中，如已扣款通常会在几秒内自动入账，请稍后刷新账号页面查看余额。"
-        : "Payment confirmation is syncing asynchronously. Check your account balance in a few seconds.",
-    )
+    showResultView({
+      state: "info",
+      title: zh ? "支付结果同步中" : "Syncing payment status",
+      desc: zh
+        ? "如已完成支付宝扣款，余额通常会在数秒内自动入账。即将前往账户页面查看最新余额。"
+        : "If your Alipay payment completed, your credit will appear within seconds.",
+      method: zh ? "支付宝" : "Alipay",
+      orderId,
+      statusText: zh ? "异步入账确认中" : "Confirming asynchronously",
+      autoRedirectSeconds: 5,
+    })
   }
 
-  // Auto-provision & hydrate wallet packages/channels immediately on miao.biz
+  // Immediately inspect Alipay return parameters so the confirmation card shows
+  // without flashing the checkout form first, then hydrate wallet metadata.
   if (isCnHost) {
-    void ensureWalletReady().then(() => handleAlipayReturn())
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("alipay_return") === "1" && params.get("out_trade_no")?.trim()) {
+      void handleAlipayReturn()
+    } else {
+      void ensureWalletReady()
+    }
   }
 
   submitBtn?.addEventListener("click", async () => {
