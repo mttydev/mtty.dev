@@ -275,7 +275,7 @@ const description = zh
               <div class="card-head">
                 <div class="row-title">
                   <h3>{zh ? "模型定价（人民币）" : "Model Pricing (CNY)"}</h3>
-                  <span class="tag online">{zh ? "DeepSeek 5 折 · GLM 8 折" : "DeepSeek 50% · GLM 20% off"}</span>
+                  <span class="tag online">{zh ? "DeepSeek 官网 5 折" : "DeepSeek 50% off"}</span>
                 </div>
                 <span class="card-hint">{zh ? "单位：元 / 百万 tokens · 缓存命中按官网原价" : "CNY / 1M tokens · Cached input at list price"}</span>
               </div>
@@ -317,24 +317,6 @@ const description = zh
                       <td><strong>¥0.30</strong> <span class="price-alt">(¥0.15)</span></td>
                       <td><strong>¥4.50</strong> <s>¥9.00</s> <span class="price-alt">(¥2.25)</span></td>
                       <td><strong>¥13.50</strong> <s>¥27.00</s> <span class="price-alt">(¥6.75)</span></td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <strong>GLM-5.4 / GLM-5.2</strong> <span class="tag">{zh ? "8 折" : "20% off"}</span>
-                        <span class="price-sub">{zh ? "旗舰模型 · 1M 上下文（全时段同价）" : "Flagship · 1M context"}</span>
-                      </td>
-                      <td><strong>¥2.00</strong></td>
-                      <td><strong>¥6.40</strong> <s>¥8.00</s></td>
-                      <td><strong>¥22.40</strong> <s>¥28.00</s></td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <strong>GLM-5.3-Flash</strong> <span class="tag">{zh ? "8 折" : "20% off"}</span>
-                        <span class="price-sub">{zh ? "高性价比主力 · 1M 上下文（全时段同价）" : "Fast & affordable · 1M context"}</span>
-                      </td>
-                      <td><strong>¥0.23</strong></td>
-                      <td><strong>¥0.64</strong> <s>¥0.80</s></td>
-                      <td><strong>¥2.24</strong> <s>¥2.80</s></td>
                     </tr>
                     <tr>
                       <td>
@@ -402,8 +384,6 @@ const description = zh
                     <select data-pref-model>
                       <option value="deepseek-v4-1-flash-261214">deepseek-v4-1-flash-261214</option>
                       <option value="deepseek-v4.1-flash">deepseek-v4.1-flash</option>
-                      <option value="glm-5-4-261123">glm-5-4-261123</option>
-                      <option value="glm-5-3-flash-260828">glm-5-3-flash-260828</option>
                     </select>
                   </label>
                   <label class="pref-field">
