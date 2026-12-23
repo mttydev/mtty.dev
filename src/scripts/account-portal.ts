@@ -721,15 +721,16 @@ if (portalRoot) {
     } else if (state.billing.connected) {
       const usedVal = state.billing.used ?? 0
       const limitVal = state.billing.limit
+      const fmtMoney = (n: number) => (n > 0 && n < 0.01 ? n.toFixed(4) : n.toFixed(2))
       if (limitVal !== null && limitVal >= 0) {
         const remaining = Math.max(0, limitVal - usedVal)
         const pct = limitVal > 0 ? Math.min(100, Math.round((usedVal / limitVal) * 100)) : 0
         setText("[data-quota-label]", zh ? "可用余额" : "Available Balance")
-        if (kpiQuota) kpiQuota.innerHTML = `${sym}${remaining.toFixed(2)} <span>/ ${sym}${limitVal.toFixed(2)}</span>`
+        if (kpiQuota) kpiQuota.innerHTML = `${sym}${fmtMoney(remaining)} <span>/ ${sym}${fmtMoney(limitVal)}</span>`
         if (detailQuota) {
           detailQuota.innerHTML = zh
-            ? `可用 ${sym}${remaining.toFixed(2)} <span>（已用 ${sym}${usedVal.toFixed(2)} / 总额度 ${sym}${limitVal.toFixed(2)}）</span>`
-            : `${sym}${remaining.toFixed(2)} available <span>(${sym}${usedVal.toFixed(2)} / ${sym}${limitVal.toFixed(2)} used)</span>`
+            ? `可用 ${sym}${fmtMoney(remaining)} <span>（已用 ${sym}${fmtMoney(usedVal)} / 总额度 ${sym}${fmtMoney(limitVal)}）</span>`
+            : `${sym}${fmtMoney(remaining)} available <span>(${sym}${fmtMoney(usedVal)} / ${sym}${fmtMoney(limitVal)} used)</span>`
         }
         if (meterWrap) meterWrap.hidden = false
         if (fillQuota) fillQuota.style.width = `${pct}%`
@@ -740,8 +741,8 @@ if (portalRoot) {
               ? "余额不足，请先充值"
               : "Top up to start"
             : zh
-              ? `已用 ${sym}${usedVal.toFixed(2)}（${pct}%）`
-              : `${sym}${usedVal.toFixed(2)} used (${pct}%)`,
+              ? `已用 ${sym}${fmtMoney(usedVal)}（${pct}%）`
+              : `${sym}${fmtMoney(usedVal)} used (${pct}%)`,
         )
         setText("[data-quota-tag]", zh ? `已用 ${pct}%` : `${pct}% used`)
       } else {
@@ -841,6 +842,12 @@ if (portalRoot) {
     const effortSel = portalRoot.querySelector<HTMLSelectElement>("[data-pref-effort]")
     if (modelSel) modelSel.value = state.prefs.defaultModel
     if (effortSel) effortSel.value = state.prefs.reasoningEffort
+
+    const keyRevealNode = portalRoot.querySelector<HTMLElement>("[data-new-key-banner]")
+    const keyRevealCodeNode = portalRoot.querySelector<HTMLElement>("[data-new-key-value]")
+    if (keyRevealNode) {
+      keyRevealNode.hidden = !(keyRevealCodeNode?.textContent?.trim())
+    }
 
     setTab(activeTab)
   }
