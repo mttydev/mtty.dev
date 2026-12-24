@@ -690,8 +690,8 @@ if (portalRoot) {
   }
 
   async function hydrateBills(force = false) {
-    const usageBox = portalRoot.querySelector<HTMLElement>("[data-bills-usage]")
-    const topupsBox = portalRoot.querySelector<HTMLElement>("[data-bills-topups]")
+    const usageBox = portalRoot?.querySelector<HTMLElement>("[data-bills-usage]")
+    const topupsBox = portalRoot?.querySelector<HTMLElement>("[data-bills-topups]")
     if (!usageBox || !topupsBox) return
     if (!isCnHost || !state.live) {
       usageBox.innerHTML = `<p class="empty">${zh ? "登录后即可查看实时人民币消费明细。" : "Sign in to view live usage records."}</p>`
