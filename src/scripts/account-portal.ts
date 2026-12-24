@@ -318,32 +318,44 @@ function maskPhone(raw: string): string {
   return raw
 }
 
-function phoneErrorText(code: string, zh: boolean): string {
+function authErrorText(code: string, zh: boolean): string {
   const mapZh: Record<string, string> = {
-    sms_not_configured: "暂无法通过短信验证码登录（运营商实名报备审核中），请使用「手机号 + 密码」注册/登录或 GitHub 登录。",
+    sms_not_configured: "暂无法通过短信验证码登录（运营商实名报备审核中），请使用「邮箱登录 / 注册」、「手机号 + 密码」或 GitHub 登录。",
     sms_cooldown: "验证码发送过于频繁，请 60 秒后再试。",
     sms_rate_limited: "今日验证码请求次数已达上限，请稍后再试。",
     sms_send_failed: "短信发送失败，请稍后重试。",
+    email_not_configured: "当前节点尚未开启邮箱验证码服务，请改用手机号密码或 GitHub 登录。",
+    email_cooldown: "邮件验证码发送过于频繁，请 60 秒后再试。",
+    email_rate_limited: "该邮箱请求验证码次数过多，请稍后再试。",
+    email_send_failed: "验证邮件发送失败，请检查邮箱地址是否正确后重试。",
+    invalid_email: "请输入正确的邮箱地址（例如 name@qq.com）。",
+    email_already_registered: "该邮箱已注册，请直接密码登录或使用邮箱验证码登录。",
     invalid_code: "验证码错误或已过期，请重新获取。",
-    invalid_credentials: "手机号或密码错误。",
+    invalid_credentials: "账号或密码错误。",
     phone_already_registered: "该手机号已注册，请直接密码登录或使用验证码登录。",
     weak_password: "密码长度需为 8–128 位。",
     invalid_phone: "请输入正确的手机号（国内 11 位或含国际区号如 +852...）。",
-    code_required: "请先输入 6 位短信验证码。",
+    code_required: "请先输入 6 位验证码。",
     registration_closed: "当前站点暂未开放新账号注册。",
     invitation_unusable: "当前站点需要邀请码才能注册。",
   }
   const mapEn: Record<string, string> = {
-    sms_not_configured: "SMS verification sign-in is temporarily unavailable while carrier verification is pending. Please use Phone + Password or GitHub.",
+    sms_not_configured: "SMS verification sign-in is temporarily unavailable while carrier verification is pending. Please use Email, Phone + Password, or GitHub.",
     sms_cooldown: "Please wait 60 seconds before requesting another code.",
     sms_rate_limited: "Too many SMS requests. Please try again later.",
     sms_send_failed: "Failed to send SMS code. Please try again.",
+    email_not_configured: "Email verification is not enabled on this hub yet.",
+    email_cooldown: "Please wait 60 seconds before requesting another email code.",
+    email_rate_limited: "Too many email verification requests. Please try again later.",
+    email_send_failed: "Failed to send verification email. Please check the address and retry.",
+    invalid_email: "Please enter a valid email address.",
+    email_already_registered: "This email is already registered. Try logging in instead.",
     invalid_code: "Invalid or expired verification code.",
-    invalid_credentials: "Incorrect phone number or password.",
+    invalid_credentials: "Incorrect email/phone or password.",
     phone_already_registered: "This phone number is already registered. Try logging in instead.",
     weak_password: "Password must be 8–128 characters.",
     invalid_phone: "Please enter a valid phone number.",
-    code_required: "Please enter the 6-digit SMS code.",
+    code_required: "Please enter the 6-digit verification code.",
     registration_closed: "Registration is currently closed.",
     invitation_unusable: "An invitation code is required to register.",
   }
@@ -360,8 +372,18 @@ function bindAuthWidget(
   if (!widget) return
 
   const errEl = widget.querySelector<HTMLElement>("[data-auth-error]")
+  const noticeEl = widget.querySelector<HTMLElement>("[data-auth-notice]")
+  const authTabs = widget.querySelectorAll<HTMLButtonElement>("[data-auth-tab]")
+  const emailForm = widget.querySelector<HTMLFormElement>("[data-email-form]")
+  const emailCodeRow = widget.querySelector<HTMLElement>("[data-email-code-row]")
+  const emailPwdRow = widget.querySelector<HTMLElement>("[data-email-password-row]")
+  const emailHintEl = widget.querySelector<HTMLElement>("[data-email-hint]")
+  const emailSubmitBtn = widget.querySelector<HTMLButtonElement>("[data-email-submit]")
+  const sendEmailBtn = widget.querySelector<HTMLButtonElement>("[data-send-email-code]")
+  const emailSwitches = widget.querySelector<HTMLElement>("[data-email-switches]")
+
+  const phonePane = widget.querySelector<HTMLElement>("[data-phone-pane]")
   const smsHintEl = widget.querySelector<HTMLElement>("[data-sms-hint]")
-  const tabs = widget.querySelectorAll<HTMLButtonElement>("[data-phone-tab]")
   const codeForm = widget.querySelector<HTMLFormElement>("[data-phone-code-form]")
   const pwdForm = widget.querySelector<HTMLFormElement>("[data-phone-password-form]")
   const regSmsRow = widget.querySelector<HTMLElement>("[data-register-sms-row]")
@@ -369,19 +391,113 @@ function bindAuthWidget(
   const pwdModeToggle = widget.querySelector<HTMLButtonElement>("[data-pwd-mode-toggle]")
   const sendSmsBtn = widget.querySelector<HTMLButtonElement>("[data-send-sms-code]")
   const sendRegBtn = widget.querySelector<HTMLButtonElement>("[data-send-register-code]")
+  const phoneSmsSep = widget.querySelector<HTMLElement>("[data-phone-sms-sep]")
+  const phoneSubToggles = widget.querySelectorAll<HTMLButtonElement>("[data-phone-sub-toggle]")
   const ghBtn = widget.querySelector<HTMLButtonElement>("[data-github-signin]")
 
+  let emailCodeEnabled = true
   let smsEnabled = false
+  type EmailMode = "login" | "register" | "code" | "reset"
+  let emailMode: EmailMode = emailForm?.dataset.emailMode === "register" ? "register" : "login"
   let pwdAction: "login" | "register" = pwdForm?.dataset.pwdAction === "register" ? "register" : "login"
 
   const showErr = (msg: string) => {
+    if (noticeEl) noticeEl.hidden = true
     if (!errEl) return
     errEl.textContent = msg
     errEl.hidden = false
   }
-  const clearErr = () => {
+  const showNotice = (msg: string) => {
     if (errEl) errEl.hidden = true
+    if (!noticeEl) return
+    noticeEl.textContent = msg
+    noticeEl.hidden = false
   }
+  const clearFeedback = () => {
+    if (errEl) errEl.hidden = true
+    if (noticeEl) noticeEl.hidden = true
+  }
+
+  const syncEmailMode = () => {
+    if (!emailForm) return
+    emailForm.dataset.emailMode = emailMode
+    const needsCode = emailMode === "code" || emailMode === "reset" || (emailMode === "register" && emailCodeEnabled)
+    const needsPwd = emailMode !== "code"
+    if (emailCodeRow) emailCodeRow.hidden = !needsCode
+    const codeInput = emailCodeRow?.querySelector<HTMLInputElement>("input[name='code']")
+    if (codeInput) codeInput.required = needsCode
+    if (emailPwdRow) emailPwdRow.hidden = !needsPwd
+    const pwdInput = emailPwdRow?.querySelector<HTMLInputElement>("input[name='password']")
+    if (pwdInput) {
+      pwdInput.required = needsPwd
+      pwdInput.autocomplete = emailMode === "login" ? "current-password" : "new-password"
+      pwdInput.placeholder =
+        emailMode === "reset"
+          ? zh
+            ? "请输入新密码（至少 8 位）"
+            : "New password (min 8 chars)"
+          : emailMode === "register"
+            ? zh
+              ? "请设置密码（至少 8 位）"
+              : "Set password (min 8 chars)"
+            : zh
+              ? "请输入密码"
+              : "Password"
+    }
+    if (emailSubmitBtn) {
+      emailSubmitBtn.textContent =
+        emailMode === "register"
+          ? zh
+            ? "邮箱注册并登录"
+            : "Create account"
+          : emailMode === "code"
+            ? zh
+              ? "邮箱验证码登录 / 注册"
+              : "Continue with email code"
+            : emailMode === "reset"
+              ? zh
+                ? "重置密码"
+                : "Reset password"
+              : zh
+                ? "邮箱密码登录"
+                : "Log in with email"
+    }
+    if (emailSwitches) {
+      const links: Array<{ mode: EmailMode; label: string }> =
+        emailMode === "login"
+          ? [
+              ...(emailCodeEnabled ? [{ mode: "code" as const, label: zh ? "验证码免密登录" : "Email code login" }] : []),
+              { mode: "register", label: zh ? "注册新账号" : "Create account" },
+              ...(emailCodeEnabled ? [{ mode: "reset" as const, label: zh ? "忘记密码" : "Reset password" }] : []),
+            ]
+          : emailMode === "register"
+            ? [
+                { mode: "login", label: zh ? "已有账号？密码登录" : "Log in with password" },
+                ...(emailCodeEnabled ? [{ mode: "code" as const, label: zh ? "验证码免密登录" : "Email code login" }] : []),
+              ]
+            : emailMode === "code"
+              ? [
+                  { mode: "login", label: zh ? "改用密码登录" : "Use password" },
+                  { mode: "register", label: zh ? "设置密码注册" : "Register with password" },
+                ]
+              : [{ mode: "login", label: zh ? "返回密码登录" : "Back to login" }]
+      emailSwitches.innerHTML = links
+        .map(
+          (item, i) =>
+            `${i > 0 ? '<span class="sep" aria-hidden="true">·</span>' : ""}<button type="button" class="inline-switch" data-email-mode-btn="${item.mode}">${item.label}</button>`,
+        )
+        .join("")
+    }
+  }
+
+  emailSwitches?.addEventListener("click", (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-email-mode-btn]")
+    const next = btn?.dataset.emailModeBtn as EmailMode | undefined
+    if (!next) return
+    clearFeedback()
+    emailMode = next
+    syncEmailMode()
+  })
 
   const syncPwdMode = () => {
     if (!pwdForm) return
@@ -393,43 +509,54 @@ function bindAuthWidget(
     if (pwdSubmitBtn) {
       pwdSubmitBtn.textContent = zh
         ? isReg
-          ? "注册并登录"
-          : "密码登录"
+          ? "手机号注册并登录"
+          : "手机号密码登录"
         : isReg
-          ? "Create account"
-          : "Log in with password"
+          ? "Create with phone"
+          : "Log in with phone"
     }
     if (pwdModeToggle) {
       pwdModeToggle.textContent = zh
         ? isReg
-          ? "已有手机号账号？改用密码登录"
+          ? "已有手机号账号？密码登录"
           : "还没有手机号账号？立即注册"
         : isReg
-          ? "Already have an account? Log in"
-          : "No phone account yet? Create one"
+          ? "Log in with phone"
+          : "Create phone account"
     }
   }
 
-  const setPhoneTab = (tab: "code" | "password") => {
-    clearErr()
-    for (const btn of tabs) {
-      const active = btn.dataset.phoneTab === tab
+  const setPrimaryTab = (tab: "email" | "phone") => {
+    clearFeedback()
+    for (const btn of authTabs) {
+      const active = btn.dataset.authTab === tab
       btn.classList.toggle("is-active", active)
       btn.setAttribute("aria-selected", active ? "true" : "false")
     }
-    if (codeForm) codeForm.hidden = tab !== "code"
-    if (pwdForm) pwdForm.hidden = tab !== "password"
+    if (emailForm) emailForm.hidden = tab !== "email"
+    if (phonePane) phonePane.hidden = tab !== "phone"
   }
 
-  for (const btn of tabs) {
+  const setPhoneSub = (sub: "code" | "password") => {
+    clearFeedback()
+    if (codeForm) codeForm.hidden = sub !== "code"
+    if (pwdForm) pwdForm.hidden = sub !== "password"
+  }
+
+  for (const btn of authTabs) {
     btn.addEventListener("click", () => {
-      const next = btn.dataset.phoneTab === "password" ? "password" : "code"
-      setPhoneTab(next)
+      setPrimaryTab(btn.dataset.authTab === "phone" ? "phone" : "email")
+    })
+  }
+
+  for (const btn of phoneSubToggles) {
+    btn.addEventListener("click", () => {
+      setPhoneSub(btn.dataset.phoneSubToggle === "code" ? "code" : "password")
     })
   }
 
   pwdModeToggle?.addEventListener("click", () => {
-    clearErr()
+    clearFeedback()
     pwdAction = pwdAction === "login" ? "register" : "login"
     syncPwdMode()
   })
@@ -451,12 +578,103 @@ function bindAuthWidget(
     }, 1000)
   }
 
+  sendEmailBtn?.addEventListener("click", () => {
+    clearFeedback()
+    const emailInput = emailForm?.querySelector<HTMLInputElement>("input[name='email']") ?? null
+    const email = emailInput?.value.trim() ?? ""
+    if (!email) {
+      showErr(zh ? "请先输入邮箱地址。" : "Please enter your email address first.")
+      emailInput?.focus()
+      return
+    }
+    const purpose = emailMode === "register" ? "register" : emailMode === "reset" ? "reset" : "login"
+    const prev = sendEmailBtn.textContent ?? ""
+    sendEmailBtn.disabled = true
+    sendEmailBtn.textContent = zh ? "发送中…" : "Sending…"
+    void hubFetch<{ cooldown?: number }>("/api/auth/email/send-code", {
+      method: "POST",
+      body: JSON.stringify({ email, purpose }),
+    })
+      .then((res) => {
+        startCountdown(sendEmailBtn, res.cooldown ?? 60)
+        showNotice(
+          zh
+            ? "验证码已发送到你的邮箱（10 分钟内有效），如未收到请检查垃圾箱。"
+            : "Verification code sent to your email (valid for 10 minutes).",
+        )
+      })
+      .catch((err) => {
+        sendEmailBtn.disabled = false
+        sendEmailBtn.textContent = prev
+        showErr(authErrorText(err instanceof Error ? err.message : "", zh))
+      })
+  })
+
+  emailForm?.addEventListener("submit", (event) => {
+    event.preventDefault()
+    clearFeedback()
+    const fd = new FormData(emailForm)
+    const email = String(fd.get("email") ?? "").trim()
+    const password = String(fd.get("password") ?? "")
+    const code = String(fd.get("code") ?? "").trim()
+    if (emailSubmitBtn) emailSubmitBtn.disabled = true
+
+    if (emailMode === "reset") {
+      void hubFetch<{ ok?: boolean }>("/api/auth/email/reset-password", {
+        method: "POST",
+        body: JSON.stringify({ email, code, password }),
+      })
+        .then(() => {
+          emailMode = "login"
+          syncEmailMode()
+          const pwdInput = emailForm.querySelector<HTMLInputElement>("input[name='password']")
+          if (pwdInput) pwdInput.value = ""
+          showNotice(zh ? "密码已重置，请使用新密码登录。" : "Password reset. Please log in with your new password.")
+        })
+        .catch((err) => {
+          showErr(authErrorText(err instanceof Error ? err.message : "", zh))
+        })
+        .finally(() => {
+          if (emailSubmitBtn) emailSubmitBtn.disabled = false
+        })
+      return
+    }
+
+    const endpoint =
+      emailMode === "register"
+        ? "/api/auth/email/register-password"
+        : emailMode === "code"
+          ? "/api/auth/email/login-code"
+          : "/api/auth/email/login-password"
+    const payload =
+      emailMode === "register"
+        ? { email, password, code: code || undefined, client: "web" }
+        : emailMode === "code"
+          ? { email, code, client: "web" }
+          : { email, password, client: "web" }
+
+    void hubFetch<{ token?: string }>(endpoint, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    })
+      .then((res) => {
+        if (!res.token) throw new Error("missing_token")
+        onSignedIn(res.token)
+      })
+      .catch((err) => {
+        showErr(authErrorText(err instanceof Error ? err.message : "", zh))
+      })
+      .finally(() => {
+        if (emailSubmitBtn) emailSubmitBtn.disabled = false
+      })
+  })
+
   const requestSmsCode = async (
     phoneInput: HTMLInputElement | null,
     purpose: "login" | "register",
     btn: HTMLButtonElement,
   ) => {
-    clearErr()
+    clearFeedback()
     const phone = phoneInput?.value.trim() ?? ""
     if (!phone) {
       showErr(zh ? "请先输入手机号。" : "Please enter your phone number first.")
@@ -475,7 +693,7 @@ function bindAuthWidget(
     } catch (err) {
       btn.disabled = false
       btn.textContent = prev
-      showErr(phoneErrorText(err instanceof Error ? err.message : "", zh))
+      showErr(authErrorText(err instanceof Error ? err.message : "", zh))
     }
   }
 
@@ -491,7 +709,7 @@ function bindAuthWidget(
 
   codeForm?.addEventListener("submit", (event) => {
     event.preventDefault()
-    clearErr()
+    clearFeedback()
     const fd = new FormData(codeForm)
     const phone = String(fd.get("phone") ?? "").trim()
     const code = String(fd.get("code") ?? "").trim()
@@ -506,7 +724,7 @@ function bindAuthWidget(
         onSignedIn(res.token)
       })
       .catch((err) => {
-        showErr(phoneErrorText(err instanceof Error ? err.message : "", zh))
+        showErr(authErrorText(err instanceof Error ? err.message : "", zh))
       })
       .finally(() => {
         if (submitBtn) submitBtn.disabled = false
@@ -515,7 +733,7 @@ function bindAuthWidget(
 
   pwdForm?.addEventListener("submit", (event) => {
     event.preventDefault()
-    clearErr()
+    clearFeedback()
     const fd = new FormData(pwdForm)
     const phone = String(fd.get("phone") ?? "").trim()
     const password = String(fd.get("password") ?? "")
@@ -535,7 +753,7 @@ function bindAuthWidget(
         onSignedIn(res.token)
       })
       .catch((err) => {
-        showErr(phoneErrorText(err instanceof Error ? err.message : "", zh))
+        showErr(authErrorText(err instanceof Error ? err.message : "", zh))
       })
       .finally(() => {
         if (pwdSubmitBtn) pwdSubmitBtn.disabled = false
@@ -546,44 +764,50 @@ function bindAuthWidget(
     void startGithubOAuth(portalHref, zh, errEl, ghBtn)
   })
 
-  // Probe hub capabilities so SMS availability is reflected cleanly
-  const codeTabBtn = widget.querySelector<HTMLButtonElement>("[data-phone-tab='code']")
-  const codeSubmitBtn = codeForm?.querySelector<HTMLButtonElement>("[data-phone-code-submit]")
-  const applySmsAvailability = (enabled: boolean) => {
-    smsEnabled = enabled
+  // Probe hub capabilities so Email & SMS availability are reflected cleanly
+  const smsSubBtn = widget.querySelector<HTMLButtonElement>("[data-phone-sub-toggle='code']")
+  const applyCapabilities = (emailCode: boolean, phoneSms: boolean) => {
+    emailCodeEnabled = emailCode
+    smsEnabled = phoneSms
+    syncEmailMode()
     syncPwdMode()
-    if (codeTabBtn) {
-      codeTabBtn.textContent = enabled
-        ? zh
-          ? "验证码登录"
-          : "SMS Code"
-        : zh
-          ? "验证码登录（暂不可用）"
-          : "SMS Code (Unavailable)"
+    if (emailHintEl) {
+      if (!emailCode) {
+        emailHintEl.textContent = zh
+          ? "当前节点尚未开启邮箱验证码，可直接设置邮箱 + 密码注册。"
+          : "Email verification codes are disabled on this hub; you can register with email and password directly."
+        emailHintEl.hidden = false
+      } else {
+        emailHintEl.hidden = true
+      }
     }
-    if (sendSmsBtn) sendSmsBtn.disabled = !enabled
-    if (codeSubmitBtn) codeSubmitBtn.disabled = !enabled
-    if (!enabled) {
-      setPhoneTab("password")
+    if (phoneSmsSep) phoneSmsSep.hidden = !phoneSms
+    if (smsSubBtn) smsSubBtn.hidden = !phoneSms
+    if (!phoneSms) {
+      setPhoneSub("password")
       if (smsHintEl) {
         smsHintEl.textContent = zh
-          ? "暂无法通过短信验证码登录（短信签名运营商实名报备审核中）；请直接使用「密码登录 / 注册」或 GitHub 登录。"
-          : "SMS verification sign-in is temporarily unavailable while carrier verification is pending. Please use Password sign-in/registration or GitHub."
+          ? "注：短信验证码暂不可用（运营商实名报备审核中），推荐使用「邮箱」或「手机号 + 密码」登录。"
+          : "Note: SMS verification is temporarily unavailable while carrier filing is pending. Use Email or Phone + Password."
         smsHintEl.hidden = false
       }
-      return
+    } else if (smsHintEl) {
+      smsHintEl.hidden = true
     }
-    if (smsHintEl) smsHintEl.hidden = true
   }
 
-  void hubFetch<{ phone?: { sms?: boolean; password?: boolean } }>("/api/auth/providers")
+  void hubFetch<{ phone?: { sms?: boolean; password?: boolean }; email?: { code?: boolean; password?: boolean } }>(
+    "/api/auth/providers",
+  )
     .then((info) => {
-      applySmsAvailability(Boolean(info.phone?.sms))
+      applyCapabilities(Boolean(info.email?.code), Boolean(info.phone?.sms))
     })
     .catch(() => {
+      syncEmailMode()
       syncPwdMode()
     })
 
+  syncEmailMode()
   syncPwdMode()
 }
 
@@ -892,15 +1116,19 @@ if (portalRoot) {
       if (node) node.textContent = val
     }
     const providerLabel =
-      state.profile.provider === "phone"
+      state.profile.provider === "email"
         ? zh
-          ? "手机号"
-          : "Phone"
-        : state.live
-          ? "GitHub"
-          : zh
-            ? "预览模式"
-            : "Preview"
+          ? "邮箱"
+          : "Email"
+        : state.profile.provider === "phone"
+          ? zh
+            ? "手机号"
+            : "Phone"
+          : state.live
+            ? "GitHub"
+            : zh
+              ? "预览模式"
+              : "Preview"
     setText("[data-profile-name]", state.profile.name || (zh ? "miao 用户" : "miao User"))
     setText("[data-profile-handle]", state.profile.handle ? `@${state.profile.handle}` : "")
     setText("[data-profile-email]", state.profile.email)
@@ -1179,17 +1407,27 @@ if (portalRoot) {
       ])
       const gh = acct.identities?.find((i) => i.provider === "github")
       const ph = acct.identities?.find((i) => i.provider === "phone")
-      const primaryProvider = ph && !gh ? "phone" : gh ? "github" : acct.identities?.[0]?.provider ?? "github"
+      const em = acct.identities?.find((i) => i.provider === "email")
+      const primaryProvider =
+        em && !gh && !ph
+          ? "email"
+          : ph && !gh
+            ? "phone"
+            : gh
+              ? "github"
+              : acct.identities?.[0]?.provider ?? "github"
       const maskedPhone = ph?.email ? maskPhone(ph.email) : ""
+      const emailLocal = em?.email ? em.email.split("@")[0] : ""
       state.signedIn = true
       state.live = true
       state.profile = {
         name:
           acct.name ||
           gh?.login ||
+          emailLocal ||
           (maskedPhone ? maskedPhone : zh ? "miao 用户" : "miao User"),
-        handle: gh?.login || (primaryProvider === "phone" ? "" : acct.id?.slice(0, 10) || ""),
-        email: gh?.email || maskedPhone || acct.email || "",
+        handle: gh?.login || (primaryProvider === "phone" || primaryProvider === "email" ? "" : acct.id?.slice(0, 10) || ""),
+        email: em?.email || gh?.email || maskedPhone || acct.email || "",
         provider: primaryProvider,
       }
       state.hosts = (hostsResp.data ?? []).map((h) => ({
@@ -1206,8 +1444,10 @@ if (portalRoot) {
         id: s.id,
         deviceZh: s.client === "web" ? "网页浏览器" : s.client || "客户端设备",
         deviceEn: s.client === "web" ? "Web browser" : s.client || "Client device",
-        locationZh: primaryProvider === "phone" ? "手机号登录" : "GitHub 登录",
-        locationEn: primaryProvider === "phone" ? "Phone sign-in" : "GitHub OAuth",
+        locationZh:
+          primaryProvider === "email" ? "邮箱登录" : primaryProvider === "phone" ? "手机号登录" : "GitHub 登录",
+        locationEn:
+          primaryProvider === "email" ? "Email sign-in" : primaryProvider === "phone" ? "Phone sign-in" : "GitHub OAuth",
         current: Boolean(s.current),
         activeZh: formatRelativeTime(s.lastUsedAt ?? s.createdAt ?? Date.now(), true),
         activeEn: formatRelativeTime(s.lastUsedAt ?? s.createdAt ?? Date.now(), false),
@@ -1279,7 +1519,7 @@ if (portalRoot) {
         showToast(zh ? "手机登录密码已保存" : "Phone password saved")
       })
       .catch((err) => {
-        showToast(phoneErrorText(err instanceof Error ? err.message : "", zh))
+        showToast(authErrorText(err instanceof Error ? err.message : "", zh))
       })
   })
 
