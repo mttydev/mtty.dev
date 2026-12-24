@@ -52,15 +52,16 @@ miao debug routes      # 解析出的路由清单（JSON）
 
 [Command Code](https://commandcode.ai) 是订阅制供应商：用 `miao auth login commandcode`（浏览器辅助）连接，或设置 `CMD_API_KEY`；连接后会从你的账号发现其模型。OpenCode Zen / Go 仍作为可选的第三方供应商保留。
 
-### mtty 网关
+### miao / mtty 官方算力网关
 
-`mtty` 是 mtty.dev 自带的 OpenAI 兼容网关（`https://my.mtty.dev/v1`），目录里同样由 miao 维护、models.dev 没有收录。连接方式：
+国内版默认提供 OpenAI 兼容网关（`https://miao.biz/v1`，国际版为 `https://my.mtty.dev/v1`），按实际 token 用量扣费、无月租、余额永不过期。在桌面版或手机端登录 GitHub 账号后会自动同步钱包密钥，也可通过命令行手动连接：
 
 ```bash
-miao auth login mtty
+miao auth login miao-cn   # 国内版（https://miao.biz/v1）
+miao auth login mtty      # 国际版（https://my.mtty.dev/v1）
 ```
 
-或设置 `MTTY_API_KEY`。凭证是网关 API key（`sk-` 前缀，在 my.mtty.dev 的 `/console/` 里创建），以 `Authorization: Bearer` 发送。目前目录中声明了 `mtty/deepseek-v4-1-flash-261017`，用 `miao models mtty` 查看该网关上可用的模型。
+凭证为网关 API Key（`sk-` 前缀，可在 `/zh/account/#keys` 创建），以 `Authorization: Bearer` 发送。当前主力模型为 `deepseek-v4-1-flash-261214` 与 `deepseek-v4-pro`，可用 `miao models` 查看所有可用模型。
 
 ## 自定义供应商
 
@@ -92,7 +93,7 @@ miao auth login mtty
 `capabilities` 声明模型能做什么，并决定引擎给它发什么：`tools` 控制工具调用；`input` 列出模型接受的输入形态（`text`、`image`、`pdf`）。路由省略 `image` 时，引擎会把附加的图片替换成省略标记并指示模型告知操作者——所以自定义供应商背后的视觉模型必须声明 `["text", "image"]`，例如：
 
 ```jsonc
-"deepseek-v4-1-flash-261017": {
+"deepseek-v4-1-flash-261214": {
   "name": "DeepSeek V4.1 Flash",
   "capabilities": { "tools": true, "input": ["text", "image"] },
 },

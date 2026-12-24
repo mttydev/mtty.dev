@@ -60,12 +60,10 @@ Remote Control 让你从另一台设备操作正在运行的 miao 窗口。任�
 `miao run --attach <url>` 连接你明确选择的服务端，与 Hub/设备配对是不同入口。
 它的监听接口和鉴权单独配置，见[安全说明](/zh/docs/miao/security/)。
 
-## 从旧 IM 桥接迁移
+## 命令行与旧 IM 桥接迁移
 
-旧 WeChat/QQ 桥接、`miao remote` CLI 和 `remote.*` 配置均已移除。
-`/remote` 保留为 `/remote-control` 的兼容别名，设置面板使用 `/remote-settings`。
-请使用 `/remote-control`、自己的 Hub 与已配对客户端。这是设备级远程访问，不是 IM bot
-的迁移；旧聊天命令和 bot 账号不会沿用。
+旧 WeChat/QQ IM 桥接与 `remote.*` 旧配置均已移除。
+当前支持通过 `miao remote login` / `miao remote status` / `miao remote logout` 管理 Hub 登录，通过 `miao serve --remote-host <config>` 运行无头远程主机，并在 TUI 内使用 `/remote-control`（兼容别名 `/remote`）和 `/remote-settings` 控制当前会话共享。
 
 ## 排查
 

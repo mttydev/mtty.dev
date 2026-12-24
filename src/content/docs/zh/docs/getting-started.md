@@ -1,6 +1,6 @@
 ---
 title: 新手完全上手手册
-description: 零基础从安装到手机远程控制：手把手带你用好 mtty 终端、miao AI 智能体与 iOS 移动端。
+description: 零基础从安装到手机远程控制：手把手带你用好 mtty 终端、miao AI 智能体与 iOS / Android 移动端。
 sidebar:
   order: 0
 ---
@@ -17,7 +17,7 @@ sidebar:
 |---|---|---|
 | **mtty** | AI 原生终端与编辑器窗口（类似系统自带的终端/命令行，但更快、带侧栏、编辑器和远程控制入口） | 你的电脑（Windows / macOS / Linux） |
 | **miao** | 运行在终端里的开源 AI 智能体（会读写文件、运行命令、写代码、查资料） | 你的电脑（在 mtty 里输入 `miao` 即可启动） |
-| **手机端 App** | 随身聊天与遥控器：离线可直连本机模型聊天，打开远程控制后可随时操作电脑上的 `mtty` 终端与 `miao` / `agy` / `Claude Code` / `Codex` | 你的手机（iOS） |
+| **手机端 App** | 随身聊天与遥控器：离线可直连本机模型聊天，打开远程控制后可随时操作电脑上的 `mtty` 终端与 `miao` / `agy` / `Claude Code` / `Codex` | 你的手机（iOS TestFlight / Android APK） |
 
 > 即使你电脑上习惯用 **Antigravity (`agy`)**、**Claude Code** 或 **Codex**，也一样可以在 `mtty` 里运行并用手机远程控制！
 
@@ -25,7 +25,7 @@ sidebar:
 
 ## 第一步：在电脑安装 mtty 终端
 
-打开最新下载页：**[GitHub Releases（最新版）](https://github.com/mttydev/mtty/releases/latest)**，按你的电脑系统选对应安装包：
+打开最新下载页：**[官方下载中心](/zh/downloads/)**（或 [GitHub Releases](https://github.com/mttydev/mtty/releases/latest)），按你的电脑系统选对应安装包：
 
 ### Windows 电脑（最常见）
 1. 在页面下方 `Assets` 里下载 **`.msi`** 安装包（例如 `mtty-x.x.x-x86_64.msi`）。

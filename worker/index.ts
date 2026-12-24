@@ -85,7 +85,7 @@ async function fetchLatestReleaseSummary(repo: string) {
         .map((a) => ({ name: a.name, size: typeof a.size === "number" ? a.size : 0 }))
     : []
   return {
-    tag: typeof data.tag_name === "string" ? data.tag_name : "",
+    tag: typeof data.tag_name === "string" && SAFE_TAG_RE.test(data.tag_name) ? data.tag_name : "",
     publishedAt: typeof data.published_at === "string" ? data.published_at : "",
     assets,
   }
