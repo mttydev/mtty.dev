@@ -18,6 +18,7 @@ const prefix = prefixFor(lang)
 
 const MIAO_REPO = "https://github.com/mttydev/miao"
 const MTTY_RELEASES = "https://github.com/mttydev/mtty/releases/latest"
+const ANDROID_APK = "https://github.com/mttydev/miao/releases/latest/download/miao-android.apk"
 
 const copy = {
   en: {
@@ -32,6 +33,7 @@ const copy = {
     lede: "Watch live diffs, switch models, answer trust prompts, open or close desktop terminals and send 2 GB files from your phone — while your code stays on your own machine.",
     copyLabel: "Copy command",
     handbook: "Read the handbook",
+    downloadAndroid: "Download Android (.apk)",
     downloadMtty: "Download mtty",
     source: "Source",
     cap: "Live remote · iOS & Android + mtty",
@@ -186,6 +188,7 @@ const copy = {
     lede: "在地铁上\u2002沙发上或出门在外\u2002直接用手机看 diff\u2002切模型\u2002点确认弹窗\u2002开新终端并传 2GB 大文件\u2002代码始终留在你自己电脑上",
     copyLabel: "复制命令",
     handbook: "查看新手手册",
+    downloadAndroid: "下载 Android (.apk)",
     downloadMtty: "下载 mtty",
     source: "源码",
     cap: "实时远控 · iOS & Android + mtty",
@@ -347,8 +350,9 @@ const copy = {
       <InstallCommand id="install-remote-hero" label={copy.copyLabel} />
     </div>
     <div class="masthead-actions rise" style="--i:5">
-      <a class="btn solid" href={`${prefix}/docs/getting-started/`}>{copy.handbook} <span class="arrow">→</span></a>
+      <a class="btn solid" href={ANDROID_APK}>{copy.downloadAndroid} <span class="arrow">↓</span></a>
       <a class="btn" href={MTTY_RELEASES}>{copy.downloadMtty}</a>
+      <a class="btn" href={`${prefix}/docs/getting-started/`}>{copy.handbook} <span class="arrow">→</span></a>
     </div>
     <a class="scroll-cue" href="#remote-preview" aria-label={lang === "zh" ? "向下滑动浏览" : "Scroll to explore"}>
       <span>{lang === "zh" ? "向下滑动" : "Scroll"}</span>
@@ -512,6 +516,7 @@ const copy = {
       <InstallCommand id="install-remote" label={copy.copyLabel} />
     </div>
     <div class="end-links">
+      <a class="link" href={ANDROID_APK}>{copy.downloadAndroid}</a>
       <a class="link" href={`${prefix}/docs/getting-started/`}>{copy.docs}</a>
       <a class="link" href={MTTY_RELEASES}>{copy.mttyLink}</a>
       <a class="link" href={`${prefix}/miao`}>{copy.miaoLink}</a>

@@ -34,12 +34,27 @@ const description = zh
         </div>
 
         <div class="block">
-          <span class="block-label">{zh ? "选择或输入金额" : "Amount"}</span>
+          <div class="block-head">
+            <span class="block-label">{zh ? "选择或输入金额" : "Amount"}</span>
+            <span class="early-badge">{zh ? "早鸟特惠：¥19 / ¥49 / ¥99 直升等级" : "Early Bird: ¥19 / ¥49 / ¥99 tiers"}</span>
+          </div>
           <div class="preset-grid" role="group" aria-label={zh ? "预设金额" : "Preset amounts"}>
-            <button type="button" class="preset-btn" data-amount-preset="10" aria-pressed="false">¥10</button>
-            <button type="button" class="preset-btn is-active" data-amount-preset="50" aria-pressed="true">¥50</button>
-            <button type="button" class="preset-btn" data-amount-preset="100" aria-pressed="false">¥100</button>
-            <button type="button" class="preset-btn" data-amount-preset="500" aria-pressed="false">¥500</button>
+            <button type="button" class="preset-btn" data-amount-preset="10" aria-pressed="false">
+              <strong>¥10</strong>
+              <span>{zh ? "体验 7.5 折" : "Try 25% off"}</span>
+            </button>
+            <button type="button" class="preset-btn is-active" data-amount-preset="19" aria-pressed="true">
+              <strong>¥19</strong>
+              <span>{zh ? "直达 6.5 折" : "Lv.2 35% off"}</span>
+            </button>
+            <button type="button" class="preset-btn" data-amount-preset="49" aria-pressed="false">
+              <strong>¥49</strong>
+              <span>{zh ? "直达 5.8 折" : "Lv.3 42% off"}</span>
+            </button>
+            <button type="button" class="preset-btn" data-amount-preset="99" aria-pressed="false">
+              <strong>¥99</strong>
+              <span>{zh ? "永久 5 折" : "Lv.4 50% off"}</span>
+            </button>
           </div>
 
           <label class="amount-input-wrap">
@@ -48,7 +63,7 @@ const description = zh
               type="number"
               min="0.01"
               step="0.01"
-              value="50"
+              value="19"
               inputmode="decimal"
               data-amount-input
               aria-label={zh ? "自定义充值金额" : "Custom amount"}
@@ -56,8 +71,11 @@ const description = zh
             />
             <span class="amount-unit">CNY</span>
           </label>
+          <p class="tier-preview" data-topup-tier-hint>
+            {zh ? "内测早鸟：本次充值 ¥19.00 后将解锁 Lv.2 进阶会员（DeepSeek-V4/V4.1 永久 6.5 折，原门槛 ¥30，只升不降）。" : "Early Bird: ¥19.00 unlocks Lv.2 (35% off DeepSeek-V4/V4.1, formal ¥30)."}
+          </p>
           <p class="estimate" data-token-estimate>
-            {zh ? "约可调用 DeepSeek-V4.1-Flash (1214) 高峰 50M 输入 或 12.5M 输出 tokens（闲时翻倍）" : "≈ 50M input or 12.5M output tokens on DeepSeek-V4.1-Flash (1214)"}
+            {zh ? "按 6.5 折估算：约可调用 DeepSeek-V4.1-Flash (1214) 高峰 14.6M 输入 或 3.65M 输出 tokens（闲时翻倍）" : "At 35% off: ≈ 14.6M input or 3.65M output tokens on DeepSeek-V4.1-Flash (1214)"}
           </p>
         </div>
 
@@ -102,17 +120,21 @@ const description = zh
 
           <div class="summary-amount">
             <span class="summary-caption">{zh ? "应付金额" : "Total due"}</span>
-            <strong data-summary-amount>¥50.00</strong>
+            <strong data-summary-amount>¥19.00</strong>
           </div>
 
           <ul class="summary-notes">
-            <li>{zh ? "按实际 token 用量扣费，无月租" : "Pay per token, no monthly fee"}</li>
-            <li>{zh ? "余额永久有效，DeepSeek 全系官网 5 折" : "Never expires · DeepSeek 50% off list price"}</li>
+            <li>{zh ? "按实际 token 用量扣费，无月租、余额永不过期" : "Pay per token, no monthly fee, never expires"}</li>
+            <li>{zh ? "累充折扣适用于 DeepSeek-V4 / V4.1 系列（早鸟 ¥19/¥49/¥99 直升 6.5/5.8/5 折，只升不降）" : "Tier discounts apply to DeepSeek-V4 / V4.1 (Early Bird ¥19/¥49/¥99 → 35%/42%/50% off)"}</li>
           </ul>
 
           <button type="button" class="pay-btn" data-pay-submit>
-            {zh ? "前往支付宝支付 ¥50.00" : "Pay with Alipay ¥50.00"}
+            {zh ? "前往支付宝支付 ¥19.00" : "Pay with Alipay ¥19.00"}
           </button>
+
+          <p class="mobile-pay-tip" data-mobile-alipay-tip hidden>
+            {zh ? "手机端提示：当前支付宝为网页收银台，如手机浏览器跳转不便，建议使用电脑浏览器扫码支付或粘贴兑换码。" : "Mobile tip: Alipay currently uses web checkout; if redirecting on mobile is inconvenient, scan from a desktop browser or redeem a voucher."}
+          </p>
 
           <p class="pay-notice" data-pay-notice hidden></p>
         </div>
@@ -292,6 +314,24 @@ const description = zh
     color: var(--fg-muted);
   }
 
+  .block-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .early-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #b45309;
+    background: rgb(245 158 11 / 0.14);
+    border: 1px solid rgb(245 158 11 / 0.3);
+  }
+
   .preset-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -299,16 +339,60 @@ const description = zh
   }
 
   .preset-btn {
-    height: 44px;
+    min-height: 54px;
+    padding: 6px 4px;
     border-radius: 10px;
     border: 1px solid var(--border-strong);
     background: transparent;
     color: var(--fg);
     font-family: var(--font-sans);
-    font-size: 0.96rem;
-    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
     cursor: pointer;
     transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .preset-btn strong {
+    font-size: 0.98rem;
+    font-weight: 650;
+    line-height: 1.15;
+  }
+
+  .preset-btn span {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--fg-muted);
+    line-height: 1.15;
+  }
+
+  .preset-btn.is-active span {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .tier-preview {
+    margin: 0;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: rgb(22 163 74 / 0.08);
+    border: 1px solid rgb(22 163 74 / 0.22);
+    color: var(--fg);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .mobile-pay-tip {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    line-height: 1.45;
+  }
+
+  .mobile-pay-tip[hidden] {
+    display: none;
   }
 
   .preset-btn:hover {

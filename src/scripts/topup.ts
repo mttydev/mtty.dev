@@ -86,6 +86,8 @@ if (root) {
   const amountInput = root.querySelector<HTMLInputElement>("[data-amount-input]")
   const methodBtns = root.querySelectorAll<HTMLButtonElement>("[data-pay-method]")
   const estimateEl = root.querySelector<HTMLElement>("[data-token-estimate]")
+  const tierHintEl = root.querySelector<HTMLElement>("[data-topup-tier-hint]")
+  const mobileAlipayTip = root.querySelector<HTMLElement>("[data-mobile-alipay-tip]")
   const summaryEl = root.querySelector<HTMLElement>("[data-summary-amount]")
   const submitBtn = root.querySelector<HTMLButtonElement>("[data-pay-submit]")
   const noticeEl = root.querySelector<HTMLElement>("[data-pay-notice]")
@@ -96,12 +98,33 @@ if (root) {
     link.href = CONSOLE_URL
   }
 
-  let selectedAmount = 50
+  let selectedAmount = 19
   let selectedMethod: "wxpay" | "alipay" = "alipay"
   let livePackages: TopupPackageDto[] = []
   let liveChannels: PaymentChannelDto[] = []
   let walletSignedIn = false
   let alipayDirectEnabled = false
+  let alipayWapEnabled = false
+  let tierMode: "early_bird" | "formal" = "early_bird"
+  let currentTierLevel = 1
+  let currentCumulativePaid = 0
+  const isMobileUa = /iphone|ipad|android|mobile|micromessenger|qq\//i.test(navigator.userAgent)
+
+  const TIERS = [
+    { level: 1, nameZh: "Lv.1 标准会员", nameEn: "Lv.1 Standard", discount: 7.5, early: 0, formal: 0 },
+    { level: 2, nameZh: "Lv.2 进阶会员", nameEn: "Lv.2 Plus", discount: 6.5, early: 19, formal: 30 },
+    { level: 3, nameZh: "Lv.3 极客会员", nameEn: "Lv.3 Pro", discount: 5.8, early: 49, formal: 100 },
+    { level: 4, nameZh: "Lv.4 实验室会员", nameEn: "Lv.4 Lab", discount: 5.0, early: 99, formal: 300 },
+  ]
+  const thresholdOf = (t: (typeof TIERS)[number]) => (tierMode === "early_bird" ? t.early : t.formal)
+  const projectedTier = (addAmount: number) => {
+    const projectedPaid = currentCumulativePaid + Math.max(0, addAmount)
+    let lv = currentTierLevel
+    for (const t of TIERS) {
+      if (projectedPaid + 1e-6 >= thresholdOf(t) && t.level > lv) lv = t.level
+    }
+    return TIERS.find((t) => t.level === lv) ?? TIERS[0]
+  }
 
   let toastTimer: number | undefined
   let redirectTimer: number | undefined
@@ -249,16 +272,50 @@ if (root) {
             : "Pay with Alipay"
       submitBtn.textContent = valid ? `${methodLabel} ${formatted}` : zh ? "请输入有效金额（最低 ¥0.01）" : "Minimum amount ¥0.01"
     }
+    const effTier = projectedTier(valid ? rounded : 0)
+    if (tierHintEl) {
+      if (!valid) {
+        tierHintEl.textContent = zh
+          ? "内测早鸟：累充 ¥19 / ¥49 / ¥99 永久解锁 DeepSeek-V4 / V4.1 6.5 / 5.8 / 5.0 折（只升不降）。"
+          : "Early Bird: ¥19 / ¥49 / ¥99 unlocks permanent 35% / 42% / 50% off DeepSeek-V4 / V4.1."
+      } else {
+        const nextT = TIERS.find((t) => t.level === effTier.level + 1)
+        const afterPaid = currentCumulativePaid + rounded
+        if (effTier.level > currentTierLevel) {
+          const formalNote =
+            tierMode === "early_bird" && effTier.formal > effTier.early
+              ? zh
+                ? `（早鸟特惠，原门槛 ¥${effTier.formal}）`
+                : ` (Early Bird; formal ¥${effTier.formal})`
+              : ""
+          tierHintEl.textContent = zh
+            ? `本次充值后将立即升级为 ${effTier.nameZh}：DeepSeek-V4 / V4.1 享永久 ${effTier.discount} 折${formalNote}，只升不降。`
+            : `This top-up unlocks ${effTier.nameEn}: permanent ${Math.round((10 - effTier.discount) * 10)}% off DeepSeek-V4 / V4.1${formalNote}.`
+        } else if (nextT) {
+          const need = Math.max(0, thresholdOf(nextT) - afterPaid)
+          tierHintEl.textContent = zh
+            ? `充值后为 ${effTier.nameZh}（DeepSeek-V4/V4.1 ${effTier.discount} 折）；再充 ¥${need.toFixed(2)} 即可永久升级 ${nextT.nameZh}（${nextT.discount} 折）。`
+            : `After top-up: ${effTier.nameEn}; ¥${need.toFixed(2)} more unlocks ${nextT.nameEn}.`
+        } else {
+          tierHintEl.textContent = zh
+            ? "已达最高等级 Lv.4 实验室会员：DeepSeek-V4 / V4.1 终身 5.0 折（只升不降）。"
+            : "Max tier Lv.4 unlocked: lifetime 50% off DeepSeek-V4 / V4.1."
+        }
+      }
+    }
+    if (mobileAlipayTip) {
+      mobileAlipayTip.hidden = !(isMobileUa && selectedMethod === "alipay" && !alipayWapEnabled)
+    }
     if (estimateEl) {
       if (!valid) {
         estimateEl.textContent = zh ? "单笔充值金额最低 ¥0.01，最高不设限" : "Minimum ¥0.01, no upper limit"
       } else {
-        // Based on DeepSeek-V4.1-Flash 50%-off peak: ¥1/1M input, ¥4/1M output
-        const inputStr = formatTokens(rounded)
-        const outputStr = formatTokens(rounded / 4)
+        const discRatio = effTier.discount / 10
+        const inputStr = formatTokens(rounded / (2 * discRatio))
+        const outputStr = formatTokens(rounded / (8 * discRatio))
         estimateEl.textContent = zh
-          ? `约可调用 DeepSeek-V4.1-Flash (1214) 高峰 ${inputStr} 输入 或 ${outputStr} 输出 tokens（闲时翻倍）`
-          : `≈ ${inputStr} input or ${outputStr} output tokens on DeepSeek-V4.1-Flash (1214) peak (2× off-peak)`
+          ? `按 ${effTier.discount} 折估算：约可调用 DeepSeek-V4.1-Flash (1214) 高峰 ${inputStr} 输入 或 ${outputStr} 输出 tokens（闲时翻倍）`
+          : `At ${Math.round((10 - effTier.discount) * 10)}% off: ≈ ${inputStr} input or ${outputStr} output tokens on DeepSeek-V4.1-Flash peak (2× off-peak)`
       }
     }
   }
@@ -322,9 +379,29 @@ if (root) {
         liveChannels = chs.filter((c) => c.enabled)
       }
       if (aRes.ok) {
-        const status = (await aRes.json()) as { enabled?: boolean }
+        const status = (await aRes.json()) as { enabled?: boolean; wapEnabled?: boolean; tierMode?: string }
         alipayDirectEnabled = Boolean(status.enabled)
+        alipayWapEnabled = Boolean(status.wapEnabled)
+        if (status.tierMode === "formal" || status.tierMode === "early_bird") {
+          tierMode = status.tierMode
+        }
       }
+      if (walletSignedIn) {
+        try {
+          const bRes = await fetch("/portal/api/bills", { credentials: "include" })
+          if (bRes.ok) {
+            const bData = (await bRes.json()) as { tier?: { level?: number; cumulativePaid?: number; mode?: string } }
+            if (bData.tier) {
+              if (typeof bData.tier.level === "number") currentTierLevel = bData.tier.level
+              if (typeof bData.tier.cumulativePaid === "number") currentCumulativePaid = bData.tier.cumulativePaid
+              if (bData.tier.mode === "formal" || bData.tier.mode === "early_bird") tierMode = bData.tier.mode
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+      syncUi()
       return walletSignedIn
     }
 
