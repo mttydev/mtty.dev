@@ -1,0 +1,731 @@
+---
+import MarketingLayout from "../../layouts/MarketingLayout.astro"
+import { prefixFor, type Locale } from "../../i18n/routes"
+
+interface Props {
+  lang: Locale
+}
+const { lang } = Astro.props
+const zh = lang === "zh"
+const prefix = prefixFor(lang)
+
+const title = zh ? "官方下载中心 — mtty & miao" : "Official Downloads — mtty & miao"
+const description = zh
+  ? "由 Cloudflare 全球边缘网络加速分发，直连下载最新版 MiaoDesktop、mtty Terminal、miao CLI 与 MiaoRemote Android，附 SHA-256 校验与数字签名。"
+  : "Download verified builds of MiaoDesktop, mtty Terminal, miao CLI, and MiaoRemote via Cloudflare edge delivery with SHA-256 checksums and signatures."
+
+const DL_BASE = "https://mtty.dev/downloads"
+const MIAO_LATEST = `${DL_BASE}/miao/latest`
+const MTTY_LATEST = `${DL_BASE}/mtty/latest`
+---
+
+<MarketingLayout lang={lang} title={title} description={description} card="home">
+  <section class="dl-hero">
+    <div class="dl-wrap">
+      <div class="dl-kicker">
+        <span class="dot" aria-hidden="true"></span>
+        <span>{zh ? "Cloudflare 边缘安全分发 · 零源站暴露" : "Cloudflare Edge Verified Delivery"}</span>
+      </div>
+      <h1>{zh ? "下载 mtty 与 miao" : "Download mtty & miao"}</h1>
+      <p class="dl-lead">
+        {
+          zh
+            ? "所有安装包直接通过 mtty.dev Cloudflare 边缘网络加密传输，实时同步最新正式版，并附带 SHA-256 校验值或 Minisign 签名。"
+            : "All installers stream over HTTPS through mtty.dev on Cloudflare, always synced to the latest signed release."
+        }
+      </p>
+
+      <div class="dl-detect" data-os-banner hidden>
+        <span class="detect-label">{zh ? "为你识别到当前系统：" : "Detected system:"}</span>
+        <strong data-os-name></strong>
+        <a class="btn-solid compact" data-os-desktop-link href={`${MIAO_LATEST}/miao-desktop-macos-arm64.dmg`}>
+          {zh ? "下载 MiaoDesktop" : "Get MiaoDesktop"}
+        </a>
+        <a class="btn-ghost compact" data-os-mtty-link href={`${MTTY_LATEST}/mtty-macos-arm64.zip`}>
+          {zh ? "下载 mtty" : "Get mtty"}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="dl-main">
+    <div class="dl-wrap">
+      <div class="dl-grid">
+        <!-- Card 1: MiaoDesktop -->
+        <article class="dl-card" id="miao">
+          <div class="card-head">
+            <div>
+              <h2>MiaoDesktop</h2>
+              <p class="card-sub">
+                {zh ? "原生桌面 AI 工作台（含本地终端、文档预览与画布）" : "Native AI desktop workspace with preview & widgets"}
+              </p>
+            </div>
+            <span class="ver-pill" data-ver="miao">{zh ? "最新版" : "Latest"}</span>
+          </div>
+
+          <ul class="asset-list">
+            <li>
+              <a class="asset-link" href={`${MIAO_LATEST}/miao-desktop-macos-arm64.dmg`}>
+                <span>
+                  <strong>macOS (Apple Silicon · M1–M4)</strong>
+                  <small>miao-desktop-macos-arm64.dmg</small>
+                </span>
+                <span class="asset-meta" data-size="miao:miao-desktop-macos-arm64.dmg">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MIAO_LATEST}/miao-desktop-macos-arm64.dmg.sha256`}>SHA-256</a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MIAO_LATEST}/miao-desktop-macos-x64.dmg`}>
+                <span>
+                  <strong>macOS (Intel x64)</strong>
+                  <small>miao-desktop-macos-x64.dmg</small>
+                </span>
+                <span class="asset-meta" data-size="miao:miao-desktop-macos-x64.dmg">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MIAO_LATEST}/miao-desktop-macos-x64.dmg.sha256`}>SHA-256</a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MIAO_LATEST}/miao-desktop-windows-x64-setup.exe`}>
+                <span>
+                  <strong>Windows (x64 安装包)</strong>
+                  <small>miao-desktop-windows-x64-setup.exe</small>
+                </span>
+                <span class="asset-meta" data-size="miao:miao-desktop-windows-x64-setup.exe">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MIAO_LATEST}/miao-desktop-windows-x64-setup.exe.sha256`}>SHA-256</a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MIAO_LATEST}/miao-desktop-windows-x64-portable.zip`}>
+                <span>
+                  <strong>Windows (x64 免安装绿色版)</strong>
+                  <small>miao-desktop-windows-x64-portable.zip</small>
+                </span>
+                <span class="asset-meta" data-size="miao:miao-desktop-windows-x64-portable.zip">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MIAO_LATEST}/miao-desktop-windows-x64-portable.zip.sha256`}>SHA-256</a>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Card 2: mtty Terminal -->
+        <article class="dl-card" id="mtty">
+          <div class="card-head">
+            <div>
+              <h2>mtty Terminal</h2>
+              <p class="card-sub">
+                {zh ? "GPU 加速多窗格 AI 终端（含 T3 Git 工作流与检查点）" : "GPU-accelerated AI terminal with T3 Git workflow & checkpoints"}
+              </p>
+            </div>
+            <span class="ver-pill" data-ver="mtty">{zh ? "最新版" : "Latest"}</span>
+          </div>
+
+          <ul class="asset-list">
+            <li>
+              <a class="asset-link" href={`${MTTY_LATEST}/mtty-macos-arm64.zip`}>
+                <span>
+                  <strong>macOS (Apple Silicon · M1–M4)</strong>
+                  <small>mtty-macos-arm64.zip（解压即用）</small>
+                </span>
+                <span class="asset-meta" data-size="mtty:mtty-macos-arm64.zip">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MTTY_LATEST}/mtty-macos-arm64.zip.sig`}>.sig</a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MTTY_LATEST}/mtty-macos-x86_64.zip`}>
+                <span>
+                  <strong>macOS (Intel x86_64)</strong>
+                  <small>mtty-macos-x86_64.zip</small>
+                </span>
+                <span class="asset-meta" data-size="mtty:mtty-macos-x86_64.zip">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MTTY_LATEST}/mtty-macos-x86_64.zip.sig`}>.sig</a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MTTY_LATEST}/mtty-windows-x86_64.zip`}>
+                <span>
+                  <strong>Windows (x64 压缩包)</strong>
+                  <small>mtty-windows-x86_64.zip</small>
+                </span>
+                <span class="asset-meta" data-size="mtty:mtty-windows-x86_64.zip">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MTTY_LATEST}/mtty-windows-x86_64.zip.sig`}>.sig</a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MTTY_LATEST}/mtty-linux-x86_64.AppImage`}>
+                <span>
+                  <strong>Linux (x64 AppImage)</strong>
+                  <small>mtty-linux-x86_64.AppImage</small>
+                </span>
+                <span class="asset-meta" data-size="mtty:mtty-linux-x86_64.AppImage">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MTTY_LATEST}/mtty-linux-x86_64.AppImage.sig`}>.sig</a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MTTY_LATEST}/mtty-linux-x86_64.tar.gz`}>
+                <span>
+                  <strong>Linux (x64 tar.gz)</strong>
+                  <small>mtty-linux-x86_64.tar.gz</small>
+                </span>
+                <span class="asset-meta" data-size="mtty:mtty-linux-x86_64.tar.gz">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MTTY_LATEST}/mtty-linux-x86_64.tar.gz.sig`}>.sig</a>
+            </li>
+          </ul>
+          <p class="card-foot">
+            <a href={`${MTTY_LATEST}/minisign.pub`}>{zh ? "Minisign 公钥" : "Minisign public key"}</a>
+            <span>·</span>
+            <a href={`${MTTY_LATEST}/latest.json`}>latest.json</a>
+          </p>
+        </article>
+
+        <!-- Card 3: miao CLI -->
+        <article class="dl-card" id="cli">
+          <div class="card-head">
+            <div>
+              <h2>miao CLI</h2>
+              <p class="card-sub">
+                {zh ? "纯 Rust 单文件命令行编码 Agent，毫秒级启动" : "Native single-binary Rust coding agent"}
+              </p>
+            </div>
+            <span class="ver-pill" data-ver="miao">{zh ? "最新版" : "Latest"}</span>
+          </div>
+
+          <div class="cmd-box">
+            <div class="cmd-label">{zh ? "macOS / Linux 一键安装" : "macOS / Linux one-liner"}</div>
+            <code>curl -fsSL https://mtty.dev/miao/install | bash</code>
+          </div>
+          <div class="cmd-box">
+            <div class="cmd-label">{zh ? "Windows PowerShell 一键安装" : "Windows PowerShell"}</div>
+            <code>irm https://mtty.dev/miao/install.ps1 | iex</code>
+          </div>
+
+          <ul class="asset-list compact">
+            <li>
+              <a class="asset-link" href={`${MIAO_LATEST}/miao-darwin-arm64.zip`}>
+                <span><strong>macOS ARM64</strong> <small>miao-darwin-arm64.zip</small></span>
+                <span class="asset-meta" data-size="miao:miao-darwin-arm64.zip">↓</span>
+              </a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MIAO_LATEST}/miao-windows-x64.zip`}>
+                <span><strong>Windows x64</strong> <small>miao-windows-x64.zip</small></span>
+                <span class="asset-meta" data-size="miao:miao-windows-x64.zip">↓</span>
+              </a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MIAO_LATEST}/miao-linux-x64.tar.gz`}>
+                <span><strong>Linux x64</strong> <small>miao-linux-x64.tar.gz</small></span>
+                <span class="asset-meta" data-size="miao:miao-linux-x64.tar.gz">↓</span>
+              </a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${MIAO_LATEST}/miao-linux-arm64.tar.gz`}>
+                <span><strong>Linux ARM64</strong> <small>miao-linux-arm64.tar.gz</small></span>
+                <span class="asset-meta" data-size="miao:miao-linux-arm64.tar.gz">↓</span>
+              </a>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Card 4: MiaoRemote Mobile -->
+        <article class="dl-card" id="remote">
+          <div class="card-head">
+            <div>
+              <h2>MiaoRemote</h2>
+              <p class="card-sub">
+                {zh ? "手机端随时查看进度、批准权限并远程操控电脑终端" : "Monitor runs, approve actions, and control hosts from mobile"}
+              </p>
+            </div>
+            <span class="ver-pill">{zh ? "移动端" : "Mobile"}</span>
+          </div>
+
+          <ul class="asset-list">
+            <li>
+              <a class="asset-link" href={`${MIAO_LATEST}/miao-android.apk`}>
+                <span>
+                  <strong>Android 安装包 (APK)</strong>
+                  <small>miao-android.apk</small>
+                </span>
+                <span class="asset-meta" data-size="miao:miao-android.apk">{zh ? "下载 ↓" : "Download ↓"}</span>
+              </a>
+              <a class="sha-link" href={`${MIAO_LATEST}/miao-android.apk.sha256`}>SHA-256</a>
+            </li>
+            <li>
+              <a class="asset-link" href={`${prefix}/remote`}>
+                <span>
+                  <strong>iOS (TestFlight)</strong>
+                  <small>{zh ? "查看 iOS 安装指引与配对教程" : "View iOS TestFlight & pairing guide"}</small>
+                </span>
+                <span class="asset-meta">{zh ? "前往 →" : "Open →"}</span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="security-note">
+            <strong>{zh ? "安全与完整性说明" : "Integrity & Security"}</strong>
+            <p>
+              {
+                zh
+                  ? "所有文件均从官方发布构建经 Cloudflare 边缘 HTTPS 加密流式分发，无第三方二次打包，可随时对照旁侧 .sha256 或 .sig 验签。"
+                  : "Every file is streamed directly from signed official releases over Cloudflare HTTPS with no third-party repacking."
+              }
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <details class="all-assets" data-all-assets-box hidden>
+        <summary>{zh ? "查看全部发行文件清单（含 MSI / DEB / 全部校验文件）" : "View complete release asset manifest (MSI, DEB, checksums)"}</summary>
+        <div class="all-assets-cols" data-all-assets-list></div>
+      </details>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const zh = document.documentElement.lang.startsWith("zh")
+      const fmtBytes = (n) => {
+        if (!n || n <= 0) return zh ? "下载 ↓" : "Download ↓"
+        if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`
+        return `${Math.max(1, Math.round(n / 1024))} KB`
+      }
+
+      // 1. OS detection banner
+      const ua = navigator.userAgent || ""
+      const plat = (navigator.platform || "").toLowerCase()
+      const banner = document.querySelector("[data-os-banner]")
+      const osName = document.querySelector("[data-os-name]")
+      const deskLink = document.querySelector("[data-os-desktop-link]")
+      const mttyLink = document.querySelector("[data-os-mtty-link]")
+      if (banner && osName && deskLink && mttyLink) {
+        if (/windows/i.test(ua) || plat.includes("win")) {
+          osName.textContent = "Windows (x64)"
+          deskLink.setAttribute("href", "https://mtty.dev/downloads/miao/latest/miao-desktop-windows-x64-setup.exe")
+          mttyLink.setAttribute("href", "https://mtty.dev/downloads/mtty/latest/mtty-windows-x86_64.zip")
+          banner.hidden = false
+        } else if (/mac os x|macintosh/i.test(ua) && !/iphone|ipad/i.test(ua)) {
+          osName.textContent = "macOS (Apple Silicon)"
+          deskLink.setAttribute("href", "https://mtty.dev/downloads/miao/latest/miao-desktop-macos-arm64.dmg")
+          mttyLink.setAttribute("href", "https://mtty.dev/downloads/mtty/latest/mtty-macos-arm64.zip")
+          banner.hidden = false
+        } else if (/android/i.test(ua)) {
+          osName.textContent = "Android"
+          deskLink.textContent = zh ? "下载 Android APK" : "Get Android APK"
+          deskLink.setAttribute("href", "https://mtty.dev/downloads/miao/latest/miao-android.apk")
+          mttyLink.hidden = true
+          banner.hidden = false
+        } else if (/linux/i.test(ua)) {
+          osName.textContent = "Linux (x64)"
+          deskLink.textContent = zh ? "下载 miao CLI" : "Get miao CLI"
+          deskLink.setAttribute("href", "https://mtty.dev/downloads/miao/latest/miao-linux-x64.tar.gz")
+          mttyLink.setAttribute("href", "https://mtty.dev/downloads/mtty/latest/mtty-linux-x86_64.AppImage")
+          banner.hidden = false
+        }
+      }
+
+      // 2. Hydrate live release tags, exact file sizes, and full manifest from Cloudflare Worker
+      fetch("https://mtty.dev/downloads/api/releases")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data) return
+          for (const repo of ["miao", "mtty"]) {
+            const rel = data[repo]
+            if (!rel) continue
+            if (rel.tag) {
+              for (const el of document.querySelectorAll(`[data-ver="${repo}"]`)) {
+                el.textContent = rel.tag
+              }
+            }
+            for (const a of rel.assets || []) {
+              const slot = document.querySelector(`[data-size="${repo}:${a.name}"]`)
+              if (slot) slot.textContent = fmtBytes(a.size)
+            }
+          }
+          const box = document.querySelector("[data-all-assets-box]")
+          const list = document.querySelector("[data-all-assets-list]")
+          if (box && list && (data.miao?.assets?.length || data.mtty?.assets?.length)) {
+            const renderCol = (repo, label, rel) => {
+              if (!rel?.assets?.length) return ""
+              const rows = rel.assets
+                .map(
+                  (a) =>
+                    `<li><a href="https://mtty.dev/downloads/${repo}/latest/${encodeURIComponent(a.name)}">${a.name}</a><span>${fmtBytes(a.size)}</span></li>`,
+                )
+                .join("")
+              return `<div class="manifest-col"><h3>${label} ${rel.tag || ""}</h3><ul>${rows}</ul></div>`
+            }
+            list.innerHTML =
+              renderCol("miao", "miao / MiaoDesktop", data.miao) + renderCol("mtty", "mtty Terminal", data.mtty)
+            box.hidden = false
+          }
+        })
+        .catch(() => {})
+    })()
+  </script>
+</MarketingLayout>
+
+<style>
+  .dl-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .dl-hero {
+    padding: 56px 0 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dl-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--fg-muted);
+    margin-bottom: 14px;
+  }
+
+  .dl-kicker .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #16a34a;
+  }
+
+  .dl-hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+    letter-spacing: -0.025em;
+    color: var(--fg);
+  }
+
+  .dl-lead {
+    margin: 0;
+    max-width: 680px;
+    color: var(--fg-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .dl-detect {
+    margin-top: 22px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 0.9rem;
+  }
+
+  .dl-detect[hidden] {
+    display: none;
+  }
+
+  .detect-label {
+    color: var(--fg-muted);
+  }
+
+  .btn-solid,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 140ms ease, border-color 140ms ease;
+  }
+
+  .btn-solid {
+    background: var(--fg);
+    color: var(--bg);
+    border: 1px solid var(--fg);
+  }
+
+  .btn-solid:hover {
+    opacity: 0.86;
+  }
+
+  .btn-ghost {
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--fg);
+  }
+
+  .dl-main {
+    padding: 32px 0 72px;
+  }
+
+  .dl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .dl-card {
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-head h2 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+    color: var(--fg);
+  }
+
+  .card-sub {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--fg-muted);
+    line-height: 1.45;
+  }
+
+  .ver-pill {
+    flex: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .asset-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .asset-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .asset-link {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    text-decoration: none;
+    color: var(--fg);
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+
+  .asset-link:hover {
+    border-color: var(--fg);
+    background: var(--bg-tint);
+  }
+
+  .asset-link span:first-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .asset-link strong {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .asset-link small {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .asset-meta {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    white-space: nowrap;
+  }
+
+  .sha-link {
+    flex: none;
+    padding: 8px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-decoration: none;
+  }
+
+  .sha-link:hover {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+
+  .cmd-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    display: grid;
+    gap: 4px;
+  }
+
+  .cmd-label {
+    font-size: 0.75rem;
+    color: var(--fg-faint);
+  }
+
+  .cmd-box code {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--fg);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .card-foot {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--fg-faint);
+  }
+
+  .card-foot a {
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+
+  .card-foot a:hover {
+    color: var(--fg);
+  }
+
+  .security-note {
+    margin-top: auto;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-tint);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+
+  .security-note strong {
+    display: block;
+    color: var(--fg);
+    margin-bottom: 4px;
+  }
+
+  .security-note p {
+    margin: 0;
+  }
+
+  .all-assets {
+    margin-top: 24px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .all-assets summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .all-assets-cols {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .all-assets :global(.manifest-col h3) {
+    margin: 0 0 8px;
+    font-size: 0.92rem;
+    color: var(--fg);
+  }
+
+  .all-assets :global(.manifest-col ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .all-assets :global(.manifest-col li) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .all-assets :global(.manifest-col a) {
+    color: var(--fg);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .all-assets :global(.manifest-col a:hover) {
+    text-decoration: underline;
+  }
+
+  .all-assets :global(.manifest-col span) {
+    flex: none;
+    color: var(--fg-faint);
+  }
+
+  @media (max-width: 860px) {
+    .dl-grid,
+    .all-assets-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
