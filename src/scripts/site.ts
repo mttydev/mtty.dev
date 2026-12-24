@@ -1,3 +1,5 @@
+import { applyCnDomesticDownloads, isCnEditionHost } from "./cn-downloads"
+
 // Fades sections in as they reach the viewport.
 //
 // The hiding class is applied from here rather than written into the markup, and
@@ -271,7 +273,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-t
 // Region edition switcher (Global mtty.dev <-> China Mainland miao.biz).
 // Detects the current host at runtime so the same static build works seamlessly
 // on both domains and preserves the current route when switching editions.
-const isCnEdition = /(^|\.)miao\.biz$/i.test(window.location.hostname)
+const isCnEdition = isCnEditionHost()
 const currentEdition = isCnEdition ? "cn" : "global"
 
 if (isCnEdition) {
@@ -288,6 +290,7 @@ if (isCnEdition) {
   for (const el of document.querySelectorAll<HTMLElement>("[data-footer-icp], [data-cn-only]")) {
     el.hidden = false
   }
+  applyCnDomesticDownloads()
 }
 
 for (const menu of document.querySelectorAll<HTMLElement>("[data-region-menu]")) {

@@ -11,13 +11,24 @@ const homeHref = isZh ? "/zh/" : "/"
 <div class="site-title-wrap">
   <a class="site-brand" href={homeHref} aria-label={isZh ? "mtty.dev 首页" : "mtty.dev home"}>
     <MiaoMark size={36} />
-    <span class="wordmark">MTTY<em>.DEV</em></span>
+    <span class="wordmark" data-site-wordmark>MTTY<em>.DEV</em></span>
   </a>
   <a class="back-home" href={homeHref}>
     <span class="back-arrow" aria-hidden="true">←</span>
     <span>{isZh ? "返回首页" : "Home"}</span>
   </a>
 </div>
+
+<script>
+  import { applyCnDomesticDownloads, isCnEditionHost } from "../../scripts/cn-downloads"
+
+  if (isCnEditionHost()) {
+    for (const el of document.querySelectorAll<HTMLElement>("[data-site-wordmark]")) {
+      el.innerHTML = "MIAO<em>.BIZ</em>"
+    }
+    applyCnDomesticDownloads()
+  }
+</script>
 
 <style>
   .site-title-wrap {
