@@ -1,13 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mtty-dev",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-10-01",
-  // The site is fully static: there is no Worker script, only assets. Astro
-  // writes dist/404.html, so unmatched paths get the site's own 404 page rather
-  // than Cloudflare's default.
+  // Static site served directly by Cloudflare Assets; only `/_oauth/*` hits
+  // the Worker to relay GitHub OAuth token exchange for CN deployments.
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/_oauth/*"]
   },
   "routes": [
     {
