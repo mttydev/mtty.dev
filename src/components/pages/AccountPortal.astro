@@ -246,6 +246,19 @@ const description = zh
                   </form>
                 </div>
                 <div class="models-strip" data-models-strip hidden></div>
+                <div class="tier-strip" data-tier-strip hidden>
+                  <div class="tier-strip-top">
+                    <div class="tier-strip-title">
+                      <span class="tag online" data-tier-badge>{zh ? "Lv.1 标准会员 · 7.5 折" : "Lv.1 · 25% off"}</span>
+                      <span class="tier-early-pill" data-tier-early-pill>{zh ? "内测早鸟门槛生效中" : "Early-bird thresholds"}</span>
+                    </div>
+                    <span class="tier-paid-text" data-tier-paid>{zh ? "累计实付 ¥0.00" : "Total paid ¥0.00"}</span>
+                  </div>
+                  <div class="meter"><div class="meter-fill tier-fill" data-tier-fill style="width: 0%"></div></div>
+                  <p class="tier-strip-desc" data-tier-desc>
+                    {zh ? "内测早鸟：再充 ¥19.00 永久升级 Lv.2 进阶会员（DeepSeek-V4/V4.1 6.5 折，只升不降）。" : "Early bird: top up ¥19.00 to unlock Lv.2 (35% off DeepSeek-V4/V4.1, never downgrades)."}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -312,15 +325,72 @@ const description = zh
             </div>
           </div>
 
-          <!-- TAB 4: MODEL PRICING (50% of DeepSeek official) -->
+          <!-- TAB 4: MODEL PRICING (Cumulative Tiered Discounts for DeepSeek-V4 / V4.1) -->
           <div class="panel" data-portal-panel="pricing" hidden>
             <div class="card">
               <div class="card-head">
                 <div class="row-title">
-                  <h3>{zh ? "模型定价（人民币）" : "Model Pricing (CNY)"}</h3>
-                  <span class="tag online">{zh ? "DeepSeek 官网 5 折" : "DeepSeek 50% off"}</span>
+                  <h3>{zh ? "累充会员折扣（DeepSeek-V4 / V4.1 专享）" : "Cumulative Tier Discounts (DeepSeek-V4 / V4.1)"}</h3>
+                  <span class="tag online">{zh ? "早鸟门槛限时特惠" : "Early-Bird Perk"}</span>
                 </div>
-                <span class="card-hint">{zh ? "单位：元 / 百万 tokens · 缓存命中按官网原价" : "CNY / 1M tokens · Cached input at list price"}</span>
+                <span class="card-hint">{zh ? "只升不降 · 余额永不过期 · 仅统计实付充值" : "Never downgrades · Balance never expires"}</span>
+              </div>
+
+              <div class="price-table-wrap">
+                <table class="price-table tier-table">
+                  <thead>
+                    <tr>
+                      <th>{zh ? "会员等级" : "Tier"}</th>
+                      <th>{zh ? "当前早鸟门槛（正式门槛）" : "Early-Bird (Formal)"}</th>
+                      <th>{zh ? "DeepSeek-V4 / V4.1 折扣" : "DeepSeek-V4 / V4.1 Rate"}</th>
+                      <th>{zh ? "权益说明" : "Perks"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-tier-row="1">
+                      <td><strong>{zh ? "Lv.1 标准会员" : "Lv.1 Standard"}</strong></td>
+                      <td><strong>¥0</strong></td>
+                      <td><strong>{zh ? "官网 7.5 折" : "25% off"}</strong></td>
+                      <td>{zh ? "注册即享，¥0.01 起充" : "Instant on sign-up"}</td>
+                    </tr>
+                    <tr data-tier-row="2">
+                      <td><strong>{zh ? "Lv.2 进阶会员" : "Lv.2 Plus"}</strong></td>
+                      <td><strong>¥19</strong> <s>¥30</s></td>
+                      <td><strong>{zh ? "官网 6.5 折" : "35% off"}</strong></td>
+                      <td>{zh ? "永久保留，只升不降" : "Permanent, never downgrades"}</td>
+                    </tr>
+                    <tr data-tier-row="3">
+                      <td><strong>{zh ? "Lv.3 极客会员" : "Lv.3 Pro"}</strong></td>
+                      <td><strong>¥49</strong> <s>¥100</s></td>
+                      <td><strong>{zh ? "官网 5.8 折" : "42% off"}</strong></td>
+                      <td>{zh ? "永久保留，只升不降" : "Permanent, never downgrades"}</td>
+                    </tr>
+                    <tr data-tier-row="4">
+                      <td><strong>{zh ? "Lv.4 实验室会员" : "Lv.4 Lab"}</strong></td>
+                      <td><strong>¥99</strong> <s>¥300</s></td>
+                      <td><strong>{zh ? "官网 5.0 折" : "50% off"}</strong></td>
+                      <td>{zh ? "终身封顶半价，后续恢复 ¥300 不影响已解锁用户" : "Lifetime 50% off even after formal ¥300 returns"}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p class="card-desc">
+                {
+                  zh
+                    ? "说明：当前累充会员折扣仅适用于 DeepSeek-V4 / V4.1 系列模型（DeepSeek-V4.1-Flash、DeepSeek-V4-Pro）；后续新上线模型将按届时上游通道成本单独公示定价与折扣。早鸟期间解锁的等级永久保留，未来恢复正式门槛（¥30 / ¥100 / ¥300）后绝不降级。"
+                    : "Note: Cumulative tier discounts apply specifically to the DeepSeek-V4 / V4.1 model family (DeepSeek-V4.1-Flash, DeepSeek-V4-Pro). Future models will be priced separately based on upstream costs. Any tier unlocked during Early Bird is permanently kept."
+                }
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="row-title">
+                  <h3>{zh ? "模型单价参考（人民币）" : "Model Unit Rates (CNY)"}</h3>
+                  <span class="tag">{zh ? "全系透传官网峰谷" : "Official Peak / Off-Peak"}</span>
+                </div>
+                <span class="card-hint">{zh ? "单位：元 / 百万 tokens · 缓存命中基准按官网原价" : "CNY / 1M tokens · Cached input at list price"}</span>
               </div>
 
               <div class="price-table-wrap">
@@ -328,38 +398,47 @@ const description = zh
                   <thead>
                     <tr>
                       <th>{zh ? "模型 / 时段" : "Model / Window"}</th>
-                      <th>{zh ? "缓存命中（原价）" : "Cached (List)"}</th>
-                      <th>{zh ? "输入（折后）" : "Input"}</th>
-                      <th>{zh ? "输出（折后）" : "Output"}</th>
+                      <th>{zh ? "缓存命中" : "Cached"}</th>
+                      <th>{zh ? "输入（Lv.1 起 → Lv.4）" : "Input (Lv.1 → Lv.4)"}</th>
+                      <th>{zh ? "输出（Lv.1 起 → Lv.4）" : "Output (Lv.1 → Lv.4)"}</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "5 折" : "50% off"}</span>
+                        <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "7.5折 → 5折" : "25–50% off"}</span>
                         <span class="price-sub">{zh ? "默认推荐 · 高峰时段（北京时间周一至周五 09:00–12:00、14:00–18:00）" : "Default · Peak (Mon–Fri 09:00–12:00, 14:00–18:00 UTC+8)"}</span>
                       </td>
                       <td><strong>¥0.04</strong></td>
-                      <td><strong>¥1.00</strong> <s>¥2.00</s></td>
-                      <td><strong>¥4.00</strong> <s>¥8.00</s></td>
+                      <td><strong>¥1.50 → ¥1.00</strong> <s>¥2.00</s></td>
+                      <td><strong>¥6.00 → ¥4.00</strong> <s>¥8.00</s></td>
                     </tr>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "5 折" : "50% off"}</span>
-                        <span class="price-sub">{zh ? "默认推荐 · 空闲时段（北京时间其余时段及周末全天）" : "Default · Off-peak (All other hours & weekends, UTC+8)"}</span>
+                        <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "7.5折 → 5折" : "25–50% off"}</span>
+                        <span class="price-sub">{zh ? "默认推荐 · 空闲时段（北京时间其余时段及周末全天，高峰半价）" : "Default · Off-peak (All other hours & weekends, 50% of peak)"}</span>
                       </td>
                       <td><strong>¥0.02</strong></td>
-                      <td><strong>¥0.50</strong> <s>¥1.00</s></td>
-                      <td><strong>¥2.00</strong> <s>¥4.00</s></td>
+                      <td><strong>¥0.75 → ¥0.50</strong> <s>¥1.00</s></td>
+                      <td><strong>¥3.00 → ¥2.00</strong> <s>¥4.00</s></td>
                     </tr>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4-Pro</strong> <span class="tag">{zh ? "5 折" : "50% off"}</span>
-                        <span class="price-sub">{zh ? "全天统一价（无峰谷区分）" : "Flat all-day rate (no peak/off-peak split)"}</span>
+                        <strong>DeepSeek-V4-Pro (GA 0813)</strong> <span class="tag">{zh ? "7.5折 → 5折" : "25–50% off"}</span>
+                        <span class="price-sub">{zh ? "旗舰推理 · 高峰时段（北京时间周一至周五 09:00–12:00、14:00–18:00）" : "Flagship · Peak (Mon–Fri 09:00–12:00, 14:00–18:00 UTC+8)"}</span>
                       </td>
                       <td><strong>¥0.30</strong></td>
-                      <td><strong>¥4.50</strong> <s>¥9.00</s></td>
-                      <td><strong>¥13.50</strong> <s>¥27.00</s></td>
+                      <td><strong>¥6.75 → ¥4.50</strong> <s>¥9.00</s></td>
+                      <td><strong>¥20.25 → ¥13.50</strong> <s>¥27.00</s></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>DeepSeek-V4-Pro (GA 0813)</strong> <span class="tag">{zh ? "7.5折 → 5折" : "25–50% off"}</span>
+                        <span class="price-sub">{zh ? "旗舰推理 · 空闲时段（北京时间其余时段及周末全天，高峰半价）" : "Flagship · Off-peak (All other hours & weekends, 50% of peak)"}</span>
+                      </td>
+                      <td><strong>¥0.15</strong></td>
+                      <td><strong>¥3.38 → ¥2.25</strong> <s>¥4.50</s></td>
+                      <td><strong>¥10.13 → ¥6.75</strong> <s>¥13.50</s></td>
                     </tr>
                     <tr>
                       <td>
@@ -375,8 +454,8 @@ const description = zh
               <p class="card-desc">
                 {
                   zh
-                    ? "按实际 token 消耗人民币结算，无月租、无最低消费；输入/输出享对应折扣，缓存命中统一按官网原价计费。峰谷时段与火山引擎方舟一致（北京时间周一至周五 09:00–12:00、14:00–18:00 为高峰，其余时段及周末全天为空闲，不含法定节假日豁免）。"
-                    : "Pay per token in CNY with no monthly fee. Input/output carry the listed discount; cached input is billed at list price. Peak/off-peak windows match Volcengine Ark (Mon–Fri 09:00–12:00 and 14:00–18:00 UTC+8 peak; all other hours and weekends off-peak; no public-holiday exemption)."
+                    ? "按实际 token 消耗人民币实时结算，无月租、无最低消费、余额永不过期。峰谷时段与火山引擎方舟一致（北京时间周一至周五 09:00–12:00、14:00–18:00 为高峰，其余时段及周末全天为空闲，不含法定节假日豁免）。"
+                    : "Pay per token in CNY with no monthly fee and no expiration. Peak/off-peak windows match Volcengine Ark (Mon–Fri 09:00–12:00 and 14:00–18:00 UTC+8 peak; all other hours and weekends off-peak; no public-holiday exemption)."
                 }
               </p>
             </div>
@@ -427,6 +506,7 @@ const description = zh
                     <select data-pref-model>
                       <option value="deepseek-v4-1-flash-261214">deepseek-v4-1-flash-261214</option>
                       <option value="deepseek-v4.1-flash">deepseek-v4.1-flash</option>
+                      <option value="deepseek-v4-pro">deepseek-v4-pro</option>
                     </select>
                   </label>
                   <label class="pref-field">
@@ -631,6 +711,62 @@ const description = zh
 
   .panel[hidden] {
     display: none;
+  }
+
+  .tier-strip {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    display: grid;
+    gap: 8px;
+  }
+
+  .tier-strip[hidden] {
+    display: none;
+  }
+
+  .tier-strip-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tier-strip-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tier-early-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #b45309;
+    background: rgb(245 158 11 / 0.14);
+    border: 1px solid rgb(245 158 11 / 0.3);
+  }
+
+  .tier-paid-text {
+    font-size: 0.82rem;
+    color: var(--fg-muted);
+    font-weight: 550;
+  }
+
+  .tier-strip-desc {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--fg-muted);
+    line-height: 1.45;
+  }
+
+  .tier-table tr.is-current-tier td {
+    background: rgb(22 163 74 / 0.08);
   }
 
   .kpi-grid {

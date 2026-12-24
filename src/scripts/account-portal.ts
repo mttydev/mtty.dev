@@ -25,6 +25,25 @@ interface StoredKey {
   live?: boolean
 }
 
+interface TierInfo {
+  mode: "early_bird" | "formal"
+  level: number
+  nameZh: string
+  nameEn: string
+  shortZh: string
+  shortEn: string
+  discount: number
+  multiplier: number
+  cumulativePaid: number
+  nextLevel: number | null
+  nextNameZh: string | null
+  nextNameEn: string | null
+  nextDiscount: number | null
+  nextThreshold: number | null
+  nextFormalThreshold: number | null
+  remainingToNext: number
+}
+
 interface BillingState {
   connected: boolean
   userName: string
@@ -33,6 +52,7 @@ interface BillingState {
   limit: number | null
   pct: number | null
   models: string[]
+  tier?: TierInfo | null
 }
 
 interface StoredSession {
@@ -1162,6 +1182,56 @@ if (portalRoot) {
         modelsStrip.hidden = true
       }
     }
+    const tierStrip = portalRoot.querySelector<HTMLElement>("[data-tier-strip]")
+    const activeTier = state.billing.tier ?? null
+    if (tierStrip) {
+      if (state.live && isCnHost && state.billing.connected && activeTier) {
+        tierStrip.hidden = false
+        const badgeEl = tierStrip.querySelector<HTMLElement>("[data-tier-badge]")
+        const earlyEl = tierStrip.querySelector<HTMLElement>("[data-tier-early-pill]")
+        const paidEl = tierStrip.querySelector<HTMLElement>("[data-tier-paid]")
+        const fillEl = tierStrip.querySelector<HTMLElement>("[data-tier-fill]")
+        const descEl = tierStrip.querySelector<HTMLElement>("[data-tier-desc]")
+        const discLabel = zh ? `${activeTier.discount} 折` : `${Math.round((10 - activeTier.discount) * 10)}% off`
+        if (badgeEl) badgeEl.textContent = `${zh ? activeTier.nameZh : activeTier.nameEn} · ${discLabel}`
+        if (earlyEl) earlyEl.hidden = activeTier.mode !== "early_bird"
+        if (paidEl) {
+          paidEl.textContent = zh
+            ? `累计实付 ¥${activeTier.cumulativePaid.toFixed(2)}`
+            : `Total paid ¥${activeTier.cumulativePaid.toFixed(2)}`
+        }
+        if (fillEl) {
+          const ratio =
+            activeTier.nextThreshold && activeTier.nextThreshold > 0
+              ? Math.min(100, Math.round((activeTier.cumulativePaid / activeTier.nextThreshold) * 100))
+              : 100
+          fillEl.style.width = `${ratio}%`
+        }
+        if (descEl) {
+          if (activeTier.nextLevel && activeTier.nextThreshold !== null && activeTier.nextDiscount !== null) {
+            const formalHint =
+              activeTier.mode === "early_bird" && activeTier.nextFormalThreshold
+                ? zh
+                  ? `（早鸟特惠，原门槛 ¥${activeTier.nextFormalThreshold}）`
+                  : ` (Early Bird; formal ¥${activeTier.nextFormalThreshold})`
+                : ""
+            descEl.textContent = zh
+              ? `再充 ¥${activeTier.remainingToNext.toFixed(2)} 永久升级 ${activeTier.nextNameZh}（DeepSeek-V4/V4.1 ${activeTier.nextDiscount} 折）${formalHint}，只升不降。`
+              : `Top up ¥${activeTier.remainingToNext.toFixed(2)} to unlock ${activeTier.nextNameEn} (${Math.round((10 - activeTier.nextDiscount) * 10)}% off DeepSeek-V4/V4.1)${formalHint}.`
+          } else {
+            descEl.textContent = zh
+              ? "已解锁最高等级：DeepSeek-V4 / V4.1 全系终身 5.0 折（只升不降，后续恢复正式门槛不受影响）。"
+              : "Top tier unlocked: permanent 50% off DeepSeek-V4 / V4.1 series."
+          }
+        }
+      } else {
+        tierStrip.hidden = true
+      }
+    }
+    for (const row of portalRoot.querySelectorAll<HTMLElement>("[data-tier-row]")) {
+      const lv = Number(row.dataset.tierRow)
+      row.classList.toggle("is-current-tier", Boolean(activeTier && lv === activeTier.level))
+    }
 
     if (!state.live) {
       // Demo preview mode only
@@ -1318,6 +1388,7 @@ if (portalRoot) {
     state.keys = []
     if (!isCnHost) return
     try {
+      let ssoTier: TierInfo | null = null
       let ctxRes = await fetch("/portal/api/context", { credentials: "include" })
       if (!ctxRes.ok && getToken()) {
         const ssoRes = await fetch("/portal/api/sso", {
@@ -1326,17 +1397,24 @@ if (portalRoot) {
           headers: { Authorization: `Bearer ${getToken()}` },
         })
         if (ssoRes.ok) {
+          const ssoJson = (await ssoRes.json().catch(() => ({}))) as { tier?: TierInfo }
+          if (ssoJson.tier) ssoTier = ssoJson.tier
           ctxRes = await fetch("/portal/api/context", { credentials: "include" })
         }
       }
       if (!ctxRes.ok) return
       const ctx = (await ctxRes.json()) as { user?: { name?: string } }
-      const [usageRes, quotaRes, keysRes, modelsRes] = await Promise.all([
+      const [usageRes, quotaRes, keysRes, modelsRes, billsRes] = await Promise.all([
         fetch("/portal/api/usage", { credentials: "include" }),
         fetch("/portal/api/quota", { credentials: "include" }),
         fetch("/portal/api/keys", { credentials: "include" }),
         fetch("/portal/api/models", { credentials: "include" }),
+        fetch("/portal/api/bills", { credentials: "include" }),
       ])
+      if (billsRes.ok) {
+        const billsJson = (await billsRes.json().catch(() => ({}))) as { tier?: TierInfo }
+        if (billsJson.tier) ssoTier = billsJson.tier
+      }
       let costNum = 0
       let currency: "CNY" | "USD" = "CNY"
       if (usageRes.ok) {
@@ -1379,6 +1457,7 @@ if (portalRoot) {
         limit: limitNum,
         pct: limitNum && limitNum > 0 ? Math.min(100, Math.round((costNum / limitNum) * 100)) : null,
         models: modelNames,
+        tier: ssoTier,
       }
       if (keysRes.ok) {
         const ks = (await keysRes.json()) as Array<{ id: string; name: string; prefix: string }>
