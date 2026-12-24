@@ -32,6 +32,7 @@ const copy = {
       "Reads the repo, edits it, runs the checks. Researches, writes, runs long jobs, wakes on a schedule. Context and cost are visible every turn.",
 
     discover: "Discover miao",
+    downloadCenter: "Download Center",
     campaignAlt:
       "A live miao v0.5 session inside mtty: reading a file, applying an inline diff, running tests, and updating the 24-hour usage, context and todo sidebar.",
     campaignCaption: "Live session · miao in mtty",
@@ -94,6 +95,7 @@ const copy = {
       "读仓库\u2002改代码\u2002跑检查\u2002调研\u2002写作\u2002跑长任务\u2002按计划醒来\u2002上下文与费用逐轮可见",
 
     discover: "了解 miao",
+    downloadCenter: "下载中心",
     campaignAlt: "mtty 里的实时 miao v0.5 会话：读文件、行内 diff 编辑、跑测试，并实时更新 24 小时用量、上下文占比与待办侧栏。",
     campaignCaption: "实时会话 · mtty 中的 miao",
     campaignH: "改代码\u2002看 diff\u2002盯用量\u2002同处一窗",
@@ -159,7 +161,8 @@ const copy = {
       <InstallCommand id="install-hero" label={copy.copyLabel} />
     </div>
     <div class="masthead-actions rise" style="--i:5">
-      <a class="btn solid" href={`${prefix}/miao`}>{copy.discover}</a>
+      <a class="btn solid" href={`${prefix}/downloads/`}>{copy.downloadCenter}</a>
+      <a class="btn" href={`${prefix}/miao`}>{copy.discover}</a>
       <a class="btn" href={`${prefix}/docs/`}>{copy.docs}</a>
     </div>
     <a class="scroll-cue" href="#showcase" aria-label={lang === "zh" ? "向下滑动浏览" : "Scroll to explore"}>
@@ -274,6 +277,7 @@ const copy = {
       <InstallCommand id="install-end" label={copy.copyLabel} />
     </div>
     <div class="end-links">
+      <a class="link" href={`${prefix}/downloads/`}>{copy.downloadCenter}</a>
       <a class="link" href={`${prefix}/docs/`}>{copy.docs}</a>
       <a class="link" href={`${prefix}/desktop`}>{copy.desktopLink}</a>
       <a class="link" href={`${prefix}/remote`}>{copy.remoteLink}</a>
