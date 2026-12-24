@@ -713,6 +713,10 @@ if (portalRoot) {
           cachedInputTokens: number
           cost: number
           isPeak: boolean
+          apiKeyName?: string
+          platform?: string
+          platformZh?: string
+          platformEn?: string
         }>
         topups?: Array<{
           id: string
@@ -740,6 +744,7 @@ if (portalRoot) {
             <thead>
               <tr>
                 <th>${zh ? "时间" : "Time"}</th>
+                <th>${zh ? "平台" : "Platform"}</th>
                 <th>${zh ? "模型" : "Model"}</th>
                 <th>${zh ? "时段" : "Window"}</th>
                 <th class="num">${zh ? "输入 / 缓存 / 输出" : "In / Cache / Out"}</th>
@@ -748,15 +753,21 @@ if (portalRoot) {
             </thead>
             <tbody>
               ${usage
-                .map(
-                  (u) => `<tr>
+                .map((u) => {
+                  const pCode = escapeHtml(u.platform || "other")
+                  const pLabel = escapeHtml(zh ? u.platformZh || "其他软件" : u.platformEn || "Other App")
+                  const pTitle = u.apiKeyName
+                    ? escapeHtml(zh ? `密钥：${u.apiKeyName}` : `Key: ${u.apiKeyName}`)
+                    : ""
+                  return `<tr>
                     <td>${escapeHtml(fmtBillTime(u.startedAtMs))}</td>
+                    <td><span class="platform-badge p-${pCode}"${pTitle ? ` title="${pTitle}"` : ""}>${pLabel}</span></td>
                     <td><code>${escapeHtml(u.model || "--")}</code></td>
                     <td><span class="bill-badge ${u.isPeak ? "peak" : "offpeak"}">${u.isPeak ? (zh ? "峰" : "Peak") : zh ? "谷" : "Off"}</span></td>
                     <td class="num">${u.inputTokens.toLocaleString()} / ${u.cachedInputTokens.toLocaleString()} / ${u.outputTokens.toLocaleString()}</td>
                     <td class="num">-${escapeHtml(fmtBillMoney(u.cost))}</td>
-                  </tr>`,
-                )
+                  </tr>`
+                })
                 .join("")}
             </tbody>
           </table>`
