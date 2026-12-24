@@ -30,8 +30,8 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
       <p class="dl-lead">
         {
           zh
-            ? "所有安装包直接通过 mtty.dev Cloudflare 边缘网络加密传输，实时同步最新正式版，并附带 SHA-256 校验值或 Minisign 签名。"
-            : "All installers stream over HTTPS through mtty.dev on Cloudflare, always synced to the latest signed release."
+            ? "所有安装包均通过 HTTPS 安全分发，实时同步最新正式版，并附带 SHA-256 校验值或 Minisign 签名。"
+            : "All installers stream over HTTPS, always synced to the latest release with SHA-256 checksums or Minisign signatures."
         }
       </p>
 
@@ -87,7 +87,7 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
             <li>
               <a class="asset-link" href={`${MIAO_LATEST}/miao-desktop-windows-x64-setup.exe`}>
                 <span>
-                  <strong>Windows (x64 安装包)</strong>
+                  <strong>{zh ? "Windows (x64 安装包)" : "Windows (x64 Installer)"}</strong>
                   <small>miao-desktop-windows-x64-setup.exe</small>
                 </span>
                 <span class="asset-meta" data-size="miao:miao-desktop-windows-x64-setup.exe">{zh ? "下载 ↓" : "Download ↓"}</span>
@@ -97,7 +97,7 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
             <li>
               <a class="asset-link" href={`${MIAO_LATEST}/miao-desktop-windows-x64-portable.zip`}>
                 <span>
-                  <strong>Windows (x64 免安装绿色版)</strong>
+                  <strong>{zh ? "Windows (x64 免安装绿色版)" : "Windows (x64 Portable)"}</strong>
                   <small>miao-desktop-windows-x64-portable.zip</small>
                 </span>
                 <span class="asset-meta" data-size="miao:miao-desktop-windows-x64-portable.zip">{zh ? "下载 ↓" : "Download ↓"}</span>
@@ -124,7 +124,7 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
               <a class="asset-link" href={`${MTTY_LATEST}/mtty-macos-arm64.zip`}>
                 <span>
                   <strong>macOS (Apple Silicon · M1–M4)</strong>
-                  <small>mtty-macos-arm64.zip（解压即用）</small>
+                  <small>{zh ? "mtty-macos-arm64.zip（解压即用）" : "mtty-macos-arm64.zip (extract & run)"}</small>
                 </span>
                 <span class="asset-meta" data-size="mtty:mtty-macos-arm64.zip">{zh ? "下载 ↓" : "Download ↓"}</span>
               </a>
@@ -143,7 +143,7 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
             <li>
               <a class="asset-link" href={`${MTTY_LATEST}/mtty-windows-x86_64.zip`}>
                 <span>
-                  <strong>Windows (x64 压缩包)</strong>
+                  <strong>{zh ? "Windows (x64 压缩包)" : "Windows (x64 Archive)"}</strong>
                   <small>mtty-windows-x86_64.zip</small>
                 </span>
                 <span class="asset-meta" data-size="mtty:mtty-windows-x86_64.zip">{zh ? "下载 ↓" : "Download ↓"}</span>
@@ -175,6 +175,8 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
             <a href={`${MTTY_LATEST}/minisign.pub`}>{zh ? "Minisign 公钥" : "Minisign public key"}</a>
             <span>·</span>
             <a href={`${MTTY_LATEST}/latest.json`}>latest.json</a>
+            <span>·</span>
+            <span>{zh ? "Windows .msi / Ubuntu .deb 见下方完整清单" : "Windows .msi & Debian .deb in manifest below"}</span>
           </p>
         </article>
 
@@ -243,7 +245,7 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
             <li>
               <a class="asset-link" href={`${MIAO_LATEST}/miao-android.apk`}>
                 <span>
-                  <strong>Android 安装包 (APK)</strong>
+                  <strong>{zh ? "Android 安装包 (APK)" : "Android Package (APK)"}</strong>
                   <small>miao-android.apk</small>
                 </span>
                 <span class="asset-meta" data-size="miao:miao-android.apk">{zh ? "下载 ↓" : "Download ↓"}</span>
@@ -251,12 +253,16 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
               <a class="sha-link" href={`${MIAO_LATEST}/miao-android.apk.sha256`}>SHA-256</a>
             </li>
             <li>
-              <a class="asset-link" href={`${prefix}/remote`}>
+              <a class="asset-link" href={`${prefix}/docs/getting-started/#第三步3-步连上手机端远程控制`}>
                 <span>
-                  <strong>iOS (TestFlight)</strong>
-                  <small>{zh ? "查看 iOS 安装指引与配对教程" : "View iOS TestFlight & pairing guide"}</small>
+                  <strong>{zh ? "iOS (TestFlight 内测)" : "iOS (TestFlight Beta)"}</strong>
+                  <small>
+                    {zh
+                      ? "通过 TestFlight 内测分发（联系内测群获取邀请链接，安装后登录同一 GitHub 账号即用）"
+                      : "Distributed via Apple TestFlight beta; sign in with the same GitHub account after installing"}
+                  </small>
                 </span>
-                <span class="asset-meta">{zh ? "前往 →" : "Open →"}</span>
+                <span class="asset-meta">{zh ? "配对教程 →" : "Setup Guide →"}</span>
               </a>
             </li>
           </ul>
@@ -266,8 +272,8 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
             <p>
               {
                 zh
-                  ? "所有文件均从官方发布构建经 Cloudflare 边缘 HTTPS 加密流式分发，无第三方二次打包，可随时对照旁侧 .sha256 或 .sig 验签。"
-                  : "Every file is streamed directly from signed official releases over Cloudflare HTTPS with no third-party repacking."
+                  ? "所有文件均从官方发布构建经 HTTPS 加密分发，无第三方二次打包，可对照旁侧 .sha256 校验值或 .sig 签名验证完整性。"
+                  : "Every file is streamed directly from official releases over HTTPS with no third-party repacking. Verify integrity with the adjacent .sha256 checksum or .sig signature."
               }
             </p>
           </div>
@@ -304,7 +310,7 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
           mttyLink.setAttribute("href", "https://mtty.dev/downloads/mtty/latest/mtty-windows-x86_64.zip")
           banner.hidden = false
         } else if (/mac os x|macintosh/i.test(ua) && !/iphone|ipad/i.test(ua)) {
-          osName.textContent = "macOS (Apple Silicon)"
+          osName.textContent = zh ? "macOS（默认 Apple Silicon，Intel 请选下方 x64）" : "macOS (Apple Silicon; Intel x64 below)"
           deskLink.setAttribute("href", "https://mtty.dev/downloads/miao/latest/miao-desktop-macos-arm64.dmg")
           mttyLink.setAttribute("href", "https://mtty.dev/downloads/mtty/latest/mtty-macos-arm64.zip")
           banner.hidden = false
@@ -344,18 +350,32 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
           const box = document.querySelector("[data-all-assets-box]")
           const list = document.querySelector("[data-all-assets-list]")
           if (box && list && (data.miao?.assets?.length || data.mtty?.assets?.length)) {
-            const renderCol = (repo, label, rel) => {
-              if (!rel?.assets?.length) return ""
-              const rows = rel.assets
-                .map(
-                  (a) =>
-                    `<li><a href="https://mtty.dev/downloads/${repo}/latest/${encodeURIComponent(a.name)}">${a.name}</a><span>${fmtBytes(a.size)}</span></li>`,
-                )
-                .join("")
-              return `<div class="manifest-col"><h3>${label} ${rel.tag || ""}</h3><ul>${rows}</ul></div>`
+            list.textContent = ""
+            const appendCol = (repo, label, rel) => {
+              if (!rel?.assets?.length) return
+              const col = document.createElement("div")
+              col.className = "manifest-col"
+              const h3 = document.createElement("h3")
+              h3.textContent = rel.tag ? `${label} ${rel.tag}` : label
+              col.appendChild(h3)
+              const ul = document.createElement("ul")
+              for (const a of rel.assets) {
+                if (!a || typeof a.name !== "string") continue
+                const li = document.createElement("li")
+                const link = document.createElement("a")
+                link.href = `https://mtty.dev/downloads/${repo}/latest/${encodeURIComponent(a.name)}`
+                link.textContent = a.name
+                const span = document.createElement("span")
+                span.textContent = fmtBytes(a.size)
+                li.appendChild(link)
+                li.appendChild(span)
+                ul.appendChild(li)
+              }
+              col.appendChild(ul)
+              list.appendChild(col)
             }
-            list.innerHTML =
-              renderCol("miao", "miao / MiaoDesktop", data.miao) + renderCol("mtty", "mtty Terminal", data.mtty)
+            appendCol("miao", "miao / MiaoDesktop", data.miao)
+            appendCol("mtty", "mtty Terminal", data.mtty)
             box.hidden = false
           }
         })

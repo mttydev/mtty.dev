@@ -88,6 +88,42 @@ interface PortalState {
 
 const STORAGE_KEY = "mtty.account.portal.v1"
 const TOKEN_KEY = "mtty.account.hub.token.v1"
+const NEXT_URL_KEY = "mtty.account.next.v1"
+
+function sanitizeNextPath(raw: string | null): string | null {
+  if (!raw) return null
+  const trimmed = raw.trim()
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null
+  try {
+    const parsed = new URL(trimmed, window.location.origin)
+    if (parsed.origin !== window.location.origin) return null
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`
+  } catch {
+    return null
+  }
+}
+
+function captureNextParam(): string | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("next")
+    const safe = sanitizeNextPath(raw)
+    if (safe) sessionStorage.setItem(NEXT_URL_KEY, safe)
+    return safe
+  } catch {
+    return null
+  }
+}
+
+function consumeNextUrl(): string | null {
+  try {
+    const fromQuery = sanitizeNextPath(new URLSearchParams(window.location.search).get("next"))
+    const fromStore = sanitizeNextPath(sessionStorage.getItem(NEXT_URL_KEY))
+    sessionStorage.removeItem(NEXT_URL_KEY)
+    return fromQuery ?? fromStore
+  } catch {
+    return null
+  }
+}
 
 const isCnHost = /(^|\.)miao\.biz$/i.test(window.location.hostname)
 const HUB_ORIGIN = isCnHost ? "https://hub.miao.biz" : "https://hub.mtty.dev"
@@ -276,6 +312,7 @@ async function startGithubOAuth(portalHref: string, zh: boolean, errorEl: HTMLEl
   if (label) label.textContent = zh ? "正在跳转 GitHub…" : "Redirecting to GitHub…"
 
   try {
+    captureNextParam()
     const callbackURL = `${window.location.origin}${portalHref}`
     const data = await hubFetch<{ url?: string }>("/api/auth/sign-in/social", {
       method: "POST",
@@ -288,17 +325,16 @@ async function startGithubOAuth(portalHref: string, zh: boolean, errorEl: HTMLEl
     throw new Error("missing_url")
   } catch (err) {
     const code = err instanceof Error ? err.message : ""
-    if (code === "invalid_provider") {
-      if (errorEl) {
-        errorEl.textContent = zh
-          ? "当前节点的 GitHub OAuth 尚未配置密钥，请先完成配置或点下方预览账号页面。"
-          : "GitHub OAuth credentials are not configured on this hub yet."
-        errorEl.hidden = false
-      }
-    } else {
-      // Fallback: open the hub sign-in directly if cross-origin callback is not enabled on this hub.
-      window.location.assign(HUB_ORIGIN)
-      return
+    if (errorEl) {
+      errorEl.textContent =
+        code === "invalid_provider"
+          ? zh
+            ? "当前节点的 GitHub OAuth 尚未配置密钥，请稍后再试或点下方预览账号页面。"
+            : "GitHub OAuth credentials are not configured on this hub yet."
+          : zh
+            ? `发起 GitHub 登录失败（${code || "网络异常"}），请检查网络后重试。`
+            : `Failed to start GitHub sign-in (${code || "network error"}). Please retry.`
+      errorEl.hidden = false
     }
     btn.disabled = false
     if (label) label.textContent = originalText
@@ -816,19 +852,21 @@ function bindAuthWidget(
     }
   }
 
-  void hubFetch<{ phone?: { sms?: boolean; password?: boolean }; email?: { code?: boolean; password?: boolean } }>(
-    "/api/auth/providers",
-  )
-    .then((info) => {
-      applyCapabilities(Boolean(info.email?.code), Boolean(info.phone?.sms))
-    })
-    .catch(() => {
-      syncEmailMode()
-      syncPwdMode()
-    })
+  if (emailForm || phonePane) {
+    void hubFetch<{ phone?: { sms?: boolean; password?: boolean }; email?: { code?: boolean; password?: boolean } }>(
+      "/api/auth/providers",
+    )
+      .then((info) => {
+        applyCapabilities(Boolean(info.email?.code), Boolean(info.phone?.sms))
+      })
+      .catch(() => {
+        syncEmailMode()
+        syncPwdMode()
+      })
 
-  syncEmailMode()
-  syncPwdMode()
+    syncEmailMode()
+    syncPwdMode()
+  }
 }
 
 // Standalone sign-in / sign-up pages (/account/sign-in, /zh/account/sign-in)
@@ -1535,10 +1573,21 @@ if (portalRoot) {
       await hydrateMtokWallet()
       saveState(state)
       renderAll()
+      const nextUrl = consumeNextUrl()
+      if (nextUrl && nextUrl !== window.location.pathname) {
+        window.location.assign(nextUrl)
+      }
     } catch {
       setToken(null)
+      state.signedIn = false
+      state.live = false
+      saveState(state)
+      renderAll()
     }
   }
+
+  // Capture any ?next= return path before cleaning query params
+  captureNextParam()
 
   // Handle OAuth callback (?code=...) or preview (?demo=1)
   const params = new URLSearchParams(window.location.search)
@@ -1548,6 +1597,11 @@ if (portalRoot) {
     params.delete("state")
     const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`
     window.history.replaceState(null, "", clean)
+    const ghBtn = portalRoot.querySelector<HTMLButtonElement>("[data-github-signin]")
+    const ghLabel = ghBtn?.querySelector<HTMLElement>("[data-github-label]")
+    const origGhLabel = ghLabel?.textContent ?? ""
+    if (ghBtn) ghBtn.disabled = true
+    if (ghLabel) ghLabel.textContent = zh ? "正在完成 GitHub 登录…" : "Completing GitHub sign-in…"
     void hubFetch<{ token?: string }>("/api/auth/exchange", {
       method: "POST",
       body: JSON.stringify({ code: oauthCode, client: "web" }),
@@ -1558,6 +1612,8 @@ if (portalRoot) {
         return hydrateLiveHub()
       })
       .catch(() => {
+        if (ghBtn) ghBtn.disabled = false
+        if (ghLabel) ghLabel.textContent = origGhLabel
         if (authErr) {
           authErr.textContent = zh ? "GitHub 登录回调失效，请重试。" : "GitHub sign-in expired. Please try again."
           authErr.hidden = false
@@ -1572,6 +1628,12 @@ if (portalRoot) {
     window.history.replaceState(null, "", clean)
   } else if (getToken()) {
     void hydrateLiveHub()
+  } else if (state.signedIn && state.live) {
+    // Session token in sessionStorage expired (e.g. new browser tab/restart);
+    // do not display stale cached live balance/hosts as authenticated.
+    state.signedIn = false
+    state.live = false
+    saveState(state)
   }
 
   bindAuthWidget(portalRoot, zh, portalHref, (token) => {
@@ -1645,6 +1707,7 @@ if (portalRoot) {
           throw new Error(err.error?.message || (zh ? "兑换码无效" : "Invalid voucher"))
         }
         redeemForm.reset()
+        billsLoaded = false
         await hydrateMtokWallet()
         saveState(state)
         renderAll()
@@ -1692,7 +1755,11 @@ if (portalRoot) {
       return
     }
     if (state.live) {
-      showToast(zh ? "请先点右上角「充值与账单」登录后再新建密钥" : "Sign in to Billing first to create real API keys")
+      showToast(
+        zh
+          ? "当前钱包会话未连接，请刷新页面或重新登录后再新建密钥。"
+          : "Wallet session is not connected. Please refresh or sign in again to create API keys.",
+      )
       return
     }
     const generated = randomSecretKey()
@@ -1740,8 +1807,24 @@ if (portalRoot) {
       const id = revokeHost.dataset.revokeHost
       if (!id) return
       const host = state.hosts.find((h) => h.id === id)
-      if (host?.live && getToken()) {
-        void hubFetch(`/api/hub/hosts/${encodeURIComponent(id)}/revoke`, { method: "POST" }).catch(() => {})
+      if (host?.live) {
+        if (!getToken()) {
+          showToast(zh ? "登录已过期，请重新登录" : "Session expired, please sign in again")
+          return
+        }
+        revokeHost.disabled = true
+        void hubFetch(`/api/hub/hosts/${encodeURIComponent(id)}/revoke`, { method: "POST" })
+          .then(() => {
+            state.hosts = state.hosts.filter((h) => h.id !== id)
+            saveState(state)
+            renderAll()
+            showToast(zh ? "已删除这台电脑" : "Computer removed")
+          })
+          .catch(() => {
+            revokeHost.disabled = false
+            showToast(zh ? "删除电脑失败，请稍后重试" : "Failed to remove computer")
+          })
+        return
       }
       state.hosts = state.hosts.filter((h) => h.id !== id)
       saveState(state)
@@ -1756,7 +1839,20 @@ if (portalRoot) {
       if (!id) return
       const key = state.keys.find((k) => k.id === id)
       if (key?.live) {
-        void fetch(`/portal/api/keys/${encodeURIComponent(id)}`, { method: "DELETE", credentials: "include" }).catch(() => {})
+        revokeKey.disabled = true
+        void fetch(`/portal/api/keys/${encodeURIComponent(id)}`, { method: "DELETE", credentials: "include" })
+          .then((res) => {
+            if (!res.ok) throw new Error(`http_${res.status}`)
+            state.keys = state.keys.filter((k) => k.id !== id)
+            saveState(state)
+            renderAll()
+            showToast(zh ? "已删除密钥" : "Key deleted")
+          })
+          .catch(() => {
+            revokeKey.disabled = false
+            showToast(zh ? "删除密钥失败，请刷新页面后重试" : "Failed to delete key")
+          })
+        return
       }
       state.keys = state.keys.filter((k) => k.id !== id)
       saveState(state)
@@ -1770,8 +1866,24 @@ if (portalRoot) {
       const id = revokeSession.dataset.revokeSession
       if (!id) return
       const sess = state.sessions.find((s) => s.id === id)
-      if (sess?.live && getToken()) {
-        void hubFetch(`/api/hub/account/sessions/${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {})
+      if (sess?.live) {
+        if (!getToken()) {
+          showToast(zh ? "登录已过期，请重新登录" : "Session expired, please sign in again")
+          return
+        }
+        revokeSession.disabled = true
+        void hubFetch(`/api/hub/account/sessions/${encodeURIComponent(id)}`, { method: "DELETE" })
+          .then(() => {
+            state.sessions = state.sessions.filter((s) => s.id !== id)
+            saveState(state)
+            renderAll()
+            showToast(zh ? "已退出这台设备" : "Device logged out")
+          })
+          .catch(() => {
+            revokeSession.disabled = false
+            showToast(zh ? "退出设备失败，请稍后重试" : "Failed to log out device")
+          })
+        return
       }
       state.sessions = state.sessions.filter((s) => s.id !== id)
       saveState(state)
@@ -1780,9 +1892,28 @@ if (portalRoot) {
     }
   })
 
-  portalRoot.querySelector<HTMLButtonElement>("[data-revoke-all-sessions]")?.addEventListener("click", () => {
-    if (state.live && getToken()) {
-      void hubFetch("/api/auth/sign-out/all", { method: "POST" }).catch(() => {})
+  portalRoot.querySelector<HTMLButtonElement>("[data-revoke-all-sessions]")?.addEventListener("click", (event) => {
+    const btn = event.currentTarget as HTMLButtonElement
+    if (state.live) {
+      if (!getToken()) {
+        showToast(zh ? "登录已过期，请重新登录" : "Session expired, please sign in again")
+        return
+      }
+      btn.disabled = true
+      void hubFetch("/api/auth/sign-out/all", { method: "POST" })
+        .then(() => {
+          state.sessions = state.sessions.filter((s) => s.current)
+          saveState(state)
+          renderAll()
+          showToast(zh ? "已退出其他所有设备" : "Logged out other devices")
+        })
+        .catch(() => {
+          showToast(zh ? "退出其他设备失败，请稍后重试" : "Failed to log out other devices")
+        })
+        .finally(() => {
+          btn.disabled = false
+        })
+      return
     }
     state.sessions = state.sessions.filter((s) => s.current)
     saveState(state)

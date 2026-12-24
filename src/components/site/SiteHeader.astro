@@ -21,6 +21,7 @@ const here = Astro.url.pathname.replace(/\/+$/, "") || "/"
 const isCurrent = (href: string) => here === href.replace(/\/+$/, "")
 
 const alternate = alternateFor(lang, Astro.url.pathname)
+const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITION === "cn"
 ---
 
 <header class="site-header">
@@ -39,22 +40,29 @@ const alternate = alternateFor(lang, Astro.url.pathname)
       }
     </nav>
 
-    <a class="brand" href={prefix || "/"} aria-label="mtty.dev" data-site-brand-link>
+    <a class="brand" href={prefix || "/"} aria-label={isCnBuild ? "miao.biz" : "mtty.dev"} data-site-brand-link>
       <span class="brand-mark">
         <MiaoMark size={40} />
       </span>
-      <span class="wordmark" data-site-wordmark>MTTY<em>.DEV</em></span>
+      <span class="wordmark" data-site-wordmark set:html={isCnBuild ? "MIAO<em>.BIZ</em>" : "MTTY<em>.DEV</em>"} />
     </a>
 
     <div class="tools">
       <a
-        class="docs"
+        class="topup-nav-link"
         href={`${prefix}/account/topup/`}
         data-cn-only
-        hidden
+        hidden={!isCnBuild}
         aria-current={isCurrent(`${prefix}/account/topup/`) ? "page" : undefined}
       >
         {lang === "en" ? "Top Up" : "算力充值"}
+      </a>
+      <a
+        class="docs"
+        href={`${prefix}/downloads/`}
+        aria-current={isCurrent(`${prefix}/downloads/`) ? "page" : undefined}
+      >
+        {lang === "en" ? "Downloads" : "下载"}
       </a>
       <a
         class="docs"
@@ -335,6 +343,10 @@ const alternate = alternateFor(lang, Astro.url.pathname)
     transition: color 140ms ease;
   }
 
+  .tools a[hidden] {
+    display: none;
+  }
+
   .tools a svg,
   .region-btn svg,
   .theme svg {
@@ -573,6 +585,21 @@ const alternate = alternateFor(lang, Astro.url.pathname)
     .region-label,
     .region-caret,
     .account-label {
+      display: none;
+    }
+
+    .tools .topup-nav-link {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      color: var(--fg);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .tools .topup-nav-link[hidden] {
       display: none;
     }
 

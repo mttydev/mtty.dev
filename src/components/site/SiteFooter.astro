@@ -16,6 +16,7 @@ const { lang = "en", product = "" } = Astro.props
 const prefix = prefixFor(lang)
 const en = lang === "en"
 const year = new Date().getFullYear()
+const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITION === "cn"
 
 const columns = [
   {
@@ -60,6 +61,7 @@ const columns = [
         href: "https://github.com/mttydev/miao/releases/latest/download/miao-desktop-windows-x64-setup.exe",
         label: en ? "Windows (.exe)" : "Windows 安装包 (.exe)",
       },
+      { href: `${prefix}/downloads/`, label: en ? "Download Center" : "官方下载中心" },
       { href: "https://github.com/mttydev/miao/releases/latest", label: en ? "Releases" : "版本发布" },
     ],
   },
@@ -76,9 +78,9 @@ const columns = [
 <footer class="site-footer">
   <div class="inner">
     <div class="sign">
-      <a class="mark" href={prefix || "/"} aria-label="mtty.dev" data-footer-brand>
+      <a class="mark" href={prefix || "/"} aria-label={isCnBuild ? "miao.biz" : "mtty.dev"} data-footer-brand>
         <MiaoMark size={52} tone="dark" />
-        <span data-footer-brand-text>mtty<span class="tld">.dev</span></span>
+        <span data-footer-brand-text set:html={isCnBuild ? 'miao<span class="tld">.biz</span>' : 'mtty<span class="tld">.dev</span>'} />
       </a>
     </div>
     {
@@ -117,8 +119,8 @@ const columns = [
   </div>
   <div class="inner">
     <div class="baseline">
-      <span data-footer-copy>© {year} mtty.dev</span>
-      <span data-footer-icp hidden>
+      <span data-footer-copy>{isCnBuild ? `© ${year} 乐构未来（上海）智能科技有限公司 · miao.biz` : `© ${year} mtty.dev`}</span>
+      <span data-footer-icp hidden={!isCnBuild}>
         <a
           href="https://beian.miit.gov.cn/"
           target="_blank"

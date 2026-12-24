@@ -34,6 +34,7 @@ const copy = {
     copyLabel: "Copy command",
     handbook: "Read the handbook",
     downloadAndroid: "Download Android (.apk)",
+    downloadCenter: "All Downloads",
     downloadMtty: "Download mtty",
     source: "Source",
     cap: "Live remote · iOS & Android + mtty",
@@ -189,6 +190,7 @@ const copy = {
     copyLabel: "复制命令",
     handbook: "查看新手手册",
     downloadAndroid: "下载 Android (.apk)",
+    downloadCenter: "全部下载 / iOS 说明",
     downloadMtty: "下载 mtty",
     source: "源码",
     cap: "实时远控 · iOS & Android + mtty",
@@ -351,7 +353,7 @@ const copy = {
     </div>
     <div class="masthead-actions rise" style="--i:5">
       <a class="btn solid" href={ANDROID_APK}>{copy.downloadAndroid} <span class="arrow">↓</span></a>
-      <a class="btn" href={MTTY_RELEASES}>{copy.downloadMtty}</a>
+      <a class="btn" href={`${prefix}/downloads/#remote`}>{copy.downloadCenter}</a>
       <a class="btn" href={`${prefix}/docs/getting-started/`}>{copy.handbook} <span class="arrow">→</span></a>
     </div>
     <a class="scroll-cue" href="#remote-preview" aria-label={lang === "zh" ? "向下滑动浏览" : "Scroll to explore"}>

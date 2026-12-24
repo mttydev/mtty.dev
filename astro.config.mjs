@@ -11,13 +11,16 @@ import starlight from "@astrojs/starlight"
 // has to own "/". The content directory is therefore nested one level deeper
 // (src/content/docs/docs/**), which is the approach Starlight documents for
 // mounting at a subpath: https://github.com/withastro/starlight/discussions/966
+const SITE_URL = process.env.SITE_URL || "https://mtty.dev"
+const IS_CN_EDITION = process.env.SITE_EDITION === "cn" || SITE_URL.includes("miao.biz")
+
 export default defineConfig({
-  site: "https://mtty.dev",
+  site: SITE_URL,
   output: "static",
   devToolbar: { enabled: false },
   integrations: [
     starlight({
-      title: "mtty.dev",
+      title: IS_CN_EDITION ? "miao.biz" : "mtty.dev",
       description:
         "miao — an AI coding agent for the terminal. mtty — an AI-native terminal and editor for local and remote work, written in Rust.",
       defaultLocale: "root",

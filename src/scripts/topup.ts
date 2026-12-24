@@ -65,7 +65,7 @@ const root = document.querySelector<HTMLElement>("[data-topup-page]")
 if (root) {
   const zh = root.dataset.lang === "zh"
   const accountHref = root.dataset.accountHref || (zh ? "/zh/account/" : "/account/")
-  const sym = isCnHost ? "¥" : "$"
+  const sym = "¥"
   const checkoutCard = root.querySelector<HTMLElement>("[data-topup-card]")
   const resultCard = root.querySelector<HTMLElement>("[data-topup-result]")
   const resultIcon = root.querySelector<HTMLElement>("[data-result-icon]")
@@ -88,6 +88,9 @@ if (root) {
   const estimateEl = root.querySelector<HTMLElement>("[data-token-estimate]")
   const tierHintEl = root.querySelector<HTMLElement>("[data-topup-tier-hint]")
   const mobileAlipayTip = root.querySelector<HTMLElement>("[data-mobile-alipay-tip]")
+  const wechatPayTip = root.querySelector<HTMLElement>("[data-wechat-pay-tip]")
+  const signinBar = root.querySelector<HTMLElement>("[data-topup-signin-bar]")
+  const signinLink = root.querySelector<HTMLAnchorElement>("[data-topup-signin-link]")
   const summaryEl = root.querySelector<HTMLElement>("[data-summary-amount]")
   const submitBtn = root.querySelector<HTMLButtonElement>("[data-pay-submit]")
   const noticeEl = root.querySelector<HTMLElement>("[data-pay-notice]")
@@ -109,6 +112,15 @@ if (root) {
   let currentTierLevel = 1
   let currentCumulativePaid = 0
   const isMobileUa = /iphone|ipad|android|mobile|micromessenger|qq\//i.test(navigator.userAgent)
+  const isWechatUa = /micromessenger/i.test(navigator.userAgent)
+  let walletChecked = false
+  if (wechatPayTip) {
+    wechatPayTip.hidden = !isWechatUa
+  }
+  if (signinLink) {
+    const nextPath = `${window.location.pathname}${window.location.search}${window.location.hash}`
+    signinLink.href = `${accountHref}?next=${encodeURIComponent(nextPath)}`
+  }
 
   const TIERS = [
     { level: 1, nameZh: "Tier 1 · 起步", nameEn: "Tier 1 · Starter", discount: 7.5, early: 0, formal: 0 },
@@ -304,7 +316,10 @@ if (root) {
       }
     }
     if (mobileAlipayTip) {
-      mobileAlipayTip.hidden = !(isMobileUa && selectedMethod === "alipay" && !alipayWapEnabled)
+      mobileAlipayTip.hidden = !(isMobileUa && !isWechatUa && selectedMethod === "alipay" && !alipayWapEnabled)
+    }
+    if (signinBar) {
+      signinBar.hidden = !(isCnHost && walletChecked && !walletSignedIn)
     }
     if (estimateEl) {
       if (!valid) {
@@ -401,6 +416,7 @@ if (root) {
           // ignore
         }
       }
+      walletChecked = true
       syncUi()
       return walletSignedIn
     }
@@ -408,15 +424,25 @@ if (root) {
     try {
       if (await loadTopupMeta()) return true
       const hubToken = getHubToken()
-      if (!hubToken) return false
+      if (!hubToken) {
+        walletChecked = true
+        syncUi()
+        return false
+      }
       const ssoRes = await fetch("/portal/api/sso", {
         method: "POST",
         credentials: "include",
         headers: { Authorization: `Bearer ${hubToken}` },
       })
-      if (!ssoRes.ok) return false
+      if (!ssoRes.ok) {
+        walletChecked = true
+        syncUi()
+        return false
+      }
       return await loadTopupMeta()
     } catch {
+      walletChecked = true
+      syncUi()
       return false
     }
   }
@@ -580,10 +606,11 @@ if (root) {
     // Match package by exact CNY price
     const pkg = livePackages.find((p) => Math.abs(Number(p.price) - selectedAmount) < 0.005)
     if (!pkg) {
+      const presetList = livePackages.map((p) => `¥${p.price}`).join(" / ") || "¥10 / ¥19 / ¥49 / ¥99"
       showNotice(
         zh
-          ? `当前仅预置了标准充值档位（¥10 / ¥50 / ¥100 / ¥500），请选择预设金额或前往 my.miao.biz 自定义开单。`
-          : `Preset top-up packages are ¥10 / ¥50 / ¥100 / ¥500. Pick a preset or place a custom order in my.miao.biz.`,
+          ? `当前所选通道仅支持预置充值档位（${presetList}），请选择上方预设金额或改用支付宝自定义金额充值。`
+          : `This channel only supports preset packages (${presetList}). Pick a preset or use Alipay for custom amounts.`,
       )
       return
     }
@@ -623,25 +650,45 @@ if (root) {
     event.preventDefault()
     const code = String(new FormData(redeemForm).get("redeemCode") ?? "").trim()
     if (!code) return
-    if (isCnHost && !walletSignedIn) {
-      await ensureWalletReady()
+    const redeemBtn = redeemForm.querySelector<HTMLButtonElement>("button[type='submit']")
+    const prevText = redeemBtn?.textContent ?? ""
+    if (redeemBtn) {
+      redeemBtn.disabled = true
+      redeemBtn.textContent = zh ? "兑换中…" : "Redeeming…"
     }
     try {
+      if (isCnHost && !walletSignedIn) {
+        await ensureWalletReady()
+      }
+      if (isCnHost && !walletSignedIn) {
+        showNotice(
+          zh ? "请先点击上方按钮使用 GitHub 登录后再兑换充值码。" : "Please sign in with GitHub first to redeem a voucher.",
+          "error",
+        )
+        return
+      }
       const res = await fetch("/portal/api/redeem", {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(true),
         body: JSON.stringify({ code }),
       })
       if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } }
-        throw new Error(err.error?.message || (zh ? "兑换码无效或未登录钱包" : "Invalid voucher or wallet not signed in"))
+        const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } | string }
+        const errMsg = typeof err.error === "string" ? err.error : err.error?.message
+        throw new Error(errMsg || (zh ? "兑换码无效或已使用" : "Invalid or already redeemed voucher"))
       }
       redeemForm.reset()
+      hideNotice()
       await ensureWalletReady()
       showToast(zh ? "兑换成功，余额与累计档位已更新" : "Voucher redeemed, balance & tier updated")
     } catch (e) {
-      showNotice(e instanceof Error ? e.message : zh ? "兑换失败" : "Redeem failed", "error")
+      showNotice(e instanceof Error ? e.message : zh ? "兑换失败，请稍后重试" : "Redeem failed, please retry", "error")
+    } finally {
+      if (redeemBtn) {
+        redeemBtn.disabled = false
+        redeemBtn.textContent = prevText
+      }
     }
   })
 

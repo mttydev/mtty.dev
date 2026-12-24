@@ -169,9 +169,13 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")
   button.addEventListener("click", async () => {
     const source = document.getElementById(button.dataset.copy ?? "")
     if (!source) return
-    await navigator.clipboard.writeText(source.textContent?.trim() ?? "")
-    button.dataset.state = "copied"
-    setTimeout(() => delete button.dataset.state, 1600)
+    try {
+      await navigator.clipboard.writeText(source.textContent?.trim() ?? "")
+      button.dataset.state = "copied"
+      setTimeout(() => delete button.dataset.state, 1600)
+    } catch {
+      // Clipboard write can fail in non-secure contexts or restricted webviews.
+    }
   })
 }
 

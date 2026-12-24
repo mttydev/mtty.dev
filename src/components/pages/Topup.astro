@@ -75,7 +75,7 @@ const description = zh
             {zh ? "内测早鸟：本次充值 ¥19.00 后将升至 Tier 2 · 进阶（DeepSeek-V4/V4.1 6.5 折，原门槛 ¥30，含赠送与兑换码额度）。" : "Early Bird: ¥19.00 unlocks Tier 2 (35% off DeepSeek-V4/V4.1, formal ¥30)."}
           </p>
           <p class="estimate" data-token-estimate>
-            {zh ? "按 6.5 折估算：约可调用 DeepSeek-V4.1-Flash (1214) 高峰 14.6M 输入 或 3.65M 输出 tokens（闲时翻倍）" : "At 35% off: ≈ 14.6M input or 3.65M output tokens on DeepSeek-V4.1-Flash (1214)"}
+            {zh ? "按 6.5 折估算：约可调用 DeepSeek-V4.1-Flash (1214) 高峰 14.62M 输入 或 3.65M 输出 tokens（闲时翻倍）" : "At 35% off: ≈ 14.62M input or 3.65M output tokens on DeepSeek-V4.1-Flash (1214)"}
           </p>
         </div>
 
@@ -131,6 +131,19 @@ const description = zh
           <button type="button" class="pay-btn" data-pay-submit>
             {zh ? "前往支付宝支付 ¥19.00" : "Pay with Alipay ¥19.00"}
           </button>
+
+          <div class="signin-bar" data-topup-signin-bar hidden>
+            <p>
+              {zh ? "尚未登录账号：请先使用 GitHub 登录后再发起充值或兑换码入账。" : "Not signed in yet. Sign in with GitHub to continue top-up or voucher redemption."}
+            </p>
+            <a class="signin-bar-btn" data-topup-signin-link href={`${prefix}/account/?next=${encodeURIComponent(`${prefix}/account/topup/`)}`}>
+              {zh ? "前往 GitHub 登录并继续充值 →" : "Sign in with GitHub to continue →"}
+            </a>
+          </div>
+
+          <p class="wechat-pay-tip" data-wechat-pay-tip hidden>
+            {zh ? "检测到微信内置浏览器：微信会拦截支付宝网页跳转，请点击右上角「…」选择「在默认浏览器打开」完成支付，或直接使用下方兑换码入账。" : "WeChat in-app browser detected: WeChat blocks Alipay redirects. Tap '…' in the top-right and choose 'Open in Browser', or redeem a voucher below."}
+          </p>
 
           <p class="mobile-pay-tip" data-mobile-alipay-tip hidden>
             {zh ? "手机端提示：当前支付宝为网页收银台，如手机浏览器跳转不便，建议使用电脑浏览器扫码支付或粘贴兑换码。" : "Mobile tip: Alipay currently uses web checkout; if redirecting on mobile is inconvenient, scan from a desktop browser or redeem a voucher."}
@@ -217,8 +230,8 @@ const description = zh
 
 <style>
   .topup-stage {
-    height: calc(100svh - 77px);
-    overflow: hidden;
+    min-height: calc(100svh - 77px);
+    overflow: visible;
     display: grid;
     place-items: center;
     padding: 20px 28px;
@@ -391,8 +404,56 @@ const description = zh
     line-height: 1.45;
   }
 
-  .mobile-pay-tip[hidden] {
+  .mobile-pay-tip[hidden],
+  .wechat-pay-tip[hidden],
+  .signin-bar[hidden] {
     display: none;
+  }
+
+  .wechat-pay-tip {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: rgb(245 158 11 / 0.12);
+    border: 1px solid rgb(245 158 11 / 0.35);
+    color: var(--fg);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .signin-bar {
+    display: grid;
+    gap: 8px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+  }
+
+  .signin-bar p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    line-height: 1.45;
+  }
+
+  .signin-bar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 140ms ease;
+  }
+
+  .signin-bar-btn:hover {
+    opacity: 0.86;
   }
 
   .preset-btn:hover {
