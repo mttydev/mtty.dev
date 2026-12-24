@@ -1197,8 +1197,8 @@ if (portalRoot) {
         if (earlyEl) earlyEl.hidden = activeTier.mode !== "early_bird"
         if (paidEl) {
           paidEl.textContent = zh
-            ? `累计实付 ¥${activeTier.cumulativePaid.toFixed(2)}`
-            : `Total paid ¥${activeTier.cumulativePaid.toFixed(2)}`
+            ? `累计额度 ¥${activeTier.cumulativePaid.toFixed(2)}`
+            : `Total credited ¥${activeTier.cumulativePaid.toFixed(2)}`
         }
         if (fillEl) {
           const ratio =
@@ -1216,12 +1216,12 @@ if (portalRoot) {
                   : ` (Early Bird; formal ¥${activeTier.nextFormalThreshold})`
                 : ""
             descEl.textContent = zh
-              ? `再充 ¥${activeTier.remainingToNext.toFixed(2)} 永久升级 ${activeTier.nextNameZh}（DeepSeek-V4/V4.1 ${activeTier.nextDiscount} 折）${formalHint}，只升不降。`
-              : `Top up ¥${activeTier.remainingToNext.toFixed(2)} to unlock ${activeTier.nextNameEn} (${Math.round((10 - activeTier.nextDiscount) * 10)}% off DeepSeek-V4/V4.1)${formalHint}.`
+              ? `累计额度再增 ¥${activeTier.remainingToNext.toFixed(2)} 即升至 ${activeTier.nextNameZh}（DeepSeek-V4/V4.1 ${activeTier.nextDiscount} 折）${formalHint}，含赠送与兑换码额度，已达档位不降级。`
+              : `¥${activeTier.remainingToNext.toFixed(2)} more unlocks ${activeTier.nextNameEn} (${Math.round((10 - activeTier.nextDiscount) * 10)}% off DeepSeek-V4/V4.1)${formalHint}.`
           } else {
             descEl.textContent = zh
-              ? "已解锁最高等级：DeepSeek-V4 / V4.1 全系终身 5.0 折（只升不降，后续恢复正式门槛不受影响）。"
-              : "Top tier unlocked: permanent 50% off DeepSeek-V4 / V4.1 series."
+              ? "已达最高档 Tier 4：DeepSeek-V4 / V4.1 系列享 5.0 折，后续恢复正式门槛后已达档位保留不降级。"
+              : "Top tier unlocked: 50% off DeepSeek-V4 / V4.1 series; unlocked tier is kept when formal thresholds return."
           }
         }
       } else {

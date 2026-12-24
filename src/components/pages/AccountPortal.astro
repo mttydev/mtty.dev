@@ -249,14 +249,14 @@ const description = zh
                 <div class="tier-strip" data-tier-strip hidden>
                   <div class="tier-strip-top">
                     <div class="tier-strip-title">
-                      <span class="tag online" data-tier-badge>{zh ? "Lv.1 标准会员 · 7.5 折" : "Lv.1 · 25% off"}</span>
+                      <span class="tag online" data-tier-badge>{zh ? "Tier 1 · 起步 · 7.5 折" : "Tier 1 · 25% off"}</span>
                       <span class="tier-early-pill" data-tier-early-pill>{zh ? "内测早鸟门槛生效中" : "Early-bird thresholds"}</span>
                     </div>
-                    <span class="tier-paid-text" data-tier-paid>{zh ? "累计实付 ¥0.00" : "Total paid ¥0.00"}</span>
+                    <span class="tier-paid-text" data-tier-paid>{zh ? "累计额度 ¥0.00" : "Total credited ¥0.00"}</span>
                   </div>
                   <div class="meter"><div class="meter-fill tier-fill" data-tier-fill style="width: 0%"></div></div>
                   <p class="tier-strip-desc" data-tier-desc>
-                    {zh ? "内测早鸟：再充 ¥19.00 永久升级 Lv.2 进阶会员（DeepSeek-V4/V4.1 6.5 折，只升不降）。" : "Early bird: top up ¥19.00 to unlock Lv.2 (35% off DeepSeek-V4/V4.1, never downgrades)."}
+                    {zh ? "内测早鸟：累计额度再增 ¥19.00 即升至 Tier 2 · 进阶（DeepSeek-V4/V4.1 6.5 折，含赠送与兑换码额度）。" : "Early bird: ¥19.00 more unlocks Tier 2 (35% off DeepSeek-V4/V4.1, including vouchers & credits)."}
                   </p>
                 </div>
               </div>
@@ -330,46 +330,46 @@ const description = zh
             <div class="card">
               <div class="card-head">
                 <div class="row-title">
-                  <h3>{zh ? "累充会员折扣（DeepSeek-V4 / V4.1 专享）" : "Cumulative Tier Discounts (DeepSeek-V4 / V4.1)"}</h3>
+                  <h3>{zh ? "累计额度阶梯折扣（DeepSeek-V4 / V4.1 专享）" : "Usage Tier Discounts (DeepSeek-V4 / V4.1)"}</h3>
                   <span class="tag online">{zh ? "早鸟门槛限时特惠" : "Early-Bird Perk"}</span>
                 </div>
-                <span class="card-hint">{zh ? "只升不降 · 余额永不过期 · 仅统计实付充值" : "Never downgrades · Balance never expires"}</span>
+                <span class="card-hint">{zh ? "只升不降 · 余额永不过期 · 含充值与赠送/兑换码额度" : "Never downgrades · Includes top-ups & gifted credits"}</span>
               </div>
 
               <div class="price-table-wrap">
                 <table class="price-table tier-table">
                   <thead>
                     <tr>
-                      <th>{zh ? "会员等级" : "Tier"}</th>
+                      <th>{zh ? "档位" : "Tier"}</th>
                       <th>{zh ? "当前早鸟门槛（正式门槛）" : "Early-Bird (Formal)"}</th>
                       <th>{zh ? "DeepSeek-V4 / V4.1 折扣" : "DeepSeek-V4 / V4.1 Rate"}</th>
-                      <th>{zh ? "权益说明" : "Perks"}</th>
+                      <th>{zh ? "适用说明" : "Details"}</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr data-tier-row="1">
-                      <td><strong>{zh ? "Lv.1 标准会员" : "Lv.1 Standard"}</strong></td>
+                      <td><strong>{zh ? "Tier 1 · 起步" : "Tier 1 · Starter"}</strong></td>
                       <td><strong>¥0</strong></td>
                       <td><strong>{zh ? "官网 7.5 折" : "25% off"}</strong></td>
                       <td>{zh ? "注册即享，¥0.01 起充" : "Instant on sign-up"}</td>
                     </tr>
                     <tr data-tier-row="2">
-                      <td><strong>{zh ? "Lv.2 进阶会员" : "Lv.2 Plus"}</strong></td>
+                      <td><strong>{zh ? "Tier 2 · 进阶" : "Tier 2 · Plus"}</strong></td>
                       <td><strong>¥19</strong> <s>¥30</s></td>
                       <td><strong>{zh ? "官网 6.5 折" : "35% off"}</strong></td>
-                      <td>{zh ? "永久保留，只升不降" : "Permanent, never downgrades"}</td>
+                      <td>{zh ? "达标自动生效，已达档位不降级" : "Auto-applied, never downgrades"}</td>
                     </tr>
                     <tr data-tier-row="3">
-                      <td><strong>{zh ? "Lv.3 极客会员" : "Lv.3 Pro"}</strong></td>
+                      <td><strong>{zh ? "Tier 3 · 高频" : "Tier 3 · Active"}</strong></td>
                       <td><strong>¥49</strong> <s>¥100</s></td>
                       <td><strong>{zh ? "官网 5.8 折" : "42% off"}</strong></td>
-                      <td>{zh ? "永久保留，只升不降" : "Permanent, never downgrades"}</td>
+                      <td>{zh ? "达标自动生效，已达档位不降级" : "Auto-applied, never downgrades"}</td>
                     </tr>
                     <tr data-tier-row="4">
-                      <td><strong>{zh ? "Lv.4 实验室会员" : "Lv.4 Lab"}</strong></td>
+                      <td><strong>{zh ? "Tier 4 · 最高档" : "Tier 4 · Top"}</strong></td>
                       <td><strong>¥99</strong> <s>¥300</s></td>
                       <td><strong>{zh ? "官网 5.0 折" : "50% off"}</strong></td>
-                      <td>{zh ? "终身封顶半价，后续恢复 ¥300 不影响已解锁用户" : "Lifetime 50% off even after formal ¥300 returns"}</td>
+                      <td>{zh ? "当前 DeepSeek-V4 / V4.1 最低 5.0 折，恢复正式门槛后已达档位保留" : "50% off DeepSeek-V4 / V4.1; unlocked tier is kept when formal ¥300 returns"}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -378,8 +378,8 @@ const description = zh
               <p class="card-desc">
                 {
                   zh
-                    ? "说明：当前累充会员折扣仅适用于 DeepSeek-V4 / V4.1 系列模型（DeepSeek-V4.1-Flash、DeepSeek-V4-Pro）；后续新上线模型将按届时上游通道成本单独公示定价与折扣。早鸟期间解锁的等级永久保留，未来恢复正式门槛（¥30 / ¥100 / ¥300）后绝不降级。"
-                    : "Note: Cumulative tier discounts apply specifically to the DeepSeek-V4 / V4.1 model family (DeepSeek-V4.1-Flash, DeepSeek-V4-Pro). Future models will be priced separately based on upstream costs. Any tier unlocked during Early Bird is permanently kept."
+                    ? "说明：当前阶梯折扣仅适用于 DeepSeek-V4 / V4.1 系列模型（DeepSeek-V4.1-Flash、DeepSeek-V4-Pro），实付充值与兑换码/赠送额度均计入累计额度；后续新上线模型将按届时上游通道成本单独公示定价与折扣。早鸟期间达标的档位在未来恢复正式门槛（¥30 / ¥100 / ¥300）后保留不降级。"
+                    : "Note: Tier discounts apply specifically to the DeepSeek-V4 / V4.1 model family (DeepSeek-V4.1-Flash, DeepSeek-V4-Pro), and both paid top-ups and redeemed/gifted credits count toward tier thresholds. Future models will be priced separately based on upstream costs."
                 }
               </p>
             </div>
@@ -399,8 +399,8 @@ const description = zh
                     <tr>
                       <th>{zh ? "模型 / 时段" : "Model / Window"}</th>
                       <th>{zh ? "缓存命中" : "Cached"}</th>
-                      <th>{zh ? "输入（Lv.1 起 → Lv.4）" : "Input (Lv.1 → Lv.4)"}</th>
-                      <th>{zh ? "输出（Lv.1 起 → Lv.4）" : "Output (Lv.1 → Lv.4)"}</th>
+                      <th>{zh ? "输入（Tier 1 → Tier 4）" : "Input (Tier 1 → Tier 4)"}</th>
+                      <th>{zh ? "输出（Tier 1 → Tier 4）" : "Output (Tier 1 → Tier 4)"}</th>
                     </tr>
                   </thead>
                   <tbody>

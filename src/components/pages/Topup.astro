@@ -36,7 +36,7 @@ const description = zh
         <div class="block">
           <div class="block-head">
             <span class="block-label">{zh ? "选择或输入金额" : "Amount"}</span>
-            <span class="early-badge">{zh ? "早鸟特惠：¥19 / ¥49 / ¥99 直升等级" : "Early Bird: ¥19 / ¥49 / ¥99 tiers"}</span>
+            <span class="early-badge">{zh ? "早鸟特惠：累计 ¥19 / ¥49 / ¥99 升档" : "Early Bird: ¥19 / ¥49 / ¥99 tiers"}</span>
           </div>
           <div class="preset-grid" role="group" aria-label={zh ? "预设金额" : "Preset amounts"}>
             <button type="button" class="preset-btn" data-amount-preset="10" aria-pressed="false">
@@ -45,15 +45,15 @@ const description = zh
             </button>
             <button type="button" class="preset-btn is-active" data-amount-preset="19" aria-pressed="true">
               <strong>¥19</strong>
-              <span>{zh ? "直达 6.5 折" : "Lv.2 35% off"}</span>
+              <span>{zh ? "直达 6.5 折" : "Tier 2 · 35% off"}</span>
             </button>
             <button type="button" class="preset-btn" data-amount-preset="49" aria-pressed="false">
               <strong>¥49</strong>
-              <span>{zh ? "直达 5.8 折" : "Lv.3 42% off"}</span>
+              <span>{zh ? "直达 5.8 折" : "Tier 3 · 42% off"}</span>
             </button>
             <button type="button" class="preset-btn" data-amount-preset="99" aria-pressed="false">
               <strong>¥99</strong>
-              <span>{zh ? "永久 5 折" : "Lv.4 50% off"}</span>
+              <span>{zh ? "直达 5 折" : "Tier 4 · 50% off"}</span>
             </button>
           </div>
 
@@ -72,7 +72,7 @@ const description = zh
             <span class="amount-unit">CNY</span>
           </label>
           <p class="tier-preview" data-topup-tier-hint>
-            {zh ? "内测早鸟：本次充值 ¥19.00 后将解锁 Lv.2 进阶会员（DeepSeek-V4/V4.1 永久 6.5 折，原门槛 ¥30，只升不降）。" : "Early Bird: ¥19.00 unlocks Lv.2 (35% off DeepSeek-V4/V4.1, formal ¥30)."}
+            {zh ? "内测早鸟：本次充值 ¥19.00 后将升至 Tier 2 · 进阶（DeepSeek-V4/V4.1 6.5 折，原门槛 ¥30，含赠送与兑换码额度）。" : "Early Bird: ¥19.00 unlocks Tier 2 (35% off DeepSeek-V4/V4.1, formal ¥30)."}
           </p>
           <p class="estimate" data-token-estimate>
             {zh ? "按 6.5 折估算：约可调用 DeepSeek-V4.1-Flash (1214) 高峰 14.6M 输入 或 3.65M 输出 tokens（闲时翻倍）" : "At 35% off: ≈ 14.6M input or 3.65M output tokens on DeepSeek-V4.1-Flash (1214)"}
@@ -125,7 +125,7 @@ const description = zh
 
           <ul class="summary-notes">
             <li>{zh ? "按实际 token 用量扣费，无月租、余额永不过期" : "Pay per token, no monthly fee, never expires"}</li>
-            <li>{zh ? "累充折扣适用于 DeepSeek-V4 / V4.1 系列（早鸟 ¥19/¥49/¥99 直升 6.5/5.8/5 折，只升不降）" : "Tier discounts apply to DeepSeek-V4 / V4.1 (Early Bird ¥19/¥49/¥99 → 35%/42%/50% off)"}</li>
+            <li>{zh ? "阶梯折扣适用于 DeepSeek-V4 / V4.1 系列，实付充值与赠送/兑换码额度均累计计入" : "Tier discounts apply to DeepSeek-V4 / V4.1; paid top-ups and gifted/voucher credits all count"}</li>
           </ul>
 
           <button type="button" class="pay-btn" data-pay-submit>

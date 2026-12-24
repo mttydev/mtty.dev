@@ -111,10 +111,10 @@ if (root) {
   const isMobileUa = /iphone|ipad|android|mobile|micromessenger|qq\//i.test(navigator.userAgent)
 
   const TIERS = [
-    { level: 1, nameZh: "Lv.1 标准会员", nameEn: "Lv.1 Standard", discount: 7.5, early: 0, formal: 0 },
-    { level: 2, nameZh: "Lv.2 进阶会员", nameEn: "Lv.2 Plus", discount: 6.5, early: 19, formal: 30 },
-    { level: 3, nameZh: "Lv.3 极客会员", nameEn: "Lv.3 Pro", discount: 5.8, early: 49, formal: 100 },
-    { level: 4, nameZh: "Lv.4 实验室会员", nameEn: "Lv.4 Lab", discount: 5.0, early: 99, formal: 300 },
+    { level: 1, nameZh: "Tier 1 · 起步", nameEn: "Tier 1 · Starter", discount: 7.5, early: 0, formal: 0 },
+    { level: 2, nameZh: "Tier 2 · 进阶", nameEn: "Tier 2 · Plus", discount: 6.5, early: 19, formal: 30 },
+    { level: 3, nameZh: "Tier 3 · 高频", nameEn: "Tier 3 · Active", discount: 5.8, early: 49, formal: 100 },
+    { level: 4, nameZh: "Tier 4 · 最高档", nameEn: "Tier 4 · Top", discount: 5.0, early: 99, formal: 300 },
   ]
   const thresholdOf = (t: (typeof TIERS)[number]) => (tierMode === "early_bird" ? t.early : t.formal)
   const projectedTier = (addAmount: number) => {
@@ -276,8 +276,8 @@ if (root) {
     if (tierHintEl) {
       if (!valid) {
         tierHintEl.textContent = zh
-          ? "内测早鸟：累充 ¥19 / ¥49 / ¥99 永久解锁 DeepSeek-V4 / V4.1 6.5 / 5.8 / 5.0 折（只升不降）。"
-          : "Early Bird: ¥19 / ¥49 / ¥99 unlocks permanent 35% / 42% / 50% off DeepSeek-V4 / V4.1."
+          ? "内测早鸟：累计额度达 ¥19 / ¥49 / ¥99 自动升档，DeepSeek-V4 / V4.1 享 6.5 / 5.8 / 5.0 折（含赠送与兑换码额度）。"
+          : "Early Bird: ¥19 / ¥49 / ¥99 total credit unlocks 35% / 42% / 50% off DeepSeek-V4 / V4.1."
       } else {
         const nextT = TIERS.find((t) => t.level === effTier.level + 1)
         const afterPaid = currentCumulativePaid + rounded
@@ -289,17 +289,17 @@ if (root) {
                 : ` (Early Bird; formal ¥${effTier.formal})`
               : ""
           tierHintEl.textContent = zh
-            ? `本次充值后将立即升级为 ${effTier.nameZh}：DeepSeek-V4 / V4.1 享永久 ${effTier.discount} 折${formalNote}，只升不降。`
-            : `This top-up unlocks ${effTier.nameEn}: permanent ${Math.round((10 - effTier.discount) * 10)}% off DeepSeek-V4 / V4.1${formalNote}.`
+            ? `本次充值后将自动升至 ${effTier.nameZh}：DeepSeek-V4 / V4.1 享 ${effTier.discount} 折${formalNote}，已达档位不降级。`
+            : `This top-up unlocks ${effTier.nameEn}: ${Math.round((10 - effTier.discount) * 10)}% off DeepSeek-V4 / V4.1${formalNote}.`
         } else if (nextT) {
           const need = Math.max(0, thresholdOf(nextT) - afterPaid)
           tierHintEl.textContent = zh
-            ? `充值后为 ${effTier.nameZh}（DeepSeek-V4/V4.1 ${effTier.discount} 折）；再充 ¥${need.toFixed(2)} 即可永久升级 ${nextT.nameZh}（${nextT.discount} 折）。`
+            ? `充值后为 ${effTier.nameZh}（DeepSeek-V4/V4.1 ${effTier.discount} 折）；累计额度再增 ¥${need.toFixed(2)} 即升至 ${nextT.nameZh}（${nextT.discount} 折）。`
             : `After top-up: ${effTier.nameEn}; ¥${need.toFixed(2)} more unlocks ${nextT.nameEn}.`
         } else {
           tierHintEl.textContent = zh
-            ? "已达最高等级 Lv.4 实验室会员：DeepSeek-V4 / V4.1 终身 5.0 折（只升不降）。"
-            : "Max tier Lv.4 unlocked: lifetime 50% off DeepSeek-V4 / V4.1."
+            ? "已达最高档 Tier 4：DeepSeek-V4 / V4.1 系列享 5.0 折，后续恢复正式门槛后已达档位保留。"
+            : "Max tier Tier 4 unlocked: 50% off DeepSeek-V4 / V4.1 series."
         }
       }
     }
@@ -638,7 +638,8 @@ if (root) {
         throw new Error(err.error?.message || (zh ? "兑换码无效或未登录钱包" : "Invalid voucher or wallet not signed in"))
       }
       redeemForm.reset()
-      showToast(zh ? "兑换成功，余额已入账" : "Voucher redeemed")
+      await ensureWalletReady()
+      showToast(zh ? "兑换成功，余额与累计档位已更新" : "Voucher redeemed, balance & tier updated")
     } catch (e) {
       showNotice(e instanceof Error ? e.message : zh ? "兑换失败" : "Redeem failed", "error")
     }
