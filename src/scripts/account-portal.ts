@@ -320,7 +320,7 @@ function maskPhone(raw: string): string {
 
 function phoneErrorText(code: string, zh: boolean): string {
   const mapZh: Record<string, string> = {
-    sms_not_configured: "短信通道尚未配置，请先使用「密码登录」注册或登录。",
+    sms_not_configured: "暂无法通过短信验证码登录（运营商实名报备审核中），请使用「手机号 + 密码」注册/登录或 GitHub 登录。",
     sms_cooldown: "验证码发送过于频繁，请 60 秒后再试。",
     sms_rate_limited: "今日验证码请求次数已达上限，请稍后再试。",
     sms_send_failed: "短信发送失败，请稍后重试。",
@@ -334,7 +334,7 @@ function phoneErrorText(code: string, zh: boolean): string {
     invitation_unusable: "当前站点需要邀请码才能注册。",
   }
   const mapEn: Record<string, string> = {
-    sms_not_configured: "SMS delivery is not configured yet. Please use Password sign-in / registration.",
+    sms_not_configured: "SMS verification sign-in is temporarily unavailable while carrier verification is pending. Please use Phone + Password or GitHub.",
     sms_cooldown: "Please wait 60 seconds before requesting another code.",
     sms_rate_limited: "Too many SMS requests. Please try again later.",
     sms_send_failed: "Failed to send SMS code. Please try again.",
@@ -547,16 +547,38 @@ function bindAuthWidget(
   })
 
   // Probe hub capabilities so SMS availability is reflected cleanly
-  void hubFetch<{ phone?: { sms?: boolean; password?: boolean } }>("/api/auth/providers")
-    .then((info) => {
-      smsEnabled = Boolean(info.phone?.sms)
-      syncPwdMode()
-      if (!smsEnabled && smsHintEl) {
+  const codeTabBtn = widget.querySelector<HTMLButtonElement>("[data-phone-tab='code']")
+  const codeSubmitBtn = codeForm?.querySelector<HTMLButtonElement>("[data-phone-code-submit]")
+  const applySmsAvailability = (enabled: boolean) => {
+    smsEnabled = enabled
+    syncPwdMode()
+    if (codeTabBtn) {
+      codeTabBtn.textContent = enabled
+        ? zh
+          ? "验证码登录"
+          : "SMS Code"
+        : zh
+          ? "验证码登录（暂不可用）"
+          : "SMS Code (Unavailable)"
+    }
+    if (sendSmsBtn) sendSmsBtn.disabled = !enabled
+    if (codeSubmitBtn) codeSubmitBtn.disabled = !enabled
+    if (!enabled) {
+      setPhoneTab("password")
+      if (smsHintEl) {
         smsHintEl.textContent = zh
-          ? "短信通道待配置；现在可直接切换到「密码登录」注册或登录。"
-          : "SMS delivery is not configured yet; switch to Password to sign up or log in immediately."
+          ? "暂无法通过短信验证码登录（短信签名运营商实名报备审核中）；请直接使用「密码登录 / 注册」或 GitHub 登录。"
+          : "SMS verification sign-in is temporarily unavailable while carrier verification is pending. Please use Password sign-in/registration or GitHub."
         smsHintEl.hidden = false
       }
+      return
+    }
+    if (smsHintEl) smsHintEl.hidden = true
+  }
+
+  void hubFetch<{ phone?: { sms?: boolean; password?: boolean } }>("/api/auth/providers")
+    .then((info) => {
+      applySmsAvailability(Boolean(info.phone?.sms))
     })
     .catch(() => {
       syncPwdMode()
