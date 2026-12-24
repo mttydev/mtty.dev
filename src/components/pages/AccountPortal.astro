@@ -76,6 +76,14 @@ const description = zh
             <span>{zh ? "额度与密钥" : "Usage & Keys"}</span>
           </button>
 
+          <button type="button" class="nav-item" data-portal-tab="bills" aria-current="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M4 4h16v16l-3-2-3 2-2-2-2 2-3-2-3 2V4Z"></path>
+              <path d="M8 9h8M8 13h6"></path>
+            </svg>
+            <span>{zh ? "账单明细" : "Bills"}</span>
+          </button>
+
           <button type="button" class="nav-item" data-portal-tab="pricing" aria-current="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
               <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"></path>
@@ -205,12 +213,13 @@ const description = zh
                 <div class="row-title">
                   <h3>{zh ? "人民币钱包与用量" : "Wallet & Usage"}</h3>
                   <span class="tag" data-wallet-user hidden></span>
+                  <span class="pricing-pill" data-pricing-pill hidden></span>
                 </div>
                 <div class="row-actions">
                   <button type="button" class="btn-ghost compact" data-jump-tab="pricing">{zh ? "模型定价" : "Pricing"}</button>
-                  <a class="btn-ghost compact" data-console-link href="https://my.mtty.dev" target="_blank" rel="noopener">
-                    {zh ? "账单明细 ↗" : "Bills ↗"}
-                  </a>
+                  <button type="button" class="btn-ghost compact" data-jump-tab="bills">
+                    {zh ? "账单明细" : "Bills"}
+                  </button>
                   <a class="btn-solid" href={`${prefix}/account/topup/`}>
                     {zh ? "立即充值" : "Top up"}
                   </a>
@@ -266,6 +275,40 @@ const description = zh
               </div>
 
               <div class="row-list" data-keys-list></div>
+            </div>
+          </div>
+
+          <!-- TAB 3.5: BILLING DETAILS (In-page usage & recharge ledger) -->
+          <div class="panel" data-portal-panel="bills" hidden>
+            <div class="card">
+              <div class="card-head">
+                <div class="row-title">
+                  <h3>{zh ? "消费明细" : "Usage History"}</h3>
+                  <span class="pricing-pill" data-pricing-pill hidden></span>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="btn-ghost compact" data-refresh-bills>{zh ? "刷新" : "Refresh"}</button>
+                  <a class="btn-solid" href={`${prefix}/account/topup/`}>{zh ? "立即充值" : "Top up"}</a>
+                </div>
+              </div>
+              <p class="card-desc">
+                {zh
+                  ? "按实际调用实时扣费（展示最近 60 条人民币计费记录，精确到 0.0001 元）。"
+                  : "Real-time per-request billing (latest 60 records, shown to 4 decimal places)."}
+              </p>
+              <div class="bills-wrap" data-bills-usage>
+                <p class="empty">{zh ? "加载中…" : "Loading…"}</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>{zh ? "充值与兑换记录" : "Top-ups & Vouchers"}</h3>
+                <button type="button" class="btn-ghost compact" data-jump-tab="keys">{zh ? "返回额度与密钥" : "Back to Wallet"}</button>
+              </div>
+              <div class="bills-wrap" data-bills-topups>
+                <p class="empty">{zh ? "加载中…" : "Loading…"}</p>
+              </div>
             </div>
           </div>
 
@@ -985,8 +1028,91 @@ const description = zh
   .new-key-banner[hidden],
   .meter[hidden],
   [data-wallet-user][hidden],
-  [data-wallet-logout][hidden] {
+  [data-wallet-logout][hidden],
+  [data-pricing-pill][hidden] {
     display: none;
+  }
+
+  .pricing-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .pricing-pill.is-offpeak {
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+  }
+
+  .pricing-pill.is-peak {
+    background: rgba(217, 119, 6, 0.14);
+    color: #d97706;
+  }
+
+  .pricing-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .bills-wrap {
+    overflow-x: auto;
+  }
+
+  .portal :global(.bills-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  .portal :global(.bills-table th),
+  .portal :global(.bills-table td) {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .portal :global(.bills-table th) {
+    color: var(--fg-faint);
+    font-weight: 550;
+    font-size: 0.74rem;
+  }
+
+  .portal :global(.bills-table td.num),
+  .portal :global(.bills-table th.num) {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .portal :global(.bill-badge) {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .portal :global(.bill-badge.offpeak),
+  .portal :global(.bill-badge.paid) {
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+  }
+
+  .portal :global(.bill-badge.peak),
+  .portal :global(.bill-badge.pending) {
+    background: rgba(217, 119, 6, 0.14);
+    color: #d97706;
   }
 
   .wallet-meta-row {

@@ -123,10 +123,10 @@ const description = zh
             <button type="submit">{zh ? "兑换" : "Redeem"}</button>
           </form>
           <div class="foot-links">
-            <a href={`${prefix}/account/`}>{zh ? "查看模型定价" : "View pricing"}</a>
+            <a href={`${prefix}/account/#pricing`}>{zh ? "查看模型定价" : "View pricing"}</a>
             <span>·</span>
-            <a data-console-link href="https://my.miao.biz" target="_blank" rel="noopener">
-              {zh ? "历史账单与发票 ↗" : "Orders & invoices ↗"}
+            <a href={`${prefix}/account/#bills`}>
+              {zh ? "查看账单明细" : "View billing details"}
             </a>
           </div>
         </div>

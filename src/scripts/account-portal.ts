@@ -629,7 +629,194 @@ if (portalRoot) {
 
   const navButtons = portalRoot.querySelectorAll<HTMLButtonElement>("[data-portal-tab]")
   const panels = portalRoot.querySelectorAll<HTMLElement>("[data-portal-panel]")
-  let activeTab = "overview"
+  const validTabs = new Set(["overview", "hosts", "keys", "bills", "pricing", "security"])
+  const hashTab = window.location.hash.replace(/^#/, "")
+  let activeTab = validTabs.has(hashTab) ? hashTab : "overview"
+
+  const getPricingWindow = () => {
+    const bj = new Date(Date.now() + 8 * 3_600_000)
+    const day = bj.getUTCDay()
+    const hour = bj.getUTCHours()
+    const isWeekday = day >= 1 && day <= 5
+    const isPeak = isWeekday && ((hour >= 9 && hour < 12) || (hour >= 14 && hour < 18))
+    const next =
+      isWeekday && hour >= 9 && hour < 12
+        ? zh ? "12:00 切谷时" : "Off-peak 12:00"
+        : isWeekday && hour >= 14 && hour < 18
+          ? zh ? "18:00 切谷时" : "Off-peak 18:00"
+          : isWeekday && hour < 9
+            ? zh ? "09:00 切峰时" : "Peak 09:00"
+            : isWeekday && hour >= 12 && hour < 14
+              ? zh ? "14:00 切峰时" : "Peak 14:00"
+              : day === 5 || day === 6 || day === 0
+                ? zh ? "周一 09:00 切峰时" : "Peak Mon 09:00"
+                : zh ? "明日 09:00 切峰时" : "Peak tomorrow 09:00"
+    return {
+      isPeak,
+      text: isPeak
+        ? zh ? `峰时 · ${next}` : `Peak · ${next}`
+        : zh ? `谷时半价 · ${next}` : `Off-Peak 50% · ${next}`,
+      title: zh
+        ? "工作日 09:00–12:00、14:00–18:00（北京时间）为峰时，其余时段及周末为谷时半价"
+        : "Peak: Mon–Fri 09:00–12:00 & 14:00–18:00 UTC+8; Off-Peak (50%): all other hours & weekends",
+    }
+  }
+
+  const updatePricingPills = () => {
+    const win = getPricingWindow()
+    for (const pill of portalRoot.querySelectorAll<HTMLElement>("[data-pricing-pill]")) {
+      pill.hidden = !isCnHost
+      pill.textContent = win.text
+      pill.title = win.title
+      pill.classList.toggle("is-peak", win.isPeak)
+      pill.classList.toggle("is-offpeak", !win.isPeak)
+    }
+  }
+  updatePricingPills()
+  window.setInterval(updatePricingPills, 30_000)
+
+  let billsLoaded = false
+  const fmtBillTime = (ms: number) => {
+    if (!ms) return "--"
+    const d = new Date(ms)
+    const pad = (n: number) => String(n).padStart(2, "0")
+    return `${d.getMonth() + 1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+  }
+
+  const fmtBillMoney = (n: number, sym = "¥") => {
+    const safe = Number.isFinite(n) && n > 0 ? n : 0
+    if (safe > 0 && safe < 0.01) return `${sym}${safe.toFixed(4)}`
+    return `${sym}${safe.toFixed(2)}`
+  }
+
+  async function hydrateBills(force = false) {
+    const usageBox = portalRoot.querySelector<HTMLElement>("[data-bills-usage]")
+    const topupsBox = portalRoot.querySelector<HTMLElement>("[data-bills-topups]")
+    if (!usageBox || !topupsBox) return
+    if (!isCnHost || !state.live) {
+      usageBox.innerHTML = `<p class="empty">${zh ? "登录后即可查看实时人民币消费明细。" : "Sign in to view live usage records."}</p>`
+      topupsBox.innerHTML = `<p class="empty">${zh ? "暂无充值或兑换记录。" : "No top-up or voucher records yet."}</p>`
+      return
+    }
+    if (billsLoaded && !force) return
+    usageBox.innerHTML = `<p class="empty">${zh ? "正在加载消费明细…" : "Loading usage history…"}</p>`
+    topupsBox.innerHTML = `<p class="empty">${zh ? "正在加载充值记录…" : "Loading recharge history…"}</p>`
+    try {
+      const res = await fetch("/portal/api/bills", { credentials: "include" })
+      if (!res.ok) throw new Error(`http_${res.status}`)
+      const data = (await res.json()) as {
+        usage?: Array<{
+          startedAtMs: number
+          model: string
+          inputTokens: number
+          outputTokens: number
+          cachedInputTokens: number
+          cost: number
+          isPeak: boolean
+        }>
+        topups?: Array<{
+          id: string
+          name: string
+          quota: number
+          status: string
+          method: string
+          createdAtMs: number
+          paidAtMs?: number | null
+        }>
+        redeems?: Array<{
+          id: string
+          action: string
+          createdAtMs: number
+          detail?: Record<string, unknown>
+        }>
+      }
+      billsLoaded = true
+      const usage = data.usage ?? []
+      if (usage.length === 0) {
+        usageBox.innerHTML = `<p class="empty">${zh ? "暂无模型调用消费记录。" : "No API usage records yet."}</p>`
+      } else {
+        usageBox.innerHTML = `
+          <table class="bills-table">
+            <thead>
+              <tr>
+                <th>${zh ? "时间" : "Time"}</th>
+                <th>${zh ? "模型" : "Model"}</th>
+                <th>${zh ? "时段" : "Window"}</th>
+                <th class="num">${zh ? "输入 / 缓存 / 输出" : "In / Cache / Out"}</th>
+                <th class="num">${zh ? "费用" : "Cost"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${usage
+                .map(
+                  (u) => `<tr>
+                    <td>${escapeHtml(fmtBillTime(u.startedAtMs))}</td>
+                    <td><code>${escapeHtml(u.model || "--")}</code></td>
+                    <td><span class="bill-badge ${u.isPeak ? "peak" : "offpeak"}">${u.isPeak ? (zh ? "峰" : "Peak") : zh ? "谷" : "Off"}</span></td>
+                    <td class="num">${u.inputTokens.toLocaleString()} / ${u.cachedInputTokens.toLocaleString()} / ${u.outputTokens.toLocaleString()}</td>
+                    <td class="num">-${escapeHtml(fmtBillMoney(u.cost))}</td>
+                  </tr>`,
+                )
+                .join("")}
+            </tbody>
+          </table>`
+      }
+
+      const topups = data.topups ?? []
+      const redeems = data.redeems ?? []
+      const combined = [
+        ...topups.map((t) => ({
+          ts: t.paidAtMs || t.createdAtMs,
+          title: t.name || (zh ? "余额充值" : "Top-up"),
+          method: t.method === "alipay" ? (zh ? "支付宝" : "Alipay") : t.method || "--",
+          status: t.status === "paid" ? (zh ? "已到账" : "Paid") : zh ? "待支付" : t.status || "Pending",
+          paid: t.status === "paid",
+          amount: `+${fmtBillMoney(t.quota)}`,
+        })),
+        ...redeems.map((r) => ({
+          ts: r.createdAtMs,
+          title: zh ? "兑换码入账" : "Voucher redeemed",
+          method: zh ? "兑换码" : "Voucher",
+          status: zh ? "已到账" : "Applied",
+          paid: true,
+          amount: zh ? "已入账" : "Credited",
+        })),
+      ].sort((a, b) => b.ts - a.ts)
+
+      if (combined.length === 0) {
+        topupsBox.innerHTML = `<p class="empty">${zh ? "暂无充值或兑换记录。" : "No top-up or voucher records yet."}</p>`
+      } else {
+        topupsBox.innerHTML = `
+          <table class="bills-table">
+            <thead>
+              <tr>
+                <th>${zh ? "时间" : "Time"}</th>
+                <th>${zh ? "项目" : "Item"}</th>
+                <th>${zh ? "方式" : "Method"}</th>
+                <th>${zh ? "状态" : "Status"}</th>
+                <th class="num">${zh ? "金额" : "Amount"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${combined
+                .map(
+                  (item) => `<tr>
+                    <td>${escapeHtml(fmtBillTime(item.ts))}</td>
+                    <td>${escapeHtml(item.title)}</td>
+                    <td>${escapeHtml(item.method)}</td>
+                    <td><span class="bill-badge ${item.paid ? "paid" : "pending"}">${escapeHtml(item.status)}</span></td>
+                    <td class="num">${escapeHtml(item.amount)}</td>
+                  </tr>`,
+                )
+                .join("")}
+            </tbody>
+          </table>`
+      }
+    } catch {
+      usageBox.innerHTML = `<p class="empty">${zh ? "账单明细加载失败，请点击右上角刷新重试。" : "Failed to load billing details. Please refresh."}</p>`
+      topupsBox.innerHTML = `<p class="empty">${zh ? "充值记录暂不可用。" : "Recharge history unavailable."}</p>`
+    }
+  }
 
   const setTab = (tab: string) => {
     activeTab = tab
@@ -641,7 +828,12 @@ if (portalRoot) {
     for (const panel of panels) {
       panel.hidden = panel.dataset.portalPanel !== tab
     }
+    if (tab === "bills") void hydrateBills(false)
   }
+
+  portalRoot.querySelector<HTMLButtonElement>("[data-refresh-bills]")?.addEventListener("click", () => {
+    void hydrateBills(true)
+  })
 
   for (const btn of navButtons) {
     btn.addEventListener("click", () => {
