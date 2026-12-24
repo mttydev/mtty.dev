@@ -3,13 +3,13 @@
   "name": "mtty-dev",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-10-01",
-  // Static site served directly by Cloudflare Assets; only `/_oauth/*` hits
-  // the Worker to relay GitHub OAuth token exchange for CN deployments.
+  // Static site served directly by Cloudflare Assets; `/_oauth/*`, `/downloads/*`,
+  // and `/miao/install*` run on the Worker for OAuth relay and edge-cached downloads.
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/_oauth/*"]
+    "run_worker_first": ["/_oauth/*", "/downloads/*", "/miao/install", "/miao/install.ps1"]
   },
   "routes": [
     {
