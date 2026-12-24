@@ -13,8 +13,8 @@ const portalHref = `${prefix}/account/`
 
 const title = zh ? "我的账号 — miao" : "My Account — miao"
 const description = zh
-  ? "使用手机号或 GitHub 登录，管理你的电脑、额度、密钥与账号安全。"
-  : "Sign in with phone or GitHub to manage your computers, usage, keys, and account security."
+  ? "使用 GitHub 登录，管理你的电脑、额度、密钥与账号安全。"
+  : "Sign in with GitHub to manage your computers, usage, keys, and account security."
 ---
 
 <MarketingLayout lang={lang} title={title} description={description} card="home" noindex hideFooter>
@@ -467,27 +467,11 @@ const description = zh
               <div class="card">
                 <div class="card-head">
                   <h3>{zh ? "登录方式" : "Sign-In"}</h3>
-                  <span class="tag" data-security-provider>{zh ? "手机号 / GitHub" : "Phone / GitHub"}</span>
+                  <span class="tag" data-security-provider>GitHub</span>
                 </div>
                 <p class="card-desc">
-                  {zh ? "支持手机号验证码、手机号密码与 GitHub 登录。可在此设置或修改手机登录密码：" : "Supports phone SMS code, phone password, and GitHub OAuth. Set or update your phone password:"}
+                  {zh ? "当前通过 GitHub 账号安全授权登录，可在 GitHub 随时管理或撤销应用授权。" : "Signed in via GitHub OAuth. You can review or revoke app access anytime in GitHub Settings."}
                 </p>
-                <form class="pwd-bind-form" data-set-password-form>
-                  <input
-                    type="tel"
-                    name="phone"
-                    placeholder={zh ? "手机号（已绑定手机号可留空）" : "Phone (optional if already linked)"}
-                  />
-                  <input
-                    type="password"
-                    name="password"
-                    required
-                    minlength="8"
-                    maxlength="128"
-                    placeholder={zh ? "新密码（至少 8 位）" : "New password (min 8 chars)"}
-                  />
-                  <button type="submit" class="btn-solid">{zh ? "保存密码" : "Save Password"}</button>
-                </form>
                 <div class="link-row">
                   <a class="btn-ghost" href="https://github.com/settings/applications" target="_blank" rel="noopener">
                     {zh ? "GitHub 授权管理 ↗" : "GitHub Settings ↗"}

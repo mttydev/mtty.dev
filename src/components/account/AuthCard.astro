@@ -1,5 +1,5 @@
 ---
-// Reusable ChatGPT-style Auth Card supporting Email (Code + Password), Phone (SMS / Password), and GitHub OAuth.
+// Reusable Auth Card with GitHub OAuth sign-in.
 // Used on /account/sign-in, /account/sign-up, and the unauthenticated gate on /account/.
 import MiaoMark from "../site/MiaoMark.astro"
 import { prefixFor, type Locale } from "../../i18n/routes"
@@ -25,8 +25,8 @@ const heading = zh
     : "Create your account"
 
 const subtitle = zh
-  ? "推荐使用邮箱验证码 + 密码注册登录，也支持手机号或 GitHub"
-  : "Sign in with email code + password, phone, or GitHub."
+  ? "使用 GitHub 账号登录，一键管理你的电脑、额度与密钥"
+  : "Continue with GitHub to manage your computers, balance, and API keys."
 ---
 
 <div class="auth-card" data-auth-widget data-initial-mode={mode}>
@@ -37,206 +37,6 @@ const subtitle = zh
   <h1 class="auth-title">{heading}</h1>
   <p class="auth-sub">{subtitle}</p>
 
-  <!-- Primary tabs: Email vs Phone -->
-  <div class="auth-tabs" role="tablist" aria-label={zh ? "登录方式" : "Sign-in method"}>
-    <button
-      type="button"
-      class="auth-tab is-active"
-      role="tab"
-      aria-selected="true"
-      data-auth-tab="email"
-    >
-      {zh ? "邮箱登录 / 注册" : "Email"}
-    </button>
-    <button
-      type="button"
-      class="auth-tab"
-      role="tab"
-      aria-selected="false"
-      data-auth-tab="phone"
-    >
-      {zh ? "手机号" : "Phone"}
-    </button>
-  </div>
-
-  <!-- Tab 1: Email (Register with Code + Password / Login with Password / Login with Code / Reset Password) -->
-  <form class="auth-form" data-email-form data-email-mode={signIn ? "login" : "register"}>
-    <label class="field-wrap">
-      <input
-        type="email"
-        name="email"
-        required
-        autocomplete="email"
-        inputmode="email"
-        placeholder={zh ? "请输入邮箱地址" : "Email address"}
-      />
-    </label>
-
-    <div class="code-row" data-email-code-row hidden={signIn}>
-      <label class="field-wrap code-field">
-        <input
-          type="text"
-          name="code"
-          required={!signIn}
-          maxlength="6"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          placeholder={zh ? "6 位邮箱验证码" : "6-digit email code"}
-        />
-      </label>
-      <button type="button" class="send-code-btn" data-send-email-code>
-        {zh ? "获取验证码" : "Send code"}
-      </button>
-    </div>
-
-    <label class="field-wrap" data-email-password-row>
-      <input
-        type="password"
-        name="password"
-        required
-        minlength="8"
-        maxlength="128"
-        autocomplete={signIn ? "current-password" : "new-password"}
-        placeholder={zh ? (signIn ? "请输入密码" : "请设置密码（至少 8 位）") : signIn ? "Password" : "Set password (min 8 chars)"}
-      />
-    </label>
-
-    <p class="sms-hint" data-email-hint hidden></p>
-
-    <button type="submit" class="primary-btn" data-email-submit>
-      {zh ? (signIn ? "邮箱密码登录" : "注册并登录") : signIn ? "Log in with email" : "Create account"}
-    </button>
-
-    <div class="inline-switches" data-email-switches>
-      <button type="button" class="inline-switch" data-email-mode-btn="code">
-        {zh ? "验证码免密登录" : "Email code login"}
-      </button>
-      <span class="sep" aria-hidden="true">·</span>
-      <button type="button" class="inline-switch" data-email-mode-btn={signIn ? "register" : "login"}>
-        {zh ? (signIn ? "注册新账号" : "密码登录") : signIn ? "Create account" : "Password login"}
-      </button>
-      <span class="sep" aria-hidden="true" data-email-reset-sep>·</span>
-      <button type="button" class="inline-switch" data-email-mode-btn="reset">
-        {zh ? "忘记密码" : "Reset password"}
-      </button>
-    </div>
-  </form>
-
-  <!-- Tab 2: Phone (Password + optional SMS Code once carrier filing completes) -->
-  <div class="phone-pane" data-phone-pane hidden>
-    <form class="auth-form" data-phone-code-form hidden>
-      <label class="field-wrap">
-        <span class="phone-prefix">+86</span>
-        <input
-          type="tel"
-          name="phone"
-          required
-          autocomplete="tel"
-          inputmode="tel"
-          placeholder={zh ? "请输入手机号" : "Phone number"}
-        />
-      </label>
-
-      <div class="code-row">
-        <label class="field-wrap code-field">
-          <input
-            type="text"
-            name="code"
-            required
-            maxlength="6"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            placeholder={zh ? "6 位短信验证码" : "6-digit SMS code"}
-          />
-        </label>
-        <button type="button" class="send-code-btn" data-send-sms-code>
-          {zh ? "获取验证码" : "Send code"}
-        </button>
-      </div>
-
-      <button type="submit" class="primary-btn" data-phone-code-submit>
-        {zh ? "短信验证码登录 / 注册" : "Continue with SMS code"}
-      </button>
-
-      <button type="button" class="inline-switch" data-phone-sub-toggle="password">
-        {zh ? "改用手机号 + 密码登录" : "Use phone & password instead"}
-      </button>
-    </form>
-
-    <form class="auth-form" data-phone-password-form data-pwd-action={signIn ? "login" : "register"}>
-      <label class="field-wrap">
-        <span class="phone-prefix">+86</span>
-        <input
-          type="tel"
-          name="phone"
-          required
-          autocomplete="tel"
-          inputmode="tel"
-          placeholder={zh ? "请输入手机号" : "Phone number"}
-        />
-      </label>
-
-      <label class="field-wrap">
-        <input
-          type="password"
-          name="password"
-          required
-          minlength="8"
-          maxlength="128"
-          autocomplete={signIn ? "current-password" : "new-password"}
-          placeholder={zh ? "请输入密码（至少 8 位）" : "Password (min 8 characters)"}
-        />
-      </label>
-
-      <div class="code-row" data-register-sms-row hidden>
-        <label class="field-wrap code-field">
-          <input
-            type="text"
-            name="code"
-            maxlength="6"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            placeholder={zh ? "6 位注册验证码" : "6-digit verification code"}
-          />
-        </label>
-        <button type="button" class="send-code-btn" data-send-register-code>
-          {zh ? "获取验证码" : "Send code"}
-        </button>
-      </div>
-
-      <p class="sms-hint" data-sms-hint hidden></p>
-
-      <button type="submit" class="primary-btn" data-phone-pwd-submit>
-        {zh ? (signIn ? "手机号密码登录" : "手机号注册并登录") : signIn ? "Log in with phone" : "Create with phone"}
-      </button>
-
-      <div class="inline-switches">
-        <button type="button" class="inline-switch" data-pwd-mode-toggle>
-          {
-            zh
-              ? signIn
-                ? "还没有手机号账号？立即注册"
-                : "已有手机号账号？密码登录"
-              : signIn
-                ? "Create phone account"
-                : "Log in with phone"
-          }
-        </button>
-        <span class="sep" aria-hidden="true" data-phone-sms-sep hidden>·</span>
-        <button type="button" class="inline-switch" data-phone-sub-toggle="code" hidden>
-          {zh ? "短信验证码登录" : "SMS code login"}
-        </button>
-      </div>
-    </form>
-  </div>
-
-  <p class="auth-notice" data-auth-notice hidden></p>
-  <p class="auth-error" data-auth-error hidden></p>
-
-  <div class="auth-divider" aria-hidden="true">
-    <span>{zh ? "或" : "or"}</span>
-  </div>
-
   <button class="github-btn" type="button" data-github-signin>
     <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
       <path
@@ -246,6 +46,8 @@ const subtitle = zh
     </svg>
     <span data-github-label>{zh ? "使用 GitHub 继续" : "Continue with GitHub"}</span>
   </button>
+
+  <p class="auth-error" data-auth-error hidden></p>
 
   <div class="auth-links">
     {
@@ -542,26 +344,25 @@ const subtitle = zh
 
   .github-btn {
     width: 100%;
-    height: 46px;
+    height: 48px;
     padding: 0 20px;
     border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg);
-    color: var(--fg);
+    border: 1px solid var(--fg);
+    background: var(--fg);
+    color: var(--bg);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
     font-family: var(--font-sans);
-    font-size: 0.94rem;
+    font-size: 0.96rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 140ms ease, background 140ms ease;
+    transition: opacity 150ms ease;
   }
 
   .github-btn:hover:not(:disabled) {
-    border-color: var(--fg);
-    background: var(--bg-tint);
+    opacity: 0.86;
   }
 
   .github-btn:disabled {
