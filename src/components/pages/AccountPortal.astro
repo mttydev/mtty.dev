@@ -1115,6 +1115,46 @@ const description = zh
     color: #d97706;
   }
 
+  .portal :global(.platform-badge) {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 550;
+    border: 1px solid var(--border);
+    background: var(--bg-tint);
+    color: var(--fg);
+  }
+
+  .portal :global(.platform-badge.p-desktop) {
+    border-color: rgba(212, 85, 29, 0.28);
+    background: rgba(212, 85, 29, 0.09);
+    color: #c2410c;
+  }
+
+  .portal :global(.platform-badge.p-remote) {
+    border-color: rgba(37, 99, 235, 0.25);
+    background: rgba(37, 99, 235, 0.08);
+    color: #2563eb;
+  }
+
+  .portal :global(.platform-badge.p-mtty) {
+    border-color: rgba(124, 58, 237, 0.25);
+    background: rgba(124, 58, 237, 0.08);
+    color: #7c3aed;
+  }
+
+  .portal :global(.platform-badge.p-cli) {
+    border-color: rgba(5, 150, 105, 0.25);
+    background: rgba(5, 150, 105, 0.08);
+    color: #059669;
+  }
+
+  .portal :global(.platform-badge.p-other) {
+    color: var(--fg-faint);
+  }
+
   .wallet-meta-row {
     display: flex;
     align-items: center;
