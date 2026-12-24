@@ -38,6 +38,13 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
           </a>
         ))
       }
+      <a
+        class="products-downloads"
+        href={`${prefix}/downloads/`}
+        aria-current={isCurrent(`${prefix}/downloads/`) ? "page" : undefined}
+      >
+        {lang === "en" ? "Downloads" : "下载"}
+      </a>
     </nav>
 
     <a class="brand" href={prefix || "/"} aria-label={isCnBuild ? "miao.biz" : "mtty.dev"} data-site-brand-link>
@@ -285,6 +292,10 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
 
   .products a:hover {
     color: var(--fg);
+  }
+
+  .products .products-downloads {
+    display: none;
   }
 
   .products a:hover::after,
@@ -578,6 +589,12 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
     .products a {
       font-size: 0.68rem;
       letter-spacing: 0.1em;
+    }
+
+    .products .products-downloads {
+      display: inline-block;
+      color: var(--fg);
+      font-weight: 650;
     }
 
     .tools .gh,
