@@ -372,8 +372,9 @@ const syncHeaderAccount = () => {
   let signedIn = false
   let handle = ""
   try {
+    const hasSessionToken = Boolean(sessionStorage.getItem("mtty.account.hub.token.v1"))
     const raw = localStorage.getItem("mtty.account.portal.v1")
-    if (raw) {
+    if (hasSessionToken && raw) {
       const parsed = JSON.parse(raw) as { signedIn?: boolean; profile?: { handle?: string; name?: string } }
       signedIn = Boolean(parsed.signedIn)
       handle = parsed.profile?.handle || parsed.profile?.name || ""

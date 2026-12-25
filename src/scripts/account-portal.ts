@@ -411,6 +411,10 @@ function authErrorText(code: string, zh: boolean): string {
     code_required: "请先输入 6 位验证码。",
     registration_closed: "当前站点暂未开放新账号注册。",
     invitation_unusable: "当前站点需要邀请码才能注册。",
+    access_denied: "你已取消 GitHub 授权登录，如需登录请重试。",
+    exchange_failed: "GitHub 登录回调校验失败，请重试。",
+    sign_in_failed: "GitHub 登录失败，请稍后重试。",
+    invalid_request: "登录请求无效或已过期，请重新发起登录。",
   }
   const mapEn: Record<string, string> = {
     sms_not_configured: "SMS verification sign-in is temporarily unavailable while carrier verification is pending. Please use Email, Phone + Password, or GitHub.",
@@ -431,6 +435,10 @@ function authErrorText(code: string, zh: boolean): string {
     code_required: "Please enter the 6-digit verification code.",
     registration_closed: "Registration is currently closed.",
     invitation_unusable: "An invitation code is required to register.",
+    access_denied: "GitHub sign-in was cancelled. Please try again if you'd like to continue.",
+    exchange_failed: "Failed to verify GitHub sign-in callback. Please try again.",
+    sign_in_failed: "GitHub sign-in failed. Please try again.",
+    invalid_request: "Invalid or expired sign-in request. Please try again.",
   }
   return (zh ? mapZh[code] : mapEn[code]) ?? (zh ? `操作失败（${code || "网络异常"}），请稍后重试。` : `Sign-in failed (${code || "network error"}).`)
 }
@@ -610,8 +618,8 @@ function bindAuthWidget(
     if (phonePane) phonePane.hidden = tab !== "phone"
   }
 
-  const setPhoneSub = (sub: "code" | "password") => {
-    clearFeedback()
+  const setPhoneSub = (sub: "code" | "password", preserveFeedback = false) => {
+    if (!preserveFeedback) clearFeedback()
     if (codeForm) codeForm.hidden = sub !== "code"
     if (pwdForm) pwdForm.hidden = sub !== "password"
   }
@@ -857,7 +865,7 @@ function bindAuthWidget(
     if (phoneSmsSep) phoneSmsSep.hidden = !phoneSms
     if (smsSubBtn) smsSubBtn.hidden = !phoneSms
     if (!phoneSms) {
-      setPhoneSub("password")
+      setPhoneSub("password", true)
       if (smsHintEl) {
         smsHintEl.textContent = zh
           ? "注：短信验证码暂不可用（运营商实名报备审核中），推荐使用「邮箱」或「手机号 + 密码」登录。"
@@ -1317,46 +1325,7 @@ if (portalRoot) {
     const meterWrap = portalRoot.querySelector<HTMLElement>("[data-quota-meter]")
     const fillQuota = portalRoot.querySelector<HTMLElement>("[data-quota-fill]")
     const walletUserTag = portalRoot.querySelector<HTMLElement>("[data-wallet-user]")
-    const referralBindForm = portalRoot.querySelector<HTMLFormElement>("[data-referral-bind-form]")
-  referralBindForm?.addEventListener("submit", (event) => {
-    event.preventDefault()
-    const code = String(new FormData(referralBindForm).get("inviteCode") ?? "").trim()
-    if (!code) return
-    void fetch("/portal/api/referral/bind", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code }),
-    })
-      .then(async (res) => {
-        const payload = (await res.json().catch(() => ({}))) as {
-          ok?: boolean
-          error?: string
-          referral?: ReferralInfo
-          tier?: TierInfo
-        }
-        if (!res.ok || !payload.ok) {
-          const msgMap: Record<string, [string, string]> = {
-            invalid_code: ["邀请码不存在，请核对后重试", "Invalid invite code"],
-            cannot_invite_self: ["不能绑定自己的邀请码", "Cannot bind your own code"],
-            circular_referral: ["不能与已邀请的好友互相绑定", "Mutual circular referral is not allowed"],
-            already_topup_paid: ["你已完成过实付充值，无法再补绑邀请码", "Cannot bind after a qualifying paid top-up"],
-            already_bound: ["当前账号已绑定过邀请码", "Already bound to an invite code"],
-          }
-          const pair = msgMap[payload.error || ""]
-          throw new Error(pair ? (zh ? pair[0] : pair[1]) : zh ? "绑定失败，请稍后重试" : "Failed to bind code")
-        }
-        if (payload.referral) state.billing.referral = payload.referral
-        if (payload.tier) state.billing.tier = payload.tier
-        clearStoredRefCode()
-        referralBindForm.reset()
-        renderAll()
-        showToast(zh ? "邀请码绑定成功！首次实付充值 ≥¥10 双方各得 +8%" : "Invite code bound! +8% bonus unlocked for your first ¥10+ top-up.")
-      })
-      .catch((e: unknown) => showToast(e instanceof Error ? e.message : zh ? "绑定失败" : "Bind failed"))
-  })
-
-  const redeemForm = portalRoot.querySelector<HTMLFormElement>("[data-redeem-form]")
+    const redeemForm = portalRoot.querySelector<HTMLFormElement>("[data-redeem-form]")
     const modelsStrip = portalRoot.querySelector<HTMLElement>("[data-models-strip]")
 
     if (walletUserTag) {
@@ -1786,13 +1755,31 @@ if (portalRoot) {
     if (!getToken()) return
     try {
       const [acct, hostsResp, sessResp] = await Promise.all([
-        hubFetch<{ id?: string; name?: string; email?: string; identities?: Array<{ provider?: string; login?: string; email?: string }> }>("/api/hub/account"),
+        hubFetch<{
+          account?: { id?: string; status?: string; plan?: string; createdAt?: number }
+          id?: string
+          name?: string
+          email?: string
+          identities?: Array<{
+            id?: string
+            accountId?: string
+            provider?: string
+            subject?: string
+            login?: string
+            email?: string
+            emailVerified?: boolean
+            createdAt?: number
+          }>
+        }>("/api/hub/account"),
         hubFetch<{ data?: Array<{ hostID: string; name: string; online: boolean; createdAt: number }> }>("/api/hub/hosts"),
         hubFetch<{ data?: Array<{ id: string; client?: string; current?: boolean; lastUsedAt?: number; createdAt?: number }> }>("/api/hub/account/sessions"),
       ])
-      const gh = acct.identities?.find((i) => i.provider === "github")
-      const ph = acct.identities?.find((i) => i.provider === "phone")
-      const em = acct.identities?.find((i) => i.provider === "email")
+      const accountId = acct.account?.id || acct.id || ""
+      const identities = Array.isArray(acct.identities) ? acct.identities : []
+      const gh = identities.find((i) => i.provider === "github")
+      const ph = identities.find((i) => i.provider === "phone")
+      const em = identities.find((i) => i.provider === "email")
+      const primaryIdentity = identities[0]
       const primaryProvider =
         em && !gh && !ph
           ? "email"
@@ -1800,19 +1787,31 @@ if (portalRoot) {
             ? "phone"
             : gh
               ? "github"
-              : acct.identities?.[0]?.provider ?? "github"
-      const maskedPhone = ph?.email ? maskPhone(ph.email) : ""
-      const emailLocal = em?.email ? em.email.split("@")[0] : ""
+              : primaryIdentity?.provider ?? "github"
+      const rawPhone = ph?.email || ph?.subject || ""
+      const maskedPhone = rawPhone ? maskPhone(rawPhone) : ""
+      const emailLocal = em?.email?.includes("@") ? em.email.split("@")[0] : ""
+      const rawGhLocal = gh?.email?.includes("@") ? gh.email.split("@")[0].replace(/^\d+\+/, "") : ""
+      const ghLabel = gh?.login || (rawGhLocal && rawGhLocal !== gh?.subject ? rawGhLocal : "")
+      const fallbackEmail = primaryIdentity?.email || acct.email || ""
+      const fallbackLocal =
+        fallbackEmail.includes("@") && !/^\d+@users\.noreply\.github\.com$/i.test(fallbackEmail)
+          ? fallbackEmail.split("@")[0]
+          : ""
       state.signedIn = true
       state.live = true
       state.profile = {
         name:
           acct.name ||
-          gh?.login ||
+          ghLabel ||
           emailLocal ||
-          (maskedPhone ? maskedPhone : zh ? "miao 用户" : "miao User"),
-        handle: gh?.login || (primaryProvider === "phone" || primaryProvider === "email" ? "" : acct.id?.slice(0, 10) || ""),
-        email: em?.email || gh?.email || maskedPhone || acct.email || "",
+          (maskedPhone ? maskedPhone : fallbackLocal || (zh ? "miao 用户" : "miao User")),
+        handle:
+          ghLabel ||
+          (primaryProvider === "phone" || primaryProvider === "email"
+            ? ""
+            : accountId.slice(0, 10) || gh?.subject?.slice(0, 10) || ""),
+        email: em?.email || gh?.email || maskedPhone || fallbackEmail,
         provider: primaryProvider,
       }
       state.hosts = (hostsResp.data ?? []).map((h) => ({
@@ -1857,9 +1856,10 @@ if (portalRoot) {
   // Capture any ?next= return path before cleaning query params
   captureNextParam()
 
-  // Handle OAuth callback (?code=...)
+  // Handle OAuth callback (?code=... or ?error=...)
   const params = new URLSearchParams(window.location.search)
   const oauthCode = params.get("code")
+  const oauthError = params.get("error")
   if (oauthCode) {
     params.delete("code")
     params.delete("state")
@@ -1887,6 +1887,26 @@ if (portalRoot) {
           authErr.hidden = false
         }
       })
+  } else if (oauthError) {
+    params.delete("error")
+    params.delete("state")
+    const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`
+    window.history.replaceState(null, "", clean)
+    const msg = authErrorText(oauthError, zh)
+    if (getToken()) {
+      showToast(msg)
+      void hydrateLiveHub()
+    } else {
+      if (state.signedIn) {
+        state.signedIn = false
+        state.live = false
+        saveState(state)
+      }
+      if (authErr) {
+        authErr.textContent = msg
+        authErr.hidden = false
+      }
+    }
   } else if (getToken()) {
     void hydrateLiveHub()
   } else if (state.signedIn) {
@@ -1943,10 +1963,15 @@ if (portalRoot) {
   }
 
   const referralBindForm = portalRoot.querySelector<HTMLFormElement>("[data-referral-bind-form]")
+  let referralBindInFlight = false
   referralBindForm?.addEventListener("submit", (event) => {
     event.preventDefault()
+    if (referralBindInFlight) return
     const code = String(new FormData(referralBindForm).get("inviteCode") ?? "").trim()
     if (!code) return
+    const submitBtn = referralBindForm.querySelector<HTMLButtonElement>('button[type="submit"], button:not([type])')
+    referralBindInFlight = true
+    if (submitBtn) submitBtn.disabled = true
     void fetch("/portal/api/referral/bind", {
       method: "POST",
       credentials: "include",
@@ -1979,6 +2004,10 @@ if (portalRoot) {
         showToast(zh ? "邀请码绑定成功！首次实付充值 ≥¥10 双方各得 +8%" : "Invite code bound! +8% bonus unlocked for your first ¥10+ top-up.")
       })
       .catch((e: unknown) => showToast(e instanceof Error ? e.message : zh ? "绑定失败" : "Bind failed"))
+      .finally(() => {
+        referralBindInFlight = false
+        if (submitBtn) submitBtn.disabled = false
+      })
   })
 
   const redeemForm = portalRoot.querySelector<HTMLFormElement>("[data-redeem-form]")
@@ -2167,7 +2196,7 @@ if (portalRoot) {
           return
         }
         revokeSession.disabled = true
-        void hubFetch(`/api/hub/account/sessions/${encodeURIComponent(id)}`, { method: "DELETE" })
+        void hubFetch(`/api/hub/account/sessions/${encodeURIComponent(id)}/revoke`, { method: "POST" })
           .then(() => {
             state.sessions = state.sessions.filter((s) => s.id !== id)
             saveState(state)
@@ -2194,16 +2223,42 @@ if (portalRoot) {
         showToast(zh ? "登录已过期，请重新登录" : "Session expired, please sign in again")
         return
       }
+      const others = state.sessions.filter((s) => !s.current)
+      if (others.length === 0) {
+        showToast(zh ? "没有其他已登录设备" : "No other signed-in devices")
+        return
+      }
       btn.disabled = true
-      void hubFetch("/api/auth/sign-out/all", { method: "POST" })
-        .then(() => {
-          state.sessions = state.sessions.filter((s) => s.current)
-          saveState(state)
-          renderAll()
-          showToast(zh ? "已退出其他所有设备" : "Logged out other devices")
-        })
-        .catch(() => {
-          showToast(zh ? "退出其他设备失败，请稍后重试" : "Failed to log out other devices")
+      void Promise.allSettled(
+        others.map((s) =>
+          hubFetch(`/api/hub/account/sessions/${encodeURIComponent(s.id)}/revoke`, { method: "POST" }).then(
+            () => s.id,
+          ),
+        ),
+      )
+        .then((results) => {
+          const revokedIds = new Set<string>()
+          let failed = 0
+          for (const res of results) {
+            if (res.status === "fulfilled") revokedIds.add(res.value)
+            else failed += 1
+          }
+          if (revokedIds.size > 0) {
+            state.sessions = state.sessions.filter((s) => !revokedIds.has(s.id))
+            saveState(state)
+            renderAll()
+          }
+          if (failed === 0) {
+            showToast(zh ? "已退出其他所有设备" : "Logged out other devices")
+          } else if (revokedIds.size > 0) {
+            showToast(
+              zh
+                ? `已退出 ${revokedIds.size} 台设备，另有 ${failed} 台退出失败，请重试`
+                : `Logged out ${revokedIds.size} device(s); ${failed} failed, please retry`,
+            )
+          } else {
+            showToast(zh ? "退出其他设备失败，请稍后重试" : "Failed to log out other devices")
+          }
         })
         .finally(() => {
           btn.disabled = false
