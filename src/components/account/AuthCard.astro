@@ -13,7 +13,6 @@ const { lang, mode, inlinePreview = false } = Astro.props
 const zh = lang === "zh"
 const signIn = mode === "sign-in"
 const prefix = prefixFor(lang)
-const portalHref = `${prefix}/account/`
 const switchHref = `${prefix}/account/${signIn ? "sign-up" : "sign-in"}`
 
 const heading = zh
@@ -49,23 +48,15 @@ const subtitle = zh
 
   <p class="auth-error" data-auth-error hidden></p>
 
-  <div class="auth-links">
-    {
-      inlinePreview ? (
-        <button class="preview-link" type="button" data-enter-preview>
-          {zh ? "先预览账号页面 →" : "Preview account page →"}
-        </button>
-      ) : (
-        <>
-          <a href={`${portalHref}?demo=1`}>{zh ? "预览账号页面 →" : "Preview account page →"}</a>
-          <span class="sep" aria-hidden="true">·</span>
-          <a href={switchHref}>
-            {zh ? (signIn ? "没有账号？注册" : "已有账号？登录") : signIn ? "Sign up" : "Log in"}
-          </a>
-        </>
-      )
-    }
-  </div>
+  {
+    !inlinePreview && (
+      <div class="auth-links">
+        <a href={switchHref}>
+          {zh ? (signIn ? "没有账号？注册" : "已有账号？登录") : signIn ? "Sign up" : "Log in"}
+        </a>
+      </div>
+    )
+  }
 </div>
 
 <style>

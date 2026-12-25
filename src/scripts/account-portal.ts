@@ -1589,7 +1589,7 @@ if (portalRoot) {
   // Capture any ?next= return path before cleaning query params
   captureNextParam()
 
-  // Handle OAuth callback (?code=...) or preview (?demo=1)
+  // Handle OAuth callback (?code=...)
   const params = new URLSearchParams(window.location.search)
   const oauthCode = params.get("code")
   if (oauthCode) {
@@ -1619,18 +1619,11 @@ if (portalRoot) {
           authErr.hidden = false
         }
       })
-  } else if (params.get("demo") === "1") {
-    state.signedIn = true
-    state.live = false
-    saveState(state)
-    params.delete("demo")
-    const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`
-    window.history.replaceState(null, "", clean)
   } else if (getToken()) {
     void hydrateLiveHub()
-  } else if (state.signedIn && state.live) {
-    // Session token in sessionStorage expired (e.g. new browser tab/restart);
-    // do not display stale cached live balance/hosts as authenticated.
+  } else if (state.signedIn) {
+    // No active session token in sessionStorage (or stale preview state);
+    // always show the sign-in gate.
     state.signedIn = false
     state.live = false
     saveState(state)
@@ -1663,15 +1656,6 @@ if (portalRoot) {
         showToast(authErrorText(err instanceof Error ? err.message : "", zh))
       })
   })
-
-  for (const btn of portalRoot.querySelectorAll<HTMLButtonElement>("[data-enter-preview]")) {
-    btn.addEventListener("click", () => {
-      state.signedIn = true
-      state.live = false
-      saveState(state)
-      renderAll()
-    })
-  }
 
   for (const btn of portalRoot.querySelectorAll<HTMLButtonElement>("[data-sign-out]")) {
     btn.addEventListener("click", () => {
