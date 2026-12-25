@@ -11,8 +11,8 @@ const prefix = prefixFor(lang)
 
 const title = zh ? "官方下载中心 — mtty & miao" : "Official Downloads — mtty & miao"
 const description = zh
-  ? "由 Cloudflare 全球边缘网络加速分发，直连下载最新版 MiaoDesktop、mtty Terminal、miao CLI 与 MiaoRemote Android，附 SHA-256 校验与数字签名。"
-  : "Download verified builds of MiaoDesktop, mtty Terminal, miao CLI, and MiaoRemote via Cloudflare edge delivery with SHA-256 checksums and signatures."
+  ? "直连下载最新版 MiaoDesktop、mtty Terminal、miao CLI 与 MiaoRemote Android，附 SHA-256 校验与数字签名。"
+  : "Download verified builds of MiaoDesktop, mtty Terminal, miao CLI, and MiaoRemote with SHA-256 checksums and signatures."
 
 const DL_BASE = "https://mtty.dev/downloads"
 const MIAO_LATEST = `${DL_BASE}/miao/latest`
@@ -22,10 +22,6 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
 <MarketingLayout lang={lang} title={title} description={description} card="home">
   <section class="dl-hero">
     <div class="dl-wrap">
-      <div class="dl-kicker">
-        <span class="dot" aria-hidden="true"></span>
-        <span>{zh ? "Cloudflare 边缘安全分发 · 零源站暴露" : "Cloudflare Edge Verified Delivery"}</span>
-      </div>
       <h1>{zh ? "下载 mtty 与 miao" : "Download mtty & miao"}</h1>
       <p class="dl-lead">
         {
@@ -394,27 +390,6 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
   .dl-hero {
     padding: 56px 0 28px;
     border-bottom: 1px solid var(--border);
-  }
-
-  .dl-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--fg-muted);
-    margin-bottom: 14px;
-  }
-
-  .dl-kicker .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #16a34a;
   }
 
   .dl-hero h1 {
