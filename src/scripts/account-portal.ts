@@ -1010,6 +1010,178 @@ if (portalRoot) {
     return `${sym}${safe.toFixed(2)}`
   }
 
+  type BillUsageItem = {
+    startedAtMs: number
+    model: string
+    inputTokens: number
+    outputTokens: number
+    cachedInputTokens: number
+    cost: number
+    isPeak: boolean
+    apiKeyName?: string
+    platform?: string
+    platformZh?: string
+    platformEn?: string
+  }
+
+  type BillTopupRow = {
+    ts: number
+    title: string
+    method: string
+    status: string
+    paid: boolean
+    amount: string
+  }
+
+  const BILLS_PAGE_SIZE = 10
+  let cachedUsageBills: BillUsageItem[] = []
+  let cachedTopupRows: BillTopupRow[] = []
+  let usagePage = 1
+  let topupPage = 1
+
+  function buildPageNumbers(current: number, totalPages: number): Array<number | "..."> {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, idx) => idx + 1)
+    }
+    const pages: Array<number | "..."> = [1]
+    const start = Math.max(2, current - 1)
+    const end = Math.min(totalPages - 1, current + 1)
+    if (start > 2) pages.push("...")
+    for (let p = start; p <= end; p++) pages.push(p)
+    if (end < totalPages - 1) pages.push("...")
+    pages.push(totalPages)
+    return pages
+  }
+
+  function renderBillsPager(total: number, page: number, kind: "usage" | "topups"): string {
+    const totalPages = Math.max(1, Math.ceil(total / BILLS_PAGE_SIZE))
+    if (totalPages <= 1) return ""
+    const nums = buildPageNumbers(page, totalPages)
+    return `
+      <div class="bills-pager" data-bills-pager="${kind}">
+        <span class="bills-pager-meta">${
+          zh
+            ? `第 ${page} / ${totalPages} 页 · 共 ${total} 条`
+            : `Page ${page} of ${totalPages} · ${total} records`
+        }</span>
+        <div class="bills-pager-btns">
+          <button type="button" class="bills-page-btn" data-bills-kind="${kind}" data-bills-page="${page - 1}"${page <= 1 ? " disabled" : ""}>${zh ? "上一页" : "Prev"}</button>
+          ${nums
+            .map((entry) =>
+              entry === "..."
+                ? `<span class="bills-page-ellipsis">…</span>`
+                : `<button type="button" class="bills-page-btn${entry === page ? " is-active" : ""}" data-bills-kind="${kind}" data-bills-page="${entry}"${entry === page ? ' aria-current="page"' : ""}>${entry}</button>`,
+            )
+            .join("")}
+          <button type="button" class="bills-page-btn" data-bills-kind="${kind}" data-bills-page="${page + 1}"${page >= totalPages ? " disabled" : ""}>${zh ? "下一页" : "Next"}</button>
+        </div>
+      </div>`
+  }
+
+  function renderUsageBills(usageBox: HTMLElement) {
+    if (cachedUsageBills.length === 0) {
+      usageBox.innerHTML = `<p class="empty">${zh ? "暂无模型调用消费记录。" : "No API usage records yet."}</p>`
+      return
+    }
+    const totalPages = Math.max(1, Math.ceil(cachedUsageBills.length / BILLS_PAGE_SIZE))
+    usagePage = Math.min(Math.max(1, usagePage), totalPages)
+    const slice = cachedUsageBills.slice((usagePage - 1) * BILLS_PAGE_SIZE, usagePage * BILLS_PAGE_SIZE)
+    usageBox.innerHTML = `
+      <div class="bills-table-scroll">
+        <table class="bills-table">
+          <thead>
+            <tr>
+              <th>${zh ? "时间" : "Time"}</th>
+              <th>${zh ? "平台" : "Platform"}</th>
+              <th>${zh ? "模型" : "Model"}</th>
+              <th>${zh ? "时段" : "Window"}</th>
+              <th class="num">${zh ? "输入 / 缓存 / 输出" : "In / Cache / Out"}</th>
+              <th class="num">${zh ? "费用" : "Cost"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${slice
+              .map((u) => {
+                const pCode = escapeHtml(u.platform || "other")
+                const pLabel = escapeHtml(zh ? u.platformZh || "其他软件" : u.platformEn || "Other App")
+                const pTitle = u.apiKeyName
+                  ? escapeHtml(zh ? `密钥：${u.apiKeyName}` : `Key: ${u.apiKeyName}`)
+                  : ""
+                return `<tr>
+                  <td>${escapeHtml(fmtBillTime(u.startedAtMs))}</td>
+                  <td><span class="platform-badge p-${pCode}"${pTitle ? ` title="${pTitle}"` : ""}>${pLabel}</span></td>
+                  <td><code>${escapeHtml(u.model || "--")}</code></td>
+                  <td><span class="bill-badge ${u.isPeak ? "peak" : "offpeak"}">${u.isPeak ? (zh ? "峰" : "Peak") : zh ? "谷" : "Off"}</span></td>
+                  <td class="num">${u.inputTokens.toLocaleString()} / ${u.cachedInputTokens.toLocaleString()} / ${u.outputTokens.toLocaleString()}</td>
+                  <td class="num">-${escapeHtml(fmtBillMoney(u.cost))}</td>
+                </tr>`
+              })
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+      ${renderBillsPager(cachedUsageBills.length, usagePage, "usage")}`
+  }
+
+  function renderTopupBills(topupsBox: HTMLElement) {
+    if (cachedTopupRows.length === 0) {
+      topupsBox.innerHTML = `<p class="empty">${zh ? "暂无充值或兑换记录。" : "No top-up or voucher records yet."}</p>`
+      return
+    }
+    const totalPages = Math.max(1, Math.ceil(cachedTopupRows.length / BILLS_PAGE_SIZE))
+    topupPage = Math.min(Math.max(1, topupPage), totalPages)
+    const slice = cachedTopupRows.slice((topupPage - 1) * BILLS_PAGE_SIZE, topupPage * BILLS_PAGE_SIZE)
+    topupsBox.innerHTML = `
+      <div class="bills-table-scroll">
+        <table class="bills-table">
+          <thead>
+            <tr>
+              <th>${zh ? "时间" : "Time"}</th>
+              <th>${zh ? "项目" : "Item"}</th>
+              <th>${zh ? "方式" : "Method"}</th>
+              <th>${zh ? "状态" : "Status"}</th>
+              <th class="num">${zh ? "金额" : "Amount"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${slice
+              .map(
+                (item) => `<tr>
+                  <td>${escapeHtml(fmtBillTime(item.ts))}</td>
+                  <td>${escapeHtml(item.title)}</td>
+                  <td>${escapeHtml(item.method)}</td>
+                  <td><span class="bill-badge ${item.paid ? "paid" : "pending"}">${escapeHtml(item.status)}</span></td>
+                  <td class="num">${escapeHtml(item.amount)}</td>
+                </tr>`,
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+      ${renderBillsPager(cachedTopupRows.length, topupPage, "topups")}`
+  }
+
+  portalRoot?.addEventListener("click", (event) => {
+    const target = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-bills-page]")
+    if (!target || target.disabled) return
+    const nextPage = Number(target.dataset.billsPage)
+    const kind = target.dataset.billsKind
+    if (!Number.isFinite(nextPage) || nextPage < 1) return
+    if (kind === "usage") {
+      const usageBox = portalRoot.querySelector<HTMLElement>("[data-bills-usage]")
+      if (!usageBox) return
+      usagePage = nextPage
+      renderUsageBills(usageBox)
+      return
+    }
+    if (kind === "topups") {
+      const topupsBox = portalRoot.querySelector<HTMLElement>("[data-bills-topups]")
+      if (!topupsBox) return
+      topupPage = nextPage
+      renderTopupBills(topupsBox)
+    }
+  })
+
   async function hydrateBills(force = false) {
     const usageBox = portalRoot?.querySelector<HTMLElement>("[data-bills-usage]")
     const topupsBox = portalRoot?.querySelector<HTMLElement>("[data-bills-topups]")
@@ -1026,19 +1198,7 @@ if (portalRoot) {
       const res = await fetch("/portal/api/bills", { credentials: "include" })
       if (!res.ok) throw new Error(`http_${res.status}`)
       const data = (await res.json()) as {
-        usage?: Array<{
-          startedAtMs: number
-          model: string
-          inputTokens: number
-          outputTokens: number
-          cachedInputTokens: number
-          cost: number
-          isPeak: boolean
-          apiKeyName?: string
-          platform?: string
-          platformZh?: string
-          platformEn?: string
-        }>
+        usage?: BillUsageItem[]
         topups?: Array<{
           id: string
           name: string
@@ -1056,47 +1216,13 @@ if (portalRoot) {
         }>
       }
       billsLoaded = true
-      const usage = data.usage ?? []
-      if (usage.length === 0) {
-        usageBox.innerHTML = `<p class="empty">${zh ? "暂无模型调用消费记录。" : "No API usage records yet."}</p>`
-      } else {
-        usageBox.innerHTML = `
-          <table class="bills-table">
-            <thead>
-              <tr>
-                <th>${zh ? "时间" : "Time"}</th>
-                <th>${zh ? "平台" : "Platform"}</th>
-                <th>${zh ? "模型" : "Model"}</th>
-                <th>${zh ? "时段" : "Window"}</th>
-                <th class="num">${zh ? "输入 / 缓存 / 输出" : "In / Cache / Out"}</th>
-                <th class="num">${zh ? "费用" : "Cost"}</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${usage
-                .map((u) => {
-                  const pCode = escapeHtml(u.platform || "other")
-                  const pLabel = escapeHtml(zh ? u.platformZh || "其他软件" : u.platformEn || "Other App")
-                  const pTitle = u.apiKeyName
-                    ? escapeHtml(zh ? `密钥：${u.apiKeyName}` : `Key: ${u.apiKeyName}`)
-                    : ""
-                  return `<tr>
-                    <td>${escapeHtml(fmtBillTime(u.startedAtMs))}</td>
-                    <td><span class="platform-badge p-${pCode}"${pTitle ? ` title="${pTitle}"` : ""}>${pLabel}</span></td>
-                    <td><code>${escapeHtml(u.model || "--")}</code></td>
-                    <td><span class="bill-badge ${u.isPeak ? "peak" : "offpeak"}">${u.isPeak ? (zh ? "峰" : "Peak") : zh ? "谷" : "Off"}</span></td>
-                    <td class="num">${u.inputTokens.toLocaleString()} / ${u.cachedInputTokens.toLocaleString()} / ${u.outputTokens.toLocaleString()}</td>
-                    <td class="num">-${escapeHtml(fmtBillMoney(u.cost))}</td>
-                  </tr>`
-                })
-                .join("")}
-            </tbody>
-          </table>`
-      }
+      cachedUsageBills = data.usage ?? []
+      usagePage = 1
+      renderUsageBills(usageBox)
 
       const topups = data.topups ?? []
       const redeems = data.redeems ?? []
-      const combined = [
+      cachedTopupRows = [
         ...topups.map((t) => ({
           ts: t.paidAtMs || t.createdAtMs,
           title: t.name || (zh ? "余额充值" : "Top-up"),
@@ -1114,36 +1240,8 @@ if (portalRoot) {
           amount: zh ? "已入账" : "Credited",
         })),
       ].sort((a, b) => b.ts - a.ts)
-
-      if (combined.length === 0) {
-        topupsBox.innerHTML = `<p class="empty">${zh ? "暂无充值或兑换记录。" : "No top-up or voucher records yet."}</p>`
-      } else {
-        topupsBox.innerHTML = `
-          <table class="bills-table">
-            <thead>
-              <tr>
-                <th>${zh ? "时间" : "Time"}</th>
-                <th>${zh ? "项目" : "Item"}</th>
-                <th>${zh ? "方式" : "Method"}</th>
-                <th>${zh ? "状态" : "Status"}</th>
-                <th class="num">${zh ? "金额" : "Amount"}</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${combined
-                .map(
-                  (item) => `<tr>
-                    <td>${escapeHtml(fmtBillTime(item.ts))}</td>
-                    <td>${escapeHtml(item.title)}</td>
-                    <td>${escapeHtml(item.method)}</td>
-                    <td><span class="bill-badge ${item.paid ? "paid" : "pending"}">${escapeHtml(item.status)}</span></td>
-                    <td class="num">${escapeHtml(item.amount)}</td>
-                  </tr>`,
-                )
-                .join("")}
-            </tbody>
-          </table>`
-      }
+      topupPage = 1
+      renderTopupBills(topupsBox)
     } catch {
       usageBox.innerHTML = `<p class="empty">${zh ? "账单明细加载失败，请点击右上角刷新重试。" : "Failed to load billing details. Please refresh."}</p>`
       topupsBox.innerHTML = `<p class="empty">${zh ? "充值记录暂不可用。" : "Recharge history unavailable."}</p>`
