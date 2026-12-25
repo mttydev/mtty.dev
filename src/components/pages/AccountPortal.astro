@@ -142,6 +142,60 @@ const description = zh
               </div>
             </div>
 
+            <div class="card referral-card" data-referral-card hidden>
+              <div class="card-head">
+                <div class="row-title">
+                  <h3>{zh ? "邀请好友双赢福利" : "Invite Friends & Earn Credits"}</h3>
+                  <span class="tier-early-pill">{zh ? "首充各 +8% · 进档 +¥20 · 复充返 5%" : "+8% First Top-up · +¥20 Tier Boost · 5% Rebate"}</span>
+                </div>
+                <span class="tag online" data-referral-bound-pill hidden></span>
+              </div>
+              <p class="card-desc">
+                {zh
+                  ? "分享你的专属链接或邀请码给好友：好友首次支付宝实付充值 ≥¥10，双方各得 +8% 算力（封顶 ¥3），你的五折升级进度额外 +¥20；好友后续每笔复充，你持续享 5% 算力返利（单笔封顶 ¥5）。"
+                  : "Share your link or code: when a friend completes their first paid top-up ≥¥10, both earn +8% credit (cap ¥3), you gain +¥20 tier progress, plus 5% ongoing rebate (cap ¥5/order) on repeat top-ups."}
+              </p>
+
+              <div class="referral-share-row">
+                <div class="cmd-line referral-link-box">
+                  <code data-referral-link>--</code>
+                  <button type="button" class="btn-solid compact" data-copy-text="__REF_LINK__">{zh ? "复制邀请链接" : "Copy Link"}</button>
+                </div>
+                <div class="cmd-line referral-code-box">
+                  <span class="meta-k">{zh ? "邀请码：" : "Code:"}</span>
+                  <code data-referral-code>--</code>
+                  <button type="button" class="btn-ghost compact" data-copy-text="__REF_CODE__">{zh ? "复制" : "Copy"}</button>
+                </div>
+              </div>
+
+              <div class="referral-stats-grid">
+                <div class="ref-stat">
+                  <span class="ref-stat-k">{zh ? "已绑定好友" : "Bound Friends"}</span>
+                  <strong class="ref-stat-v" data-ref-invited>0</strong>
+                </div>
+                <div class="ref-stat">
+                  <span class="ref-stat-k">{zh ? "已首充达标" : "Qualified"}</span>
+                  <strong class="ref-stat-v" data-ref-qualified>0</strong>
+                </div>
+                <div class="ref-stat">
+                  <span class="ref-stat-k">{zh ? "五折加速进度" : "Tier Boost"}</span>
+                  <strong class="ref-stat-v accent" data-ref-progress>+¥0.00</strong>
+                </div>
+                <div class="ref-stat">
+                  <span class="ref-stat-k">{zh ? "累计赚取算力" : "Credits Earned"}</span>
+                  <strong class="ref-stat-v good" data-ref-earned>¥0.00</strong>
+                </div>
+              </div>
+
+              <form class="referral-bind-form" data-referral-bind-form hidden>
+                <span class="meta-k">{zh ? "有好友邀请码？首次实付充值 ≥¥10 前可绑定享首充 +8%：" : "Have a friend's invite code? Bind before your first ¥10+ top-up for +8% bonus:"}</span>
+                <div class="referral-bind-controls">
+                  <input type="text" name="inviteCode" maxlength="16" required placeholder={zh ? "输入邀请码（如 MXXXXXXX）" : "Invite code"} />
+                  <button type="submit" class="btn-ghost compact">{zh ? "绑定邀请码" : "Bind Code"}</button>
+                </div>
+              </form>
+            </div>
+
             <div class="card">
               <div class="card-head">
                 <h3>{zh ? "三步开始使用" : "Get Started"}</h3>
@@ -751,6 +805,103 @@ const description = zh
 
   .tier-table tr.is-current-tier td {
     background: rgb(22 163 74 / 0.08);
+  }
+
+  .referral-card[hidden],
+  .referral-bind-form[hidden] {
+    display: none;
+  }
+
+  .referral-share-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.9fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .referral-link-box,
+  .referral-code-box {
+    margin: 0;
+  }
+
+  .referral-link-box code {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .referral-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .ref-stat {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ref-stat-k {
+    font-size: 0.76rem;
+    color: var(--fg-muted);
+  }
+
+  .ref-stat-v {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .ref-stat-v.accent {
+    color: #b4471f;
+  }
+
+  .ref-stat-v.good {
+    color: #15803d;
+  }
+
+  .referral-bind-form {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .referral-bind-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .referral-bind-controls input {
+    flex: 1 1 200px;
+    max-width: 280px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    .referral-share-row {
+      grid-template-columns: 1fr;
+    }
+    .referral-stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .kpi-grid {

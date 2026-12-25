@@ -1,5 +1,16 @@
 import { applyCnDomesticDownloads, isCnEditionHost } from "./cn-downloads"
 
+// Capture ?ref=CODE referral parameter on any landing page so it persists across OAuth sign-in.
+try {
+  const refParam = new URLSearchParams(window.location.search).get("ref")
+  if (refParam) {
+    const cleanRef = refParam.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16)
+    if (cleanRef.length >= 4) {
+      localStorage.setItem("miao_ref_code", cleanRef)
+    }
+  }
+} catch {}
+
 // Fades sections in as they reach the viewport.
 //
 // The hiding class is applied from here rather than written into the markup, and
