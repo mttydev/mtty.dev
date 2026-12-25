@@ -8,7 +8,7 @@ from their product repositories by `bun run sync:docs` and name the commit they 
 so a page and the code it describes can always be compared.
 
 :::tip[New here? Start with the Beginner's Handbook]
-Never used `mtty`, `miao`, or Mobile Remote Control before? Read the **[Beginner's Handbook](/docs/getting-started/)** for a step-by-step walkthrough from installation to controlling your computer from your phone.
+New to **MiaoDesktop**, `mtty`, `miao`, or Mobile Remote Control? Read the **[Beginner's Handbook](/docs/getting-started/)** for a 5-minute walkthrough from picking the right app to connecting models and mobile remote control.
 :::
 
 ## mtty — an AI-native terminal and editor
