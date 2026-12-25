@@ -35,6 +35,7 @@ interface TierInfo {
   discount: number
   multiplier: number
   cumulativePaid: number
+  referralProgress?: number
   nextLevel: number | null
   nextNameZh: string | null
   nextNameEn: string | null
@@ -42,6 +43,21 @@ interface TierInfo {
   nextThreshold: number | null
   nextFormalThreshold: number | null
   remainingToNext: number
+}
+
+interface ReferralInfo {
+  code: string
+  inviteUrl: string
+  inviteUrlEn?: string
+  boundCode: string | null
+  firstBonusDone?: boolean
+  canBind: boolean
+  stats: {
+    invitedCount: number
+    qualifiedCount: number
+    progressBoostCny: number
+    totalEarnedCny: number
+  }
 }
 
 interface BillingState {
@@ -53,6 +69,7 @@ interface BillingState {
   pct: number | null
   models: string[]
   tier?: TierInfo | null
+  referral?: ReferralInfo | null
 }
 
 interface StoredSession {
@@ -1202,7 +1219,46 @@ if (portalRoot) {
     const meterWrap = portalRoot.querySelector<HTMLElement>("[data-quota-meter]")
     const fillQuota = portalRoot.querySelector<HTMLElement>("[data-quota-fill]")
     const walletUserTag = portalRoot.querySelector<HTMLElement>("[data-wallet-user]")
-    const redeemForm = portalRoot.querySelector<HTMLFormElement>("[data-redeem-form]")
+    const referralBindForm = portalRoot.querySelector<HTMLFormElement>("[data-referral-bind-form]")
+  referralBindForm?.addEventListener("submit", (event) => {
+    event.preventDefault()
+    const code = String(new FormData(referralBindForm).get("inviteCode") ?? "").trim()
+    if (!code) return
+    void fetch("/portal/api/referral/bind", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    })
+      .then(async (res) => {
+        const payload = (await res.json().catch(() => ({}))) as {
+          ok?: boolean
+          error?: string
+          referral?: ReferralInfo
+          tier?: TierInfo
+        }
+        if (!res.ok || !payload.ok) {
+          const msgMap: Record<string, [string, string]> = {
+            invalid_code: ["邀请码不存在，请核对后重试", "Invalid invite code"],
+            cannot_invite_self: ["不能绑定自己的邀请码", "Cannot bind your own code"],
+            circular_referral: ["不能与已邀请的好友互相绑定", "Mutual circular referral is not allowed"],
+            already_topup_paid: ["你已完成过实付充值，无法再补绑邀请码", "Cannot bind after a qualifying paid top-up"],
+            already_bound: ["当前账号已绑定过邀请码", "Already bound to an invite code"],
+          }
+          const pair = msgMap[payload.error || ""]
+          throw new Error(pair ? (zh ? pair[0] : pair[1]) : zh ? "绑定失败，请稍后重试" : "Failed to bind code")
+        }
+        if (payload.referral) state.billing.referral = payload.referral
+        if (payload.tier) state.billing.tier = payload.tier
+        clearStoredRefCode()
+        referralBindForm.reset()
+        renderAll()
+        showToast(zh ? "邀请码绑定成功！首次实付充值 ≥¥10 双方各得 +8%" : "Invite code bound! +8% bonus unlocked for your first ¥10+ top-up.")
+      })
+      .catch((e: unknown) => showToast(e instanceof Error ? e.message : zh ? "绑定失败" : "Bind failed"))
+  })
+
+  const redeemForm = portalRoot.querySelector<HTMLFormElement>("[data-redeem-form]")
     const modelsStrip = portalRoot.querySelector<HTMLElement>("[data-models-strip]")
 
     if (walletUserTag) {
@@ -1234,9 +1290,16 @@ if (portalRoot) {
         if (badgeEl) badgeEl.textContent = `${zh ? activeTier.nameZh : activeTier.nameEn} · ${discLabel}`
         if (earlyEl) earlyEl.hidden = activeTier.mode !== "early_bird"
         if (paidEl) {
+          const refBoost = Number(activeTier.referralProgress ?? 0)
+          const boostHint =
+            refBoost > 0
+              ? zh
+                ? `（含邀请加速 +¥${refBoost.toFixed(2)}）`
+                : ` (incl. +¥${refBoost.toFixed(2)} referral boost)`
+              : ""
           paidEl.textContent = zh
-            ? `累计额度 ¥${activeTier.cumulativePaid.toFixed(2)}`
-            : `Total credited ¥${activeTier.cumulativePaid.toFixed(2)}`
+            ? `累计额度 ¥${activeTier.cumulativePaid.toFixed(2)}${boostHint}`
+            : `Total credited ¥${activeTier.cumulativePaid.toFixed(2)}${boostHint}`
         }
         if (fillEl) {
           const ratio =
@@ -1269,6 +1332,57 @@ if (portalRoot) {
     for (const row of portalRoot.querySelectorAll<HTMLElement>("[data-tier-row]")) {
       const lv = Number(row.dataset.tierRow)
       row.classList.toggle("is-current-tier", Boolean(activeTier && lv === activeTier.level))
+    }
+
+    const referralCard = portalRoot.querySelector<HTMLElement>("[data-referral-card]")
+    const activeRef = state.billing.referral ?? null
+    if (referralCard) {
+      if (state.live && isCnHost && state.billing.connected && activeRef) {
+        referralCard.hidden = false
+        const linkEl = referralCard.querySelector<HTMLElement>("[data-referral-link]")
+        const codeEl = referralCard.querySelector<HTMLElement>("[data-referral-code]")
+        const invitedEl = referralCard.querySelector<HTMLElement>("[data-ref-invited]")
+        const qualifiedEl = referralCard.querySelector<HTMLElement>("[data-ref-qualified]")
+        const progressEl = referralCard.querySelector<HTMLElement>("[data-ref-progress]")
+        const earnedEl = referralCard.querySelector<HTMLElement>("[data-ref-earned]")
+        const boundPill = referralCard.querySelector<HTMLElement>("[data-referral-bound-pill]")
+        const bindForm = referralCard.querySelector<HTMLFormElement>("[data-referral-bind-form]")
+
+        const shareUrl = zh ? activeRef.inviteUrl : activeRef.inviteUrlEn || activeRef.inviteUrl
+        if (linkEl) linkEl.textContent = shareUrl
+        if (codeEl) codeEl.textContent = activeRef.code
+        if (invitedEl) invitedEl.textContent = String(activeRef.stats.invitedCount)
+        if (qualifiedEl) qualifiedEl.textContent = String(activeRef.stats.qualifiedCount)
+        if (progressEl) progressEl.textContent = `+¥${activeRef.stats.progressBoostCny.toFixed(2)}`
+        if (earnedEl) earnedEl.textContent = `¥${activeRef.stats.totalEarnedCny.toFixed(2)}`
+
+        if (boundPill) {
+          if (activeRef.boundCode) {
+            boundPill.hidden = false
+            boundPill.textContent = activeRef.firstBonusDone
+              ? zh
+                ? `已通过 ${activeRef.boundCode} 享首充奖励`
+                : `First bonus claimed via ${activeRef.boundCode}`
+              : zh
+                ? `已绑定 ${activeRef.boundCode} · 首充 ≥¥10 享 +8%`
+                : `Bound to ${activeRef.boundCode} · +8% on first ¥10+ top-up`
+          } else {
+            boundPill.hidden = true
+          }
+        }
+        if (bindForm) {
+          bindForm.hidden = !activeRef.canBind
+          if (activeRef.canBind) {
+            const pending = readStoredRefCode()
+            const input = bindForm.querySelector<HTMLInputElement>('input[name="inviteCode"]')
+            if (pending && input && !input.value && pending !== activeRef.code) {
+              input.value = pending
+            }
+          }
+        }
+      } else {
+        referralCard.hidden = true
+      }
     }
 
     if (!state.live) {
@@ -1413,6 +1527,28 @@ if (portalRoot) {
     setTab(activeTab)
   }
 
+  function readStoredRefCode(): string {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get("ref")
+      if (fromUrl) {
+        const clean = fromUrl.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16)
+        if (clean.length >= 4) {
+          localStorage.setItem("miao_ref_code", clean)
+          return clean
+        }
+      }
+      return (localStorage.getItem("miao_ref_code") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16)
+    } catch {
+      return ""
+    }
+  }
+
+  function clearStoredRefCode() {
+    try {
+      localStorage.removeItem("miao_ref_code")
+    } catch {}
+  }
+
   async function hydrateMtokWallet() {
     state.billing = {
       connected: false,
@@ -1422,36 +1558,69 @@ if (portalRoot) {
       limit: null,
       pct: null,
       models: [],
+      referral: null,
     }
     state.keys = []
     if (!isCnHost) return
     try {
       let ssoTier: TierInfo | null = null
+      let referralInfo: ReferralInfo | null = null
+      const pendingRef = readStoredRefCode()
       let ctxRes = await fetch("/portal/api/context", { credentials: "include" })
       if (!ctxRes.ok && getToken()) {
         const ssoRes = await fetch("/portal/api/sso", {
           method: "POST",
           credentials: "include",
-          headers: { Authorization: `Bearer ${getToken()}` },
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(pendingRef ? { refCode: pendingRef } : {}),
         })
         if (ssoRes.ok) {
-          const ssoJson = (await ssoRes.json().catch(() => ({}))) as { tier?: TierInfo }
+          const ssoJson = (await ssoRes.json().catch(() => ({}))) as { tier?: TierInfo; referral?: ReferralInfo }
           if (ssoJson.tier) ssoTier = ssoJson.tier
+          if (ssoJson.referral) referralInfo = ssoJson.referral
           ctxRes = await fetch("/portal/api/context", { credentials: "include" })
         }
       }
       if (!ctxRes.ok) return
       const ctx = (await ctxRes.json()) as { user?: { name?: string } }
-      const [usageRes, quotaRes, keysRes, modelsRes, billsRes] = await Promise.all([
+      const [usageRes, quotaRes, keysRes, modelsRes, billsRes, refRes] = await Promise.all([
         fetch("/portal/api/usage", { credentials: "include" }),
         fetch("/portal/api/quota", { credentials: "include" }),
         fetch("/portal/api/keys", { credentials: "include" }),
         fetch("/portal/api/models", { credentials: "include" }),
         fetch("/portal/api/bills", { credentials: "include" }),
+        fetch("/portal/api/referral", { credentials: "include" }),
       ])
       if (billsRes.ok) {
         const billsJson = (await billsRes.json().catch(() => ({}))) as { tier?: TierInfo }
         if (billsJson.tier) ssoTier = billsJson.tier
+      }
+      if (refRes.ok) {
+        const refJson = (await refRes.json().catch(() => ({}))) as ReferralInfo & { ok?: boolean }
+        if (refJson.ok && refJson.code) {
+          referralInfo = refJson
+          if (pendingRef && refJson.canBind && pendingRef !== refJson.code) {
+            const bindRes = await fetch("/portal/api/referral/bind", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ code: pendingRef }),
+            })
+            const bindJson = (await bindRes.json().catch(() => ({}))) as {
+              ok?: boolean
+              referral?: ReferralInfo
+              tier?: TierInfo
+            }
+            if (bindJson.referral) referralInfo = bindJson.referral
+            if (bindJson.tier) ssoTier = bindJson.tier
+            clearStoredRefCode()
+          } else if (refJson.boundCode || !refJson.canBind) {
+            clearStoredRefCode()
+          }
+        }
       }
       let costNum = 0
       let currency: "CNY" | "USD" = "CNY"
@@ -1496,6 +1665,7 @@ if (portalRoot) {
         pct: limitNum && limitNum > 0 ? Math.min(100, Math.round((costNum / limitNum) * 100)) : null,
         models: modelNames,
         tier: ssoTier,
+        referral: referralInfo,
       }
       if (keysRes.ok) {
         const ks = (await keysRes.json()) as Array<{ id: string; name: string; prefix: string }>
@@ -1674,6 +1844,45 @@ if (portalRoot) {
     })
   }
 
+  const referralBindForm = portalRoot.querySelector<HTMLFormElement>("[data-referral-bind-form]")
+  referralBindForm?.addEventListener("submit", (event) => {
+    event.preventDefault()
+    const code = String(new FormData(referralBindForm).get("inviteCode") ?? "").trim()
+    if (!code) return
+    void fetch("/portal/api/referral/bind", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    })
+      .then(async (res) => {
+        const payload = (await res.json().catch(() => ({}))) as {
+          ok?: boolean
+          error?: string
+          referral?: ReferralInfo
+          tier?: TierInfo
+        }
+        if (!res.ok || !payload.ok) {
+          const msgMap: Record<string, [string, string]> = {
+            invalid_code: ["邀请码不存在，请核对后重试", "Invalid invite code"],
+            cannot_invite_self: ["不能绑定自己的邀请码", "Cannot bind your own code"],
+            circular_referral: ["不能与已邀请的好友互相绑定", "Mutual circular referral is not allowed"],
+            already_topup_paid: ["你已完成过实付充值，无法再补绑邀请码", "Cannot bind after a qualifying paid top-up"],
+            already_bound: ["当前账号已绑定过邀请码", "Already bound to an invite code"],
+          }
+          const pair = msgMap[payload.error || ""]
+          throw new Error(pair ? (zh ? pair[0] : pair[1]) : zh ? "绑定失败，请稍后重试" : "Failed to bind code")
+        }
+        if (payload.referral) state.billing.referral = payload.referral
+        if (payload.tier) state.billing.tier = payload.tier
+        clearStoredRefCode()
+        referralBindForm.reset()
+        renderAll()
+        showToast(zh ? "邀请码绑定成功！首次实付充值 ≥¥10 双方各得 +8%" : "Invite code bound! +8% bonus unlocked for your first ¥10+ top-up.")
+      })
+      .catch((e: unknown) => showToast(e instanceof Error ? e.message : zh ? "绑定失败" : "Bind failed"))
+  })
+
   const redeemForm = portalRoot.querySelector<HTMLFormElement>("[data-redeem-form]")
   redeemForm?.addEventListener("submit", (event) => {
     event.preventDefault()
@@ -1778,7 +1987,11 @@ if (portalRoot) {
             ? API_ENDPOINT
             : copyBtn.dataset.copyText === "__LOGIN_CMD__"
               ? LOGIN_CMD
-              : copyBtn.dataset.copyText ?? ""
+              : copyBtn.dataset.copyText === "__REF_LINK__"
+                ? (zh ? state.billing.referral?.inviteUrl : state.billing.referral?.inviteUrlEn || state.billing.referral?.inviteUrl) ?? ""
+                : copyBtn.dataset.copyText === "__REF_CODE__"
+                  ? state.billing.referral?.code ?? ""
+                  : copyBtn.dataset.copyText ?? ""
       if (value) {
         navigator.clipboard?.writeText(value).catch(() => {})
         showToast(zh ? "已复制" : "Copied")
