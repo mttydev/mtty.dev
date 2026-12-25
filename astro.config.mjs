@@ -45,9 +45,19 @@ export default defineConfig({
           translations: { zh: "新手手册" },
           items: [
             {
-              label: "Beginner's Handbook",
-              translations: { zh: "零基础上手手册" },
+              label: "Choose Your System",
+              translations: { zh: "选择你的电脑系统" },
               slug: "docs/getting-started",
+            },
+            {
+              label: "Windows Beginner's Guide",
+              translations: { zh: "Windows 零基础手册" },
+              slug: "docs/getting-started-windows",
+            },
+            {
+              label: "Mac Beginner's Guide",
+              translations: { zh: "Mac 零基础手册" },
+              slug: "docs/getting-started-macos",
             },
           ],
         },
