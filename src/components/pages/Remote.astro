@@ -1,8 +1,9 @@
 ---
-// The Remote product page, in both languages. Follows the exact lookbook
-// cadence of the miao and mtty subpages: full-screen masthead, left-demo
-// showcase, 3-column essentials, 3-step pairing flow, 2x3 animated demo grid,
-// supported runtimes matrix, security/transport architecture, quick-start
+// The Remote product page, in both languages. Follows the lookbook cadence of
+// the miao and mtty subpages: full-screen masthead, left-demo showcase with
+// capability pills, 3-column essentials, 2x3 animated demo grid, dedicated
+// remote-control & standalone-mobile feature matrices, 3-step pairing flow,
+// supported runtimes table, security/transport architecture, quick-start
 // commands, and end CTA.
 import MarketingLayout from "../../layouts/MarketingLayout.astro"
 import InstallCommand from "../site/InstallCommand.astro"
@@ -18,19 +19,19 @@ const prefix = prefixFor(lang)
 
 const MIAO_REPO = "https://github.com/mttydev/miao"
 const MTTY_RELEASES = "https://github.com/mttydev/mtty/releases/latest"
-const ANDROID_APK = "https://github.com/mttydev/miao/releases/latest/download/miao-android.apk"
+const ANDROID_APK = "/downloads/miao/latest/miao-android.apk"
 
 const copy = {
   en: {
-    title: "Remote — control desktop terminals and AI agents from your phone",
+    title: "Remote — control desktop AI agents and carry a full mobile studio",
     description:
-      "End-to-end encrypted mobile remote control for mtty, miao, Antigravity (agy), Claude Code and Codex. Zero IP setup, automatic LAN direct transfer.",
-    kind: "Mobile · E2EE · Multi-agent",
+      "End-to-end encrypted mobile remote control for mtty, miao, Antigravity (agy), Claude Code and Codex — plus native PDF/OCR tools, LaTeX math, voice input, 2 GB LAN transfer and cross-device chat sync.",
+    kind: "iOS & Android · E2EE Remote · Standalone AI Studio",
     h1a: "Control",
     h1b: "every",
     h1c: "agent",
     h1d: "anywhere",
-    lede: "Watch live diffs, switch models, answer trust prompts, open or close desktop terminals and send 2 GB files from your phone — while your code stays on your own machine.",
+    lede: "Watch live diffs, switch models, answer approval cards, steer running tasks, transfer 2 GB files over LAN — and use native PDF/OCR tools, LaTeX math and synced on-device AI chat even when your computer is off.",
     copyLabel: "Copy command",
     handbook: "Read the handbook",
     downloadAndroid: "Download Android (.apk)",
@@ -39,9 +40,17 @@ const copy = {
     source: "Source",
     cap: "Live remote · iOS & Android + mtty",
     shot: "Side-by-side preview of desktop mtty running an AI agent and the Miao iOS & Android mobile app syncing prompts, inline diffs and test results over end-to-end encryption.",
-    showcaseH: "Your desktop terminal, live in your pocket.",
+    showcaseH: "Your desktop terminal — plus a full mobile AI studio.",
     showcaseBody:
-      "Send a prompt on 5G or Wi-Fi and watch your desktop mtty session edit files, run checks and stream the diff right back to your phone. No SSH config, no VPN, no port forwarding.",
+      "Send a prompt over 5G or Wi-Fi and watch desktop mtty edit files, run checks and stream diffs straight back to your phone. Offline or away from your PC? Chat directly with native LaTeX math, PDF/OCR document tools, voice input and account-synced history.",
+    showcasePills: [
+      "Multi-agent detection",
+      "2 GB LAN direct transfer",
+      "Native PDF & OCR tools",
+      "LaTeX math rendering",
+      "Cross-device sync",
+      "Peak/off-peak & wallet",
+    ],
     discoverMtty: "Discover mtty",
     discoverMiao: "Discover miao",
     essentialsLabel: "the essentials",
@@ -52,11 +61,11 @@ const copy = {
       ],
       [
         "End-to-end encrypted",
-        "Traffic travels through an encrypted relay on cellular and switches automatically to high-speed LAN direct transfer on the same Wi-Fi.",
+        "Traffic travels through an encrypted relay on 5G and automatically upgrades to full-speed LAN direct transfer on the same Wi-Fi.",
       ],
       [
-        "Every CLI agent",
-        "Drives plain mtty terminals alongside miao, Antigravity (agy), Claude Code and Codex from one unified mobile interface.",
+        "Works online & standalone",
+        "Drives mtty, miao, Antigravity (agy), Claude Code and Codex remotely — and doubles as an independent mobile AI app with PDF/OCR, LaTeX and cloud-synced chats.",
       ],
     ],
     stepsLabel: "three steps",
@@ -64,11 +73,11 @@ const copy = {
     steps: [
       [
         "Enable on desktop",
-        "Click the Remote button in mtty's top-right bar and sign in with GitHub — or run /login then /remote-control inside any standalone miao session.",
+        "Click Remote Control in mtty's top-right bar and sign in with GitHub — or run /login then /remote-control inside any standalone miao session.",
       ],
       [
         "Toggle on mobile",
-        "Open the left sidebar in the Miao mobile app (iOS or Android APK), flip the Remote Control switch at the bottom and sign in with the same GitHub account.",
+        "Open the left sidebar in MiaoRemote (iOS or Android APK), flip the Remote Control switch at the bottom and sign in with the same GitHub account.",
       ],
       [
         "Tap any session",
@@ -82,12 +91,12 @@ const copy = {
       [
         "/shots/remote-live.mp4",
         "Live E2EE sync",
-        "Send prompts from iOS, watch desktop edits and test runs stream back cleanly.",
+        "Send prompts from mobile, watch desktop edits and test runs stream back cleanly.",
       ],
       [
         "/shots/remote-agents.mp4",
         "Multi-agent & models",
-        "Auto-detects mtty, miao, agy, Claude Code and Codex with live model and effort switching.",
+        "Auto-detects mtty, miao, agy, Claude Code and Codex with live model and reasoning-effort switching.",
       ],
       [
         "/shots/remote-workspace.mp4",
@@ -96,18 +105,90 @@ const copy = {
       ],
       [
         "/shots/remote-approval.mp4",
-        "Questions & trust popups",
-        "Interactive trust-folder dialogs and multi-select prompts surface as native mobile cards.",
+        "Approvals & trust popups",
+        "Interactive permission requests, trust-folder dialogs and multi-select questions appear as native mobile cards.",
       ],
       [
         "/shots/remote-usage.mp4",
-        "Usage cards & steer",
-        "Check /usage with blue progress bars, steer mid-turn immediately or stop runaway runs.",
+        "Usage cards & mid-turn steer",
+        "Check /usage with progress bars, steer active runs immediately, queue follow-ups or stop anytime.",
       ],
       [
         "/shots/remote-files.mp4",
-        "Media, voice & 2 GB files",
-        "Dictate prompts by voice and push screenshots, videos or 2 GB archives over LAN direct.",
+        "Voice, media & 2 GB files",
+        "Dictate prompts by voice and push photos, videos or 2 GB archives over fast LAN direct transfer.",
+      ],
+    ],
+    remotePowerLabel: "remote control superpowers",
+    remotePowerH: "Built for real engineering runs away from your desk.",
+    remotePowerLead:
+      "Not a cramped VNC mirror — every terminal prompt, approval, file transfer and quota check is redesigned for one-handed mobile control.",
+    remotePower: [
+      [
+        "Steer & Queue",
+        "Mid-turn steer, queue & instant stop",
+        "Course-correct an active run immediately with send-now, queue follow-up prompts to fire after the current turn, or hit Stop anytime.",
+      ],
+      [
+        "Approvals",
+        "Native permission & question cards",
+        "Shell confirmations, workspace trust dialogs and multi-choice agent questions pop up as clean tap-to-answer cards so long jobs never stall.",
+      ],
+      [
+        "Files & Preview",
+        "2 GB LAN transfer & zoomable file preview",
+        "Send photos, screen recordings and archives up to 2 GB with chunked resume — auto-accelerated on local Wi-Fi — plus tap desktop file cards for full-screen zoomable preview.",
+      ],
+      [
+        "Workspaces",
+        "Disk browser, remote tabs & /resume",
+        "Navigate full drives and dotfiles with back/forward history and search, open or close mtty tabs in any directory, and recover earlier sessions with /resume.",
+      ],
+      [
+        "Telemetry",
+        "/usage cards & live peak/off-peak rates",
+        "Inspect remaining quota and reset countdowns without interrupting the agent, paired with live miao.biz peak/off-peak pricing badges and wallet balance.",
+      ],
+      [
+        "Multi-host",
+        "Multiple computers in one sidebar",
+        "Keep your home workstation, laptop and Linux servers together under one GitHub account with pin, mute, pull-to-refresh and offline host cleanup.",
+      ],
+    ],
+    mobilePowerLabel: "standalone mobile studio",
+    mobilePowerH: "Powerful even when your computer is asleep.",
+    mobilePowerLead:
+      "MiaoRemote isn't only a remote control — it's a complete daily mobile AI workspace packed with native document, math and sync tools.",
+    mobilePower: [
+      [
+        "Document Suite",
+        "Native PDF & OCR toolbox",
+        "Convert photos to PDF, merge, split and export PDFs, and run native on-device OCR text extraction — snap notes, contracts or slides and feed them straight to AI.",
+      ],
+      [
+        "Math & Research",
+        "Native LaTeX math rendering",
+        "Crisp native rendering for both inline and block LaTeX equations, making papers, proofs and coursework effortless to read on a phone screen.",
+      ],
+      [
+        "Reliability",
+        "Parallel sessions & seamless auto-resume",
+        "Each local chat runs independently in the background so switching threads never cuts off a reply, and long streaming outputs auto-resume cleanly across network drops.",
+      ],
+      [
+        "Cloud Sync",
+        "Cross-device chat history & folder groups",
+        "Sync local conversations, custom groups, pinned threads and archived sessions across your iOS and Android devices by account, with full transcript export.",
+      ],
+      [
+        "Fast Input",
+        "Voice dictation & slash-command bar",
+        "Tap the mic to speak prompts hands-free, or type / for quick suggestions like /usage, /plan, /goal, /teamwork, /compact, /model and /clear.",
+      ],
+      [
+        "Zero-Key & BYOK",
+        "Built-in wallet + every major provider",
+        "Sign in with GitHub to auto-sync your miao.biz wallet and models with zero API setup, or connect OpenAI (including ChatGPT OAuth), DeepSeek, Volcengine, Anthropic and custom endpoints with per-chat reasoning effort.",
       ],
     ],
     runtimesLabel: "compatibility",
@@ -120,7 +201,7 @@ const copy = {
       ],
       [
         "miao",
-        "Native session sync, inline diffs, provider/model switching, /usage telemetry, interactive approvals and queue or steer controls.",
+        "Native session sync, inline diffs, provider/model switching, /resume, /usage telemetry, interactive approvals and queue or steer controls.",
       ],
       [
         "Antigravity (agy)",
@@ -131,8 +212,8 @@ const copy = {
         "Auto-detected status badges, interactive workspace trust confirmation, slash status output and mid-turn interrupt or follow-up.",
       ],
       [
-        "Standalone mobile chat",
-        "Not connected to a computer? Configure any provider API key on iOS or Android to chat with LaTeX math rendering, effort pickers, folder groups and history export.",
+        "Standalone mobile studio",
+        "Use without a computer: zero-key wallet or BYOK chat, parallel background sessions, native PDF/OCR tools, LaTeX math, voice input, custom groups and cross-device account sync.",
       ],
       [
         "Desktop tab lifecycle",
@@ -147,7 +228,7 @@ const copy = {
     securityRows: [
       [
         "End-to-end encryption",
-        "Messages and terminal snapshots are encrypted between your paired devices. When you leave Wi-Fi, hub.mtty.dev only relays ciphertext.",
+        "Messages and terminal snapshots are encrypted between your paired devices. When you leave Wi-Fi, the hub only relays ciphertext.",
       ],
       [
         "Automatic LAN direct transfer",
@@ -163,7 +244,7 @@ const copy = {
     startLabel: "quick start",
     startH: "Ready on desktop in three commands.",
     startFine:
-      "Need step-by-step screenshots for Windows, macOS, Linux, iOS and Android? Follow the <a href='" +
+      "Need a step-by-step guide for Windows or Mac? Follow the <a href='" +
       `${prefix}/docs/getting-started/` +
       "'>beginner handbook</a>.",
     c1: "install or update miao (includes miao-remote host)",
@@ -178,15 +259,15 @@ const copy = {
     miaoLink: "miao overview",
   },
   zh: {
-    title: "Remote — 用手机端到端加密远程控制电脑终端与 AI 代理",
+    title: "Remote — 手机端远程控电脑终端，也是全能随身 AI 工作台",
     description:
-      "随时用手机远程操控电脑上的 mtty 终端与 miao、Antigravity (agy)、Claude Code、Codex。免配 IP 端口，端到端加密，局域网自动高速直传。",
-    kind: "移动端 · 端到端加密 · 多代理远控",
+      "端到端加密远程操控电脑上的 mtty、miao、Antigravity (agy)、Claude Code 与 Codex；同时内置原生 PDF/OCR 工具箱、LaTeX 数学公式、语音输入、2GB 局域网直传与跨设备对话云同步。",
+    kind: "iOS & Android · 端到端加密远控 · 全能随身 AI 工作台",
     h1a: "Control",
     h1b: "every",
     h1c: "agent",
     h1d: "anywhere",
-    lede: "在地铁上\u2002沙发上或出门在外\u2002直接用手机看 diff\u2002切模型\u2002点确认弹窗\u2002开新终端并传 2GB 大文件\u2002代码始终留在你自己电脑上",
+    lede: "不止是远程操控电脑看 diff\u2002切模型\u2002批权限\u2002传 2GB 文件——不连电脑时更是全能随身 AI 助手，自带原生 PDF/OCR 工具箱\u2002LaTeX 数学公式\u2002语音输入与跨设备云同步",
     copyLabel: "复制命令",
     handbook: "查看新手手册",
     downloadAndroid: "下载 Android (.apk)",
@@ -195,24 +276,32 @@ const copy = {
     source: "源码",
     cap: "实时远控 · iOS & Android + mtty",
     shot: "电脑端 mtty 运行 AI 代理与手机端 Miao Remote（iOS / Android）实时同步的同屏演示：端到端加密发送指令、展示行内 diff 与测试结果。",
-    showcaseH: "把电脑终端与 AI 代理\u2002实时装进口袋",
+    showcaseH: "把电脑终端装进口袋\u2002也是独立的随身 AI 工作台",
     showcaseBody:
-      "5G 或 Wi-Fi 下发一条指令\u2002电脑上的 mtty 立刻改代码\u2002跑测试\u2002并把结果与 diff 实时同步回手机\u2002不用配 IP\u2002不用内网穿透\u2002也不用扫码",
+      "出门切 5G 或连 Wi-Fi 发一条指令\u2002电脑上的 mtty 立刻改代码\u2002跑测试\u2002实时回传 diff\u2002免配 IP 与内网穿透；电脑关机时也能独立用手机对话\u2002做 PDF 合并拆分与 OCR 识字\u2002高清渲染 LaTeX 公式并跨设备同步记录",
+    showcasePills: [
+      "多代理自动识别",
+      "2GB 局域网直传",
+      "原生 PDF / OCR 工具箱",
+      "LaTeX 数学公式",
+      "跨设备账号云同步",
+      "峰谷计价 & 钱包免配 Key",
+    ],
     discoverMtty: "了解 mtty",
     discoverMiao: "了解 miao",
     essentialsLabel: "核心体验",
     essentials: [
       [
-        "免配置直连",
-        "电脑和手机登录同一个 GitHub 账号即可自动发现\u2002在线电脑绿点显示\u2002零 IP 与端口配置",
+        "免配置自动直连",
+        "电脑和手机登录同一个 GitHub 账号即可自动发现\u2002在线电脑绿点显示\u2002零 IP、零端口映射、零扫码",
       ],
       [
-        "端到端加密",
-        "外出切 5G 流量走加密中继直连回家\u2002同一局域网下图片与大文件自动切换本地高速直传",
+        "端到端加密 + 局域网直传",
+        "外出切 5G 走加密中继直连回家\u2002同一 Wi-Fi 下照片、视频与 2GB 大文件自动切换局域网满速直传",
       ],
       [
-        "全终端代理兼容",
-        "一个手机端同时驾驭普通 mtty 终端\u2002miao\u2002Antigravity (agy)\u2002Claude Code 与 Codex",
+        "远控 + 离线双形态",
+        "连电脑时统一驾驭 mtty、miao、agy、Claude Code、Codex；离线时直接当随身 AI 助手，自带 PDF/OCR、LaTeX 与云同步",
       ],
     ],
     stepsLabel: "三步配对",
@@ -220,11 +309,11 @@ const copy = {
     steps: [
       [
         "电脑端开启远控",
-        "点击 mtty 窗口右上角「远程控制」并用 GitHub 登录；或在单独的 miao 里输入 /login 与 /remote-control。",
+        "点击 mtty 窗口右上角「Remote Control」并用 GitHub 登录；或在单独的 miao 里输入 /login 与 /remote-control。",
       ],
       [
         "手机端打开开关",
-        "打开 Miao 手机端（iOS 或 Android APK）左侧边栏，在底部打开「远程控制」开关，登录同一个 GitHub 账号。",
+        "打开 MiaoRemote 手机端（iOS 或 Android APK）左侧边栏，在底部打开「远程控制」开关，登录同一个 GitHub 账号。",
       ],
       [
         "点开窗口即用",
@@ -243,7 +332,7 @@ const copy = {
       [
         "/shots/zh/remote-agents.mp4",
         "多代理与模型切换",
-        "自动识别 mtty\u2002miao\u2002agy\u2002Claude Code 与 Codex\u2002随时切换模型与推理档位",
+        "自动识别 mtty\u2002miao\u2002agy\u2002Claude Code 与 Codex\u2002随时切换模型与推理强度",
       ],
       [
         "/shots/zh/remote-workspace.mp4",
@@ -252,8 +341,8 @@ const copy = {
       ],
       [
         "/shots/zh/remote-approval.mp4",
-        "提问与信任弹窗确认",
-        "终端信任目录提示与多选提问自动弹出原生卡片\u2002手机点选即放行",
+        "审批与信任弹窗确认",
+        "危险命令确认\u2002信任目录提示与多选提问自动弹出原生卡片\u2002手机点选即放行",
       ],
       [
         "/shots/zh/remote-usage.mp4",
@@ -266,6 +355,78 @@ const copy = {
         "语音转文字下指令\u2002照片\u2002视频与最大 2GB 文件局域网高速直传电脑",
       ],
     ],
+    remotePowerLabel: "远控王牌功能",
+    remotePowerH: "专为离开电脑时的真实开发场景打磨",
+    remotePowerLead:
+      "不是难用的远程桌面缩屏——每一条命令审批、文件传输、额度查询与会话控制，都按单手手机交互重新设计。",
+    remotePower: [
+      [
+        "实时调度",
+        "中途插话（Steer）、排队与随时中断",
+        "AI 方向跑偏不用干等：点「立即发送」实时插队纠偏，或开启「排队」等本轮结束自动发出，需要时随时一键停止。",
+      ],
+      [
+        "原生交互",
+        "权限审批卡片 & 信任目录弹窗",
+        "电脑端遇到敏感命令、文件夹信任或多选提问时，手机直接弹出原生操作卡片，点一下允许或拒绝，长任务出门不卡死。",
+      ],
+      [
+        "高速文件",
+        "2GB 大文件直传 & 电脑文件全屏预览",
+        "照片、录屏视频、文档压缩包分片传输最大支持 2GB（同 Wi-Fi 自动局域网满速直传），电脑产出的图片与文件卡片也能在手机全屏缩放查看。",
+      ],
+      [
+        "工作区管理",
+        "全盘浏览、远程开/关窗与 /resume",
+        "像系统「文件」一样浏览全部盘符与隐藏目录（支持前进/后退与搜索），随时指定目录新开或关闭 mtty 标签页，并支持 /resume 恢复历史会话。",
+      ],
+      [
+        "透明计费",
+        "/usage 额度进度卡 & 峰谷电价提示",
+        "发 /usage 即可不打断任务弹出蓝色进度条与重置倒计时；界面内置 miao.biz 峰/谷时段实时计价提示与钱包余额卡片。",
+      ],
+      [
+        "多机协同",
+        "多台电脑汇聚同一侧栏",
+        "家里台式机、公司本、Linux 服务器登录同一 GitHub 账号自动上线，支持会话置顶、消息静音、长按刷新电脑列表与清理离线设备。",
+      ],
+    ],
+    mobilePowerLabel: "离线也超好用 · 随身 AI 工作台",
+    mobilePowerH: "就算不连电脑，也是顺手的移动端 AI 工具箱",
+    mobilePowerLead:
+      "从拍课件转 PDF、识图 OCR、看数学公式到跨设备同步对话，把日常最高频的手机效率工具直接融进对话里。",
+    mobilePower: [
+      [
+        "文档工具箱",
+        "原生图片转 PDF、合并/拆分与 OCR 识字",
+        "手机本地直接把多张照片合成 PDF、对 PDF 进行合并/拆分/导出，或一键 OCR 提取图片文字，拍完笔记、合同、白板立刻交给 AI 处理。",
+      ],
+      [
+        "公式渲染",
+        "原生 LaTeX 数学公式高清排版",
+        "行内公式与独立块级公式原生渲染、不乱码不折断，手机上查论文、看推导、写数理作业清爽易读。",
+      ],
+      [
+        "稳定不掉链",
+        "多会话独立并发 & 长回复断点续传",
+        "多个本地会话在后台互相独立运行，切走看别的对话绝不截断输出；长文生成遇到锁屏或切网自动断点续传（Auto-Resume）。",
+      ],
+      [
+        "跨设备同步",
+        "账号云同步对话、自定义分组与归档",
+        "按账号自动在 iOS 与 Android 间同步本地聊天记录与自定义分组，支持重要会话置顶、历史归档收纳与完整记录导出。",
+      ],
+      [
+        "快捷输入",
+        "语音转文字 & 斜杠指令一键补全",
+        "走路坐车不方便打字直接点麦克风说话转文字；输入 / 自动弹出 /usage、/plan、/goal、/teamwork、/compact、/model、/clear 快捷建议。",
+      ],
+      [
+        "灵活模型",
+        "钱包免配 Key + 多服务商 BYOK",
+        "登录 GitHub 即可自动同步 miao.biz 钱包余额与可用模型，零配置开聊；也支持 OpenAI（含 ChatGPT OAuth）、DeepSeek、火山引擎、Anthropic 与自定义 API，并可随时调节推理强度。",
+      ],
+    ],
     runtimesLabel: "兼容范围",
     runtimesH: "一个移动端\u2002覆盖所有工作流",
     runtimesHead: ["运行环境 / 场景", "手机端支持的能力"],
@@ -276,7 +437,7 @@ const copy = {
       ],
       [
         "miao",
-        "完整同步会话与行内 diff、切换服务商/模型、查看 /usage 额度、处理权限确认以及排队或中途插话。",
+        "完整同步会话与行内 diff、切换服务商/模型、/resume 恢复会话、查看 /usage 额度、处理权限确认以及排队或中途插话。",
       ],
       [
         "Antigravity (agy)",
@@ -287,8 +448,8 @@ const copy = {
         "自动识别运行状态、同步项目信任目录弹窗、支持状态与额度指令以及随时终止当前生成。",
       ],
       [
-        "手机端本机直连",
-        "不连电脑也能用：iOS 与 Android 均支持配置任意服务商 API Key 独立对话，内置 LaTeX 公式渲染、推理强度选择、文件夹分组与记录导出。",
+        "手机端独立工作台",
+        "不连电脑也能用：支持 miao.biz 钱包免配 Key 与自带 API Key、多会话后台并发、原生 PDF/OCR 工具、LaTeX 公式、语音输入、分组归档与跨设备账号同步。",
       ],
       [
         "电脑标签全生命周期",
@@ -303,7 +464,7 @@ const copy = {
     securityRows: [
       [
         "端到端加密传输",
-        "所有消息与终端状态在你的设备之间端到端加密；外出使用 5G 时，hub.mtty.dev 中继节点仅转发密文。",
+        "所有消息与终端状态在你的设备之间端到端加密；外出使用 5G 时，中继节点仅转发密文，无法读取任何内容。",
       ],
       [
         "局域网自动直传加速",
@@ -319,12 +480,12 @@ const copy = {
     startLabel: "快速开始",
     startH: "三条命令\u2002配好电脑端宿主",
     startFine:
-      "想要零基础图文操作步骤（覆盖 Windows、macOS、Linux、iOS 与 Android）？直接阅读<a href='" +
+      "想看 Windows 或 Mac 的零基础分步教程？直接打开<a href='" +
       `${prefix}/docs/getting-started/` +
       "'>新手完全上手手册</a>。",
     c1: "安装或升级 miao（已内置 miao-remote 远控宿主）",
     c2: "在 miao 内登录 GitHub 并开启当前会话远程共享",
-    c3: "或直接点击 mtty 右上角「远程控制」共享全部终端窗格",
+    c3: "或直接点击 mtty 右上角「Remote Control」共享全部终端窗格",
     c4: "服务器无头常驻模式（可放进 tmux / systemd 后台运行）",
     endLabel: "开始使用",
     endH: "把工作台\u2002带在身边",
@@ -337,13 +498,13 @@ const copy = {
 ---
 
 <MarketingLayout lang={lang} title={copy.title} description={copy.description}>
-  <section class="masthead" data-slide data-slide-label="Remote">
-    <p class="kicker rise" style="--i:0"><MiaoMark size={26} /><b>remote</b> · {copy.kind}</p>
-    <h1 class="slogan" aria-label={`${copy.h1a} ${copy.h1b} ${copy.h1c} ${copy.h1d}`}>
-      <span class="hl" style="--line:0" aria-hidden="true">
-        <span><b>{copy.h1a}</b> {copy.h1b}</span>
+  <section class="masthead wrap" data-slide data-slide-label="Remote">
+    <p class="eyebrow rise" style="--i:0"><MiaoMark size={18} /><span>{copy.kind}</span></p>
+    <h1 class="display">
+      <span class="line rise" style="--i:1">
+        <span>{copy.h1a} <i>{copy.h1b}</i></span>
       </span>
-      <span class="hl" style="--line:1" aria-hidden="true">
+      <span class="line rise" style="--i:2">
         <span>{copy.h1c} <i>{copy.h1d}</i></span>
       </span>
     </h1>
@@ -376,6 +537,9 @@ const copy = {
       <p class="eyebrow">{copy.cap}</p>
       <h2 class="chapter-title showcase-title">{copy.showcaseH}</h2>
       <p class="showcase-lede">{copy.showcaseBody}</p>
+      <ul class="pill-strip" aria-label={lang === "zh" ? "核心亮点" : "Key highlights"}>
+        {copy.showcasePills.map((pill) => <li>{pill}</li>)}
+      </ul>
       <div class="showcase-links">
         <a class="link" href={`${prefix}/docs/getting-started/`}>{copy.handbook}</a>
         <a class="link" href={`${prefix}/mtty`}>{copy.discoverMtty}</a>
@@ -392,24 +556,6 @@ const copy = {
       {
         copy.essentials.map(([head, body]) => (
           <li>
-            <h3>{head}</h3>
-            <p>{body}</p>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  <section class="wrap chapter" data-slide data-slide-label={copy.stepsLabel} data-reveal>
-    <header class="chapter-head">
-      <p class="eyebrow">{copy.stepsLabel}</p>
-      <h2 class="chapter-title">{copy.stepsH}</h2>
-    </header>
-    <ol class="why">
-      {
-        copy.steps.map(([head, body], index) => (
-          <li>
-            <span class="n">0{index + 1}</span>
             <h3>{head}</h3>
             <p>{body}</p>
           </li>
@@ -443,6 +589,62 @@ const copy = {
     </ul>
   </section>
 
+  <section id="remote-features" class="wrap chapter" data-slide data-slide-label={copy.remotePowerLabel} data-reveal>
+    <header class="chapter-head">
+      <p class="eyebrow">{copy.remotePowerLabel}</p>
+      <h2 class="chapter-title">{copy.remotePowerH}</h2>
+      <p class="chapter-lead">{copy.remotePowerLead}</p>
+    </header>
+    <ul class="feature-grid">
+      {
+        copy.remotePower.map(([tag, title, body]) => (
+          <li class="feature-card">
+            <span class="feature-tag">{tag}</span>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="mobile-studio" class="wrap chapter" data-slide data-slide-label={copy.mobilePowerLabel} data-reveal>
+    <header class="chapter-head">
+      <p class="eyebrow">{copy.mobilePowerLabel}</p>
+      <h2 class="chapter-title">{copy.mobilePowerH}</h2>
+      <p class="chapter-lead">{copy.mobilePowerLead}</p>
+    </header>
+    <ul class="feature-grid standalone">
+      {
+        copy.mobilePower.map(([tag, title, body]) => (
+          <li class="feature-card">
+            <span class="feature-tag">{tag}</span>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap chapter" data-slide data-slide-label={copy.stepsLabel} data-reveal>
+    <header class="chapter-head">
+      <p class="eyebrow">{copy.stepsLabel}</p>
+      <h2 class="chapter-title">{copy.stepsH}</h2>
+    </header>
+    <ol class="why">
+      {
+        copy.steps.map(([head, body], index) => (
+          <li>
+            <span class="n">0{index + 1}</span>
+            <h3>{head}</h3>
+            <p>{body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
   <section class="wrap chapter split" data-slide data-slide-label={copy.runtimesLabel} data-reveal>
     <header class="chapter-head start sticky">
       <p class="eyebrow">{copy.runtimesLabel}</p>
@@ -469,7 +671,7 @@ const copy = {
     <header class="chapter-head">
       <p class="eyebrow">{copy.securityLabel}</p>
       <h2 class="chapter-title">{copy.securityH}</h2>
-      <p class="chapter-lede">{copy.securityBody}</p>
+      <p class="chapter-lead">{copy.securityBody}</p>
     </header>
     <p class="flow-path" aria-hidden="true">
       {
@@ -528,6 +730,89 @@ const copy = {
 </MarketingLayout>
 
 <style>
+  .pill-strip {
+    list-style: none;
+    margin: 20px 0 4px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill-strip li {
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--remote-ink) 38%, var(--border));
+    background: color-mix(in srgb, var(--remote-ink) 7%, transparent);
+    color: var(--remote-ink);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .feature-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .feature-card {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 24px 22px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--fg) 2.2%, transparent);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .feature-card:hover {
+    border-color: color-mix(in srgb, var(--remote-ink) 55%, var(--border));
+    transform: translateY(-2px);
+  }
+
+  .feature-tag {
+    justify-self: start;
+    padding: 2px 9px;
+    border-radius: 4px;
+    border: 1px solid color-mix(in srgb, var(--remote-ink) 40%, transparent);
+    background: color-mix(in srgb, var(--remote-ink) 8%, transparent);
+    color: var(--remote-ink);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+
+  .feature-grid.standalone .feature-tag {
+    border-color: color-mix(in srgb, var(--fg) 22%, transparent);
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+    color: var(--fg);
+  }
+
+  .feature-card h3 {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.12rem, 1.45vw, 1.32rem);
+    line-height: 1.3;
+  }
+
+  .feature-card p {
+    margin: 0;
+    color: var(--fg-muted);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  :lang(zh-CN) .feature-card p {
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+
   .why {
     list-style: none;
     margin: 0;
@@ -662,6 +947,12 @@ const copy = {
     justify-items: center;
   }
 
+  @media (max-width: 1024px) {
+    .feature-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 960px) {
     .why,
     .sandbox {
@@ -679,6 +970,10 @@ const copy = {
   }
 
   @media (max-width: 720px) {
+    .feature-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .start .codeblock {
       font-size: 0.78rem;
       padding: 20px;
