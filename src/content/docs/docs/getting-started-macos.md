@@ -41,48 +41,32 @@ Click the **🍎 Apple menu → About This Mac**:
 
 ---
 
-## Step 2: Finish GitHub Sign-In (All the Way to Connected)
+## Step 2: Finish GitHub Sign-In Inside the App (All the Way to Connected)
 
-Follow all 6 mini-steps until you see the confirmation inside MiaoDesktop — keep the app open throughout:
+Follow all 6 mini-steps in order until you see the connected confirmation in MiaoDesktop — keep the app open throughout:
 
-### 1. Click "GitHub Login" inside MiaoDesktop
-- Click **miao.biz Wallet** in the top bar (or click **Providers & Models** in the top-right and find the top **miao.biz Account** card).
-- Click **GitHub Login**.
-
-> You can also sign in on the web first at the **[Account Portal](/account/)** by clicking **Continue with GitHub** — the browser steps below are identical.
+### 1. Click "miao.biz Wallet" → "GitHub Login"
+Open **MiaoDesktop**, click **miao.biz Wallet** in the top bar, and click **GitHub Login**.
 
 ### 2. Wait for your browser to open
-MiaoDesktop shows **Signing in via browser…** and automatically opens a **GitHub sign-in page** in your default browser (Safari / Chrome).
-
-:::note[Keep MiaoDesktop open]
-Leave MiaoDesktop open in the background so it automatically picks up your sign-in once you authorize in the browser.
-:::
+MiaoDesktop shows **Signing in via browser…** and automatically opens a **GitHub page** in your default browser (leave MiaoDesktop open in the background).
 
 ### 3. Sign in to GitHub in your browser
-- **Already signed in to GitHub in this browser?** You'll jump straight to step 4.
-- **Not signed in yet?**
-  1. Enter your **GitHub email (or username)** and **password**.
-  2. Click the green **Sign in** button.
-  3. Enter your 2FA code if two-factor authentication is enabled.
+If you aren't signed in to GitHub in this browser yet, enter your **GitHub email (or username)** and **password**, then click the green **Sign in** button (and enter your 2FA code if enabled). If you're already signed in, you'll go straight to the next step.
 
 ### 4. Click the green "Authorize" button (First-time sign-in)
-On your first sign-in, GitHub asks whether to allow Miao to verify your identity (it never modifies your repositories):
+On your first sign-in, GitHub shows an **Authorize** confirmation screen (used only to verify your identity — it never modifies your repositories). Scroll slightly down and click the green **Authorize …** button.
 
-1. Scroll slightly down to the green **Authorize …** button.
-2. Click that **green Authorize button**.
-
-### 5. Wait for the automatic redirect
-Wait 1–3 seconds after clicking Authorize:
-- **From MiaoDesktop**: your browser redirects to a local confirmation page saying **Sign-in succeeded — you can close this tab** (if Safari/Chrome asks whether to allow opening the app, click **Allow**).
-- **From the web**: you'll land in the **[Account Portal](/account/)** showing your GitHub username and balance.
+### 5. Wait for the confirmation page, then close the tab
+Wait 1–3 seconds for your browser to redirect to a local confirmation page saying **Sign-in succeeded — you can close this tab** (if the browser asks to open the app, click **Allow**), then close that browser tab.
 
 ### 6. Switch back to MiaoDesktop and confirm you're signed in
 Return to **MiaoDesktop**. GitHub sign-in is **fully complete** when you see:
 - The banner **miao.biz account linked — models ready**;
-- Your balance displayed in the header or wallet card (e.g. `¥10.00` or `¥0.00`) with built-in models ready to use.
+- Your balance displayed in the header or wallet card (e.g. `¥10.00` or `¥0.00`), with built-in models ready to use — no manual API keys needed.
 
 :::tip[Balance is ¥0.00?]
-Click **Top up ↗** on the wallet card (or open **[Add Credit](/account/topup/)**). WeChat Pay and Alipay are supported, balance never expires, and clicking **Sync balance** back in MiaoDesktop updates your credit immediately.
+Click **Top up ↗** right on the wallet card (WeChat Pay and Alipay supported; balance never expires). After payment, return to MiaoDesktop and click **Sync balance**.
 :::
 
 ---
