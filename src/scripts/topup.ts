@@ -429,10 +429,23 @@ if (root) {
         syncUi()
         return false
       }
+      let refCode = ""
+      try {
+        const fromUrl = new URLSearchParams(window.location.search).get("ref")
+        const rawRef = fromUrl || localStorage.getItem("miao_ref_code") || ""
+        const clean = rawRef.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16)
+        if (clean.length >= 4) refCode = clean
+      } catch {
+        refCode = ""
+      }
       const ssoRes = await fetch("/portal/api/sso", {
         method: "POST",
         credentials: "include",
-        headers: { Authorization: `Bearer ${hubToken}` },
+        headers: {
+          Authorization: `Bearer ${hubToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(refCode ? { refCode } : {}),
       })
       if (!ssoRes.ok) {
         walletChecked = true
