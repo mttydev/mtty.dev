@@ -45,6 +45,15 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
       >
         {lang === "en" ? "Downloads" : "下载"}
       </a>
+      <a
+        class="products-topup"
+        href={`${prefix}/account/topup/`}
+        data-cn-only
+        hidden={!isCnBuild}
+        aria-current={isCurrent(`${prefix}/account/topup/`) ? "page" : undefined}
+      >
+        {lang === "en" ? "Top Up" : "充值"}
+      </a>
     </nav>
 
     <a class="brand" href={prefix || "/"} aria-label={isCnBuild ? "miao.biz" : "mtty.dev"} data-site-brand-link>
@@ -294,7 +303,8 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
     color: var(--fg);
   }
 
-  .products .products-downloads {
+  .products .products-downloads,
+  .products .products-topup {
     display: none;
   }
 
@@ -630,21 +640,27 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
   @media (max-width: 700px) {
     .bar {
       height: auto;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr);
       row-gap: 0;
       padding: 8px 16px 0;
     }
 
     .brand {
-      grid-column: 2;
+      grid-column: 1;
       grid-row: 1;
+      justify-self: start;
       padding-bottom: 8px;
     }
 
     .tools {
-      grid-column: 3;
+      grid-column: 2;
       grid-row: 1;
+      justify-self: end;
       padding-bottom: 8px;
+    }
+
+    .tools .topup-nav-link {
+      display: none;
     }
 
     .products {
@@ -652,31 +668,37 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
       grid-row: 2;
       justify-self: stretch;
       justify-content: center;
-      gap: 22px;
+      gap: 16px;
       padding: 6px 0 8px;
       border-top: 1px solid var(--border);
     }
 
+    .products .products-topup {
+      display: inline-block;
+      color: var(--fg);
+      font-weight: 650;
+    }
+
+    .products .products-topup[hidden] {
+      display: none;
+    }
+
     .products a {
       font-size: 0.68rem;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.1em;
     }
   }
 
   @media (max-width: 560px) {
     .bar {
-      gap: 0 6px;
+      gap: 0 8px;
       padding: 8px 14px 0;
     }
 
     .wordmark {
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       letter-spacing: 0.16em;
       margin-right: -0.16em;
-    }
-
-    .wordmark em {
-      display: none;
     }
 
     .brand {
@@ -684,28 +706,28 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
     }
 
     .brand-mark {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
     }
 
     .brand-mark :global(.miao-mark) {
-      --mark-size: 32px;
+      --mark-size: 30px;
     }
 
     .products {
-      gap: 18px;
+      gap: 14px;
     }
 
     .products a {
       font-size: 0.66rem;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
     }
 
     .tools a,
     .region-btn,
     .theme {
       padding: 0 6px;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
     }
 
     .lang {
@@ -717,7 +739,7 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
   @media (max-width: 440px) {
     .bar {
       padding: 8px 12px 0;
-      gap: 0 4px;
+      gap: 0 6px;
     }
 
     .brand {
@@ -734,18 +756,18 @@ const isCnBuild = Astro.site?.hostname === "miao.biz" || process.env.SITE_EDITIO
     }
 
     .wordmark {
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       letter-spacing: 0.12em;
       margin-right: -0.12em;
     }
 
     .products {
-      gap: 14px;
+      gap: 10px;
     }
 
     .products a {
       font-size: 0.64rem;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.06em;
       padding: 4px 2px;
     }
 
