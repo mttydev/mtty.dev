@@ -397,7 +397,7 @@ function authErrorText(code: string, zh: boolean): string {
     sms_cooldown: "验证码发送过于频繁，请 60 秒后再试。",
     sms_rate_limited: "今日验证码请求次数已达上限，请稍后再试。",
     sms_send_failed: "短信发送失败，请稍后重试。",
-    email_not_configured: "当前节点尚未开启邮箱验证码服务，请改用手机号密码或 GitHub 登录。",
+    email_not_configured: "当前节点尚未开启邮箱验证码服务，请改用 GitHub 登录。",
     email_cooldown: "邮件验证码发送过于频繁，请 60 秒后再试。",
     email_rate_limited: "该邮箱请求验证码次数过多，请稍后再试。",
     email_send_failed: "验证邮件发送失败，请检查邮箱地址是否正确后重试。",
@@ -877,11 +877,15 @@ function bindAuthWidget(
     }
   }
 
+  const authDivider = widget.querySelector<HTMLElement>("[data-auth-divider]")
   if (emailForm || phonePane) {
     void hubFetch<{ phone?: { sms?: boolean; password?: boolean }; email?: { code?: boolean; password?: boolean } }>(
       "/api/auth/providers",
     )
       .then((info) => {
+        const emailSupported = Boolean(info.email?.password || info.email?.code)
+        if (emailForm) emailForm.hidden = !emailSupported
+        if (authDivider) authDivider.hidden = !emailSupported
         applyCapabilities(Boolean(info.email?.code), Boolean(info.phone?.sms))
       })
       .catch(() => {

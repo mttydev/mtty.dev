@@ -13,8 +13,8 @@ const portalHref = `${prefix}/account/`
 
 const title = zh ? "我的账号 — miao" : "My Account — miao"
 const description = zh
-  ? "使用 GitHub 登录，管理你的电脑、额度、密钥与账号安全。"
-  : "Sign in with GitHub to manage your computers, usage, keys, and account security."
+  ? "使用邮箱或 GitHub 登录，管理你的电脑、额度、密钥与账号安全。"
+  : "Sign in with email or GitHub to manage your computers, usage, keys, and account security."
 ---
 
 <MarketingLayout lang={lang} title={title} description={description} card="home" noindex hideFooter>
@@ -521,10 +521,10 @@ const description = zh
               <div class="card">
                 <div class="card-head">
                   <h3>{zh ? "登录方式" : "Sign-In"}</h3>
-                  <span class="tag" data-security-provider>GitHub</span>
+                  <span class="tag" data-security-provider>{zh ? "邮箱 / GitHub" : "Email / GitHub"}</span>
                 </div>
                 <p class="card-desc">
-                  {zh ? "当前通过 GitHub 账号安全授权登录，可在 GitHub 随时管理或撤销应用授权。" : "Signed in via GitHub OAuth. You can review or revoke app access anytime in GitHub Settings."}
+                  {zh ? "支持邮箱（验证码 / 密码）与 GitHub 账号登录。使用 GitHub 登录时可在 GitHub 随时管理或撤销应用授权。" : "Supports email (code / password) and GitHub OAuth sign-in. You can manage GitHub app access anytime in GitHub Settings."}
                 </p>
                 <div class="link-row">
                   <a class="btn-ghost" href="https://github.com/settings/applications" target="_blank" rel="noopener">
