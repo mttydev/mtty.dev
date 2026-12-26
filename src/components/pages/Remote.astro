@@ -20,6 +20,7 @@ const prefix = prefixFor(lang)
 const MIAO_REPO = "https://github.com/mttydev/miao"
 const MTTY_RELEASES = "https://github.com/mttydev/mtty/releases/latest"
 const ANDROID_APK = "/downloads/miao/latest/miao-android.apk"
+const IOS_TESTFLIGHT = "https://testflight.apple.com/join/q6dtJ1RQ"
 
 const copy = {
   en: {
@@ -35,6 +36,7 @@ const copy = {
     copyLabel: "Copy command",
     handbook: "Read the handbook",
     downloadAndroid: "Download Android (.apk)",
+    downloadIos: "iOS TestFlight",
     downloadCenter: "All Downloads",
     downloadMtty: "Download mtty",
     source: "Source",
@@ -271,7 +273,8 @@ const copy = {
     copyLabel: "复制命令",
     handbook: "查看新手手册",
     downloadAndroid: "下载 Android (.apk)",
-    downloadCenter: "全部下载 / iOS 说明",
+    downloadIos: "iOS TestFlight 公测",
+    downloadCenter: "全部下载",
     downloadMtty: "下载 mtty",
     source: "源码",
     cap: "实时远控 · iOS & Android + mtty",
@@ -514,6 +517,7 @@ const copy = {
     </div>
     <div class="masthead-actions rise" style="--i:5">
       <a class="btn solid" href={ANDROID_APK}>{copy.downloadAndroid} <span class="arrow">↓</span></a>
+      <a class="btn" href={IOS_TESTFLIGHT} target="_blank" rel="noopener noreferrer">{copy.downloadIos} <span class="arrow">↗</span></a>
       <a class="btn" href={`${prefix}/downloads/#remote`}>{copy.downloadCenter}</a>
       <a class="btn" href={`${prefix}/docs/getting-started/`}>{copy.handbook} <span class="arrow">→</span></a>
     </div>
@@ -721,6 +725,7 @@ const copy = {
     </div>
     <div class="end-links">
       <a class="link" href={ANDROID_APK}>{copy.downloadAndroid}</a>
+      <a class="link" href={IOS_TESTFLIGHT} target="_blank" rel="noopener noreferrer">{copy.downloadIos} ↗</a>
       <a class="link" href={`${prefix}/docs/getting-started/`}>{copy.docs}</a>
       <a class="link" href={MTTY_RELEASES}>{copy.mttyLink}</a>
       <a class="link" href={`${prefix}/miao`}>{copy.miaoLink}</a>

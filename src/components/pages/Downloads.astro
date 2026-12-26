@@ -249,17 +249,18 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
               <a class="sha-link" href={`${MIAO_LATEST}/miao-android.apk.sha256`}>SHA-256</a>
             </li>
             <li>
-              <a class="asset-link" href={`${prefix}/docs/getting-started/${zh ? "#手机端远程控制配对" : "#mobile-remote-control-pairing"}`}>
+              <a class="asset-link" href="https://testflight.apple.com/join/q6dtJ1RQ" target="_blank" rel="noopener noreferrer">
                 <span>
-                  <strong>{zh ? "iOS (TestFlight 内测)" : "iOS (TestFlight Beta)"}</strong>
+                  <strong>{zh ? "iOS (TestFlight 公开测试)" : "iOS (TestFlight Public Beta)"}</strong>
                   <small>
                     {zh
-                      ? "通过 TestFlight 内测分发（联系内测群获取邀请链接，安装后登录同一 GitHub 账号即用）"
-                      : "Distributed via Apple TestFlight beta; sign in with the same GitHub account after installing"}
+                      ? "点击直接通过 Apple TestFlight 安装（安装后登录同一 GitHub 账号即可配对）"
+                      : "Install directly via Apple TestFlight public beta; sign in with the same GitHub account to pair"}
                   </small>
                 </span>
-                <span class="asset-meta">{zh ? "配对教程 →" : "Setup Guide →"}</span>
+                <span class="asset-meta">{zh ? "加入 TestFlight ↗" : "Join TestFlight ↗"}</span>
               </a>
+              <a class="sha-link" href={`${prefix}/docs/getting-started/${zh ? "#手机端远程控制配对" : "#mobile-remote-control-pairing"}`}>{zh ? "配对教程" : "Guide"}</a>
             </li>
           </ul>
 
@@ -309,6 +310,14 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
           osName.textContent = zh ? "macOS（默认 Apple Silicon，Intel 请选下方 x64）" : "macOS (Apple Silicon; Intel x64 below)"
           deskLink.setAttribute("href", "https://mtty.dev/downloads/miao/latest/miao-desktop-macos-arm64.dmg")
           mttyLink.setAttribute("href", "https://mtty.dev/downloads/mtty/latest/mtty-macos-arm64.zip")
+          banner.hidden = false
+        } else if (/iphone|ipad|ipod/i.test(ua)) {
+          osName.textContent = "iOS"
+          deskLink.textContent = zh ? "加入 iOS TestFlight" : "Join iOS TestFlight"
+          deskLink.setAttribute("href", "https://testflight.apple.com/join/q6dtJ1RQ")
+          deskLink.setAttribute("target", "_blank")
+          deskLink.setAttribute("rel", "noopener noreferrer")
+          mttyLink.hidden = true
           banner.hidden = false
         } else if (/android/i.test(ua)) {
           osName.textContent = "Android"
