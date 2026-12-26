@@ -16,7 +16,13 @@ const description = zh
 ---
 
 <MarketingLayout lang={lang} title={title} description={description} card="home" noindex hideFooter>
-  <section class="topup-stage" data-topup-page data-lang={lang} data-account-href={`${prefix}/account/`}>
+  <section
+    class="topup-stage"
+    data-topup-page
+    data-lang={lang}
+    data-account-href={`${prefix}/account/`}
+    data-signin-href={`${prefix}/account/sign-in`}
+  >
     <div class="topup-card" data-topup-card>
       <!-- Left Column: Amount + Payment Method -->
       <div class="topup-main">
@@ -24,6 +30,16 @@ const description = zh
           <a class="back-link" href={`${prefix}/account/`}>
             ← {zh ? "返回账号页面" : "Back to Account"}
           </a>
+          <div class="account-pill" data-topup-account-bar hidden>
+            <span class="account-pill-dot" aria-hidden="true"></span>
+            <span class="account-pill-text">
+              {zh ? "当前账号：" : "Account: "}
+              <strong data-topup-account-name></strong>
+            </span>
+            <button type="button" class="switch-account-btn" data-topup-switch-account>
+              {zh ? "切换账号" : "Switch"}
+            </button>
+          </div>
         </div>
 
         <div>
@@ -118,6 +134,11 @@ const description = zh
             <span class="curr-badge">{zh ? "人民币 CNY" : "CNY ¥"}</span>
           </div>
 
+          <div class="summary-account" data-summary-account-row hidden>
+            <span class="summary-caption">{zh ? "充值账号" : "Target account"}</span>
+            <strong data-summary-account-name></strong>
+          </div>
+
           <div class="summary-amount">
             <span class="summary-caption">{zh ? "应付金额" : "Total due"}</span>
             <strong data-summary-amount>¥19.00</strong>
@@ -128,18 +149,15 @@ const description = zh
             <li>{zh ? "阶梯折扣适用于 DeepSeek-V4 / V4.1 系列，实付充值与赠送/兑换码额度均累计计入" : "Tier discounts apply to DeepSeek-V4 / V4.1; paid top-ups and gifted/voucher credits all count"}</li>
           </ul>
 
-          <button type="button" class="pay-btn" data-pay-submit>
-            {zh ? "前往支付宝支付 ¥19.00" : "Pay with Alipay ¥19.00"}
-          </button>
-
           <div class="signin-bar" data-topup-signin-bar hidden>
             <p>
-              {zh ? "尚未登录账号：请先使用 GitHub 登录后再发起充值或兑换码入账。" : "Not signed in yet. Sign in with GitHub to continue top-up or voucher redemption."}
+              {zh ? "当前未登录账号：为防止充错账号或无法入账，请先登录你的 miao 账号后再充值或使用兑换码。" : "You are not signed in. Please sign in to your miao account before topping up or redeeming a voucher."}
             </p>
-            <a class="signin-bar-btn" data-topup-signin-link href={`${prefix}/account/?next=${encodeURIComponent(`${prefix}/account/topup/`)}`}>
-              {zh ? "前往 GitHub 登录并继续充值 →" : "Sign in with GitHub to continue →"}
-            </a>
           </div>
+
+          <button type="button" class="pay-btn" data-pay-submit disabled>
+            {zh ? "正在校验登录状态…" : "Checking account…"}
+          </button>
 
           <p class="wechat-pay-tip" data-wechat-pay-tip hidden>
             {zh ? "检测到微信内置浏览器：微信会拦截支付宝网页跳转，请点击右上角「…」选择「在默认浏览器打开」完成支付，或直接使用下方兑换码入账。" : "WeChat in-app browser detected: WeChat blocks Alipay redirects. Tap '…' in the top-right and choose 'Open in Browser', or redeem a voucher below."}
@@ -154,8 +172,17 @@ const description = zh
 
         <div class="topup-foot">
           <form class="voucher-row" data-topup-redeem>
-            <input type="text" name="redeemCode" required placeholder={zh ? "有兑换码？粘贴到这里兑换" : "Have a voucher code?"} />
-            <button type="submit">{zh ? "兑换" : "Redeem"}</button>
+            <input
+              type="text"
+              name="redeemCode"
+              required
+              disabled
+              data-redeem-input
+              data-placeholder-signed-in={zh ? "有兑换码？粘贴到这里兑换" : "Have a voucher code?"}
+              data-placeholder-signed-out={zh ? "请先登录后使用兑换码" : "Sign in to redeem a voucher"}
+              placeholder={zh ? "请先登录后使用兑换码" : "Sign in to redeem a voucher"}
+            />
+            <button type="submit" disabled data-redeem-submit>{zh ? "兑换" : "Redeem"}</button>
           </form>
           <div class="foot-links">
             <a href={`${prefix}/account/#pricing`}>{zh ? "查看模型定价" : "View pricing"}</a>
@@ -426,34 +453,96 @@ const description = zh
     gap: 8px;
     padding: 11px 12px;
     border-radius: 10px;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
+    background: rgb(245 158 11 / 0.1);
+    border: 1px solid rgb(217 119 6 / 0.35);
+  }
+
+  .signin-bar[hidden] {
+    display: none;
   }
 
   .signin-bar p {
     margin: 0;
     font-size: 0.8rem;
-    color: var(--fg-muted);
-    line-height: 1.45;
+    color: var(--fg);
+    line-height: 1.5;
   }
 
-  .signin-bar-btn {
+  .account-pill {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 8px;
-    background: var(--fg);
-    color: var(--bg);
-    font-size: 0.84rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: opacity 140ms ease;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-tint);
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    max-width: 100%;
   }
 
-  .signin-bar-btn:hover {
-    opacity: 0.86;
+  .account-pill[hidden] {
+    display: none;
+  }
+
+  .account-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #16a34a;
+    flex: none;
+  }
+
+  .account-pill-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .account-pill-text strong {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .switch-account-btn {
+    border: 0;
+    padding: 0 0 0 6px;
+    margin-left: 2px;
+    border-left: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .switch-account-btn:hover {
+    color: var(--fg);
+  }
+
+  .summary-account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.84rem;
+  }
+
+  .summary-account[hidden] {
+    display: none;
+  }
+
+  .summary-account strong {
+    color: var(--fg);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .preset-btn:hover {
@@ -693,7 +782,13 @@ const description = zh
     cursor: pointer;
   }
 
-  .voucher-row button:hover {
+  .voucher-row input:disabled,
+  .voucher-row button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .voucher-row button:hover:not(:disabled) {
     border-color: var(--fg);
   }
 
