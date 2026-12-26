@@ -252,11 +252,7 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
               <a class="asset-link" href="https://testflight.apple.com/join/q6dtJ1RQ" target="_blank" rel="noopener noreferrer">
                 <span>
                   <strong>{zh ? "iOS (TestFlight 公开测试)" : "iOS (TestFlight Public Beta)"}</strong>
-                  <small>
-                    {zh
-                      ? "点击直接通过 Apple TestFlight 安装（安装后登录同一 GitHub 账号即可配对）"
-                      : "Install directly via Apple TestFlight public beta; sign in with the same GitHub account to pair"}
-                  </small>
+                  <small>testflight.apple.com/join/q6dtJ1RQ</small>
                 </span>
                 <span class="asset-meta">{zh ? "加入 TestFlight ↗" : "Join TestFlight ↗"}</span>
               </a>
@@ -482,6 +478,7 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
   }
 
   .dl-card {
+    min-width: 0;
     padding: 24px;
     border-radius: 16px;
     border: 1px solid var(--border);
@@ -528,12 +525,16 @@ const MTTY_LATEST = `${DL_BASE}/mtty/latest`
     margin: 0;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 8px;
   }
 
   .asset-list li {
     display: flex;
     align-items: center;
+    min-width: 0;
+    max-width: 100%;
     gap: 8px;
   }
 
