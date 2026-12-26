@@ -65,6 +65,7 @@ const root = document.querySelector<HTMLElement>("[data-topup-page]")
 if (root) {
   const zh = root.dataset.lang === "zh"
   const accountHref = root.dataset.accountHref || (zh ? "/zh/account/" : "/account/")
+  const signInHref = root.dataset.signinHref || (zh ? "/zh/account/sign-in" : "/account/sign-in")
   const sym = "¥"
   const checkoutCard = root.querySelector<HTMLElement>("[data-topup-card]")
   const resultCard = root.querySelector<HTMLElement>("[data-topup-result]")
@@ -90,11 +91,17 @@ if (root) {
   const mobileAlipayTip = root.querySelector<HTMLElement>("[data-mobile-alipay-tip]")
   const wechatPayTip = root.querySelector<HTMLElement>("[data-wechat-pay-tip]")
   const signinBar = root.querySelector<HTMLElement>("[data-topup-signin-bar]")
-  const signinLink = root.querySelector<HTMLAnchorElement>("[data-topup-signin-link]")
+  const accountBar = root.querySelector<HTMLElement>("[data-topup-account-bar]")
+  const accountNameEl = root.querySelector<HTMLElement>("[data-topup-account-name]")
+  const switchAccountBtn = root.querySelector<HTMLButtonElement>("[data-topup-switch-account]")
+  const summaryAccountRow = root.querySelector<HTMLElement>("[data-summary-account-row]")
+  const summaryAccountName = root.querySelector<HTMLElement>("[data-summary-account-name]")
   const summaryEl = root.querySelector<HTMLElement>("[data-summary-amount]")
   const submitBtn = root.querySelector<HTMLButtonElement>("[data-pay-submit]")
   const noticeEl = root.querySelector<HTMLElement>("[data-pay-notice]")
   const redeemForm = root.querySelector<HTMLFormElement>("[data-topup-redeem]")
+  const redeemInput = root.querySelector<HTMLInputElement>("[data-redeem-input]")
+  const redeemSubmitBtn = root.querySelector<HTMLButtonElement>("[data-redeem-submit]")
   const toastEl = root.querySelector<HTMLElement>("[data-topup-toast]")
 
   for (const link of root.querySelectorAll<HTMLAnchorElement>("[data-console-link]")) {
@@ -106,6 +113,7 @@ if (root) {
   let livePackages: TopupPackageDto[] = []
   let liveChannels: PaymentChannelDto[] = []
   let walletSignedIn = false
+  let walletUserName = ""
   let alipayDirectEnabled = false
   let alipayWapEnabled = false
   let tierMode: "early_bird" | "formal" = "early_bird"
@@ -113,13 +121,13 @@ if (root) {
   let currentCumulativePaid = 0
   const isMobileUa = /iphone|ipad|android|mobile|micromessenger|qq\//i.test(navigator.userAgent)
   const isWechatUa = /micromessenger/i.test(navigator.userAgent)
-  let walletChecked = false
+  let walletChecked = !isCnHost
   if (wechatPayTip) {
     wechatPayTip.hidden = !isWechatUa
   }
-  if (signinLink) {
+  const buildSignInUrl = () => {
     const nextPath = `${window.location.pathname}${window.location.search}${window.location.hash}`
-    signinLink.href = `${accountHref}?next=${encodeURIComponent(nextPath)}`
+    return `${signInHref}?next=${encodeURIComponent(nextPath)}`
   }
 
   const TIERS = [
@@ -272,17 +280,39 @@ if (root) {
     }
     const formatted = `${sym}${formatAmount(rounded)}`
     if (summaryEl) summaryEl.textContent = formatted
+    const canTransact = isCnHost && walletChecked && walletSignedIn
+    if (accountBar) accountBar.hidden = !canTransact
+    if (accountNameEl) accountNameEl.textContent = walletUserName || (zh ? "已登录账号" : "Signed-in account")
+    if (summaryAccountRow) summaryAccountRow.hidden = !canTransact
+    if (summaryAccountName) summaryAccountName.textContent = walletUserName || (zh ? "已登录账号" : "Signed-in account")
+    if (redeemInput) {
+      redeemInput.disabled = !canTransact
+      redeemInput.placeholder = canTransact
+        ? redeemInput.dataset.placeholderSignedIn || (zh ? "有兑换码？粘贴到这里兑换" : "Have a voucher code?")
+        : redeemInput.dataset.placeholderSignedOut || (zh ? "请先登录后使用兑换码" : "Sign in to redeem a voucher")
+    }
+    if (redeemSubmitBtn) {
+      redeemSubmitBtn.disabled = !canTransact
+    }
     if (submitBtn) {
-      submitBtn.disabled = !valid
-      const methodLabel =
-        selectedMethod === "wxpay"
-          ? zh
-            ? "前往微信支付"
-            : "Pay with WeChat Pay"
-          : zh
-            ? "前往支付宝支付"
-            : "Pay with Alipay"
-      submitBtn.textContent = valid ? `${methodLabel} ${formatted}` : zh ? "请输入有效金额（最低 ¥0.01）" : "Minimum amount ¥0.01"
+      if (isCnHost && !walletChecked) {
+        submitBtn.disabled = true
+        submitBtn.textContent = zh ? "正在校验登录状态…" : "Checking account…"
+      } else if (isCnHost && !walletSignedIn) {
+        submitBtn.disabled = false
+        submitBtn.textContent = zh ? "前往登录并继续充值 →" : "Sign in to continue →"
+      } else {
+        submitBtn.disabled = !valid
+        const methodLabel =
+          selectedMethod === "wxpay"
+            ? zh
+              ? "前往微信支付"
+              : "Pay with WeChat Pay"
+            : zh
+              ? "前往支付宝支付"
+              : "Pay with Alipay"
+        submitBtn.textContent = valid ? `${methodLabel} ${formatted}` : zh ? "请输入有效金额（最低 ¥0.01）" : "Minimum amount ¥0.01"
+      }
     }
     const effTier = projectedTier(valid ? rounded : 0)
     if (tierHintEl) {
@@ -360,12 +390,49 @@ if (root) {
   }
 
   const HUB_TOKEN_KEY = "mtty.account.hub.token.v1"
+  const PORTAL_STORAGE_KEY = "mtty.account.portal.v1"
   const getHubToken = (): string | null => {
     try {
       return sessionStorage.getItem(HUB_TOKEN_KEY)
     } catch {
       return null
     }
+  }
+
+  const clearWebSession = () => {
+    try {
+      sessionStorage.removeItem(HUB_TOKEN_KEY)
+      const raw = localStorage.getItem(PORTAL_STORAGE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, unknown>
+        parsed.signedIn = false
+        parsed.live = false
+        localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(parsed))
+      }
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new CustomEvent("mtty-account-change"))
+  }
+
+  const readStoredHandle = (): string => {
+    try {
+      const raw = localStorage.getItem(PORTAL_STORAGE_KEY)
+      if (!raw) return ""
+      const parsed = JSON.parse(raw) as { profile?: { handle?: string; name?: string; email?: string } }
+      return parsed.profile?.handle || parsed.profile?.name || parsed.profile?.email || ""
+    } catch {
+      return ""
+    }
+  }
+
+  const resetWalletState = () => {
+    walletSignedIn = false
+    walletUserName = ""
+    livePackages = []
+    liveChannels = []
+    currentTierLevel = 1
+    currentCumulativePaid = 0
   }
 
   const authHeaders = (json = false): Record<string, string> => {
@@ -376,59 +443,54 @@ if (root) {
     return headers
   }
 
+  switchAccountBtn?.addEventListener("click", async () => {
+    clearWebSession()
+    resetWalletState()
+    if (isCnHost) {
+      try {
+        await fetch("/portal/api/logout", { method: "POST", credentials: "include" })
+      } catch {
+        // ignore logout network errors before redirect
+      }
+    }
+    window.location.assign(buildSignInUrl())
+  })
+
   const ensureWalletReady = async (): Promise<boolean> => {
-    if (!isCnHost) return false
-    const loadTopupMeta = async (): Promise<boolean> => {
-      const [pRes, cRes, aRes] = await Promise.all([
-        fetch("/portal/api/topup/packages", { credentials: "include" }),
-        fetch("/portal/api/topup/channels", { credentials: "include" }),
-        fetch("/portal/api/alipay/status", { credentials: "include" }),
-      ])
-      if (pRes.ok) {
-        walletSignedIn = true
-        const pkgs = (await pRes.json()) as TopupPackageDto[]
-        livePackages = pkgs.filter((p) => p.enabled)
-      }
-      if (cRes.ok) {
-        const chs = (await cRes.json()) as PaymentChannelDto[]
-        liveChannels = chs.filter((c) => c.enabled)
-      }
-      if (aRes.ok) {
+    if (!isCnHost) {
+      walletChecked = true
+      syncUi()
+      return false
+    }
+
+    const loadAlipayStatus = async () => {
+      try {
+        const aRes = await fetch("/portal/api/alipay/status", { credentials: "include" })
+        if (!aRes.ok) return
         const status = (await aRes.json()) as { enabled?: boolean; wapEnabled?: boolean; tierMode?: string }
         alipayDirectEnabled = Boolean(status.enabled)
         alipayWapEnabled = Boolean(status.wapEnabled)
         if (status.tierMode === "formal" || status.tierMode === "early_bird") {
           tierMode = status.tierMode
         }
+      } catch {
+        // ignore
       }
-      if (walletSignedIn) {
-        try {
-          const bRes = await fetch("/portal/api/bills", { credentials: "include" })
-          if (bRes.ok) {
-            const bData = (await bRes.json()) as { tier?: { level?: number; cumulativePaid?: number; mode?: string } }
-            if (bData.tier) {
-              if (typeof bData.tier.level === "number") currentTierLevel = bData.tier.level
-              if (typeof bData.tier.cumulativePaid === "number") currentCumulativePaid = bData.tier.cumulativePaid
-              if (bData.tier.mode === "formal" || bData.tier.mode === "early_bird") tierMode = bData.tier.mode
-            }
-          }
-        } catch {
-          // ignore
-        }
-      }
-      walletChecked = true
-      syncUi()
-      return walletSignedIn
     }
 
     try {
-      if (await loadTopupMeta()) return true
       const hubToken = getHubToken()
       if (!hubToken) {
+        // Never allow checkout against an orphan wallet cookie when the web
+        // session is not signed in (e.g. a new tab opened from Desktop or a
+        // leftover cookie from another account).
+        resetWalletState()
+        await loadAlipayStatus()
         walletChecked = true
         syncUi()
         return false
       }
+
       let refCode = ""
       try {
         const fromUrl = new URLSearchParams(window.location.search).get("ref")
@@ -438,22 +500,66 @@ if (root) {
       } catch {
         refCode = ""
       }
-      const ssoRes = await fetch("/portal/api/sso", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          Authorization: `Bearer ${hubToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(refCode ? { refCode } : {}),
-      })
+
+      const [ssoRes] = await Promise.all([
+        fetch("/portal/api/sso", {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Authorization: `Bearer ${hubToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(refCode ? { refCode } : {}),
+        }),
+        loadAlipayStatus(),
+      ])
+
       if (!ssoRes.ok) {
+        if (ssoRes.status === 401) clearWebSession()
+        resetWalletState()
         walletChecked = true
         syncUi()
         return false
       }
-      return await loadTopupMeta()
+
+      const ssoJson = (await ssoRes.json().catch(() => ({}))) as {
+        userName?: string
+        tier?: { level?: number; cumulativePaid?: number; mode?: string }
+      }
+      walletSignedIn = true
+      walletUserName = readStoredHandle() || ssoJson.userName || ""
+      if (ssoJson.tier) {
+        if (typeof ssoJson.tier.level === "number") currentTierLevel = ssoJson.tier.level
+        if (typeof ssoJson.tier.cumulativePaid === "number") currentCumulativePaid = ssoJson.tier.cumulativePaid
+        if (ssoJson.tier.mode === "formal" || ssoJson.tier.mode === "early_bird") tierMode = ssoJson.tier.mode
+      }
+
+      const [pRes, cRes, bRes] = await Promise.all([
+        fetch("/portal/api/topup/packages", { credentials: "include" }),
+        fetch("/portal/api/topup/channels", { credentials: "include" }),
+        fetch("/portal/api/bills", { credentials: "include", headers: authHeaders() }),
+      ])
+      if (pRes.ok) {
+        const pkgs = (await pRes.json()) as TopupPackageDto[]
+        livePackages = pkgs.filter((p) => p.enabled)
+      }
+      if (cRes.ok) {
+        const chs = (await cRes.json()) as PaymentChannelDto[]
+        liveChannels = chs.filter((c) => c.enabled)
+      }
+      if (bRes.ok) {
+        const bData = (await bRes.json()) as { tier?: { level?: number; cumulativePaid?: number; mode?: string } }
+        if (bData.tier) {
+          if (typeof bData.tier.level === "number") currentTierLevel = bData.tier.level
+          if (typeof bData.tier.cumulativePaid === "number") currentCumulativePaid = bData.tier.cumulativePaid
+          if (bData.tier.mode === "formal" || bData.tier.mode === "early_bird") tierMode = bData.tier.mode
+        }
+      }
+      walletChecked = true
+      syncUi()
+      return true
     } catch {
+      resetWalletState()
       walletChecked = true
       syncUi()
       return false
@@ -539,11 +645,7 @@ if (root) {
   }
 
   submitBtn?.addEventListener("click", async () => {
-    const rounded = Math.round(selectedAmount * 100) / 100
-    if (!Number.isFinite(selectedAmount) || rounded < 0.01) return
     hideNotice()
-    const methodText = selectedMethod === "wxpay" ? (zh ? "微信支付" : "WeChat Pay") : zh ? "支付宝" : "Alipay"
-
     if (!isCnHost) {
       showNotice(
         zh
@@ -553,17 +655,17 @@ if (root) {
       return
     }
 
-    if (!walletSignedIn) {
+    if (!walletChecked) {
       await ensureWalletReady()
     }
-    if (!walletSignedIn) {
-      showNotice(
-        zh
-          ? "请先登录你的 miao 账号（登录后将自动开通钱包并继续支付）。"
-          : "Please sign in to your miao account first (your wallet is created automatically).",
-      )
+    if (!walletSignedIn || !getHubToken()) {
+      window.location.assign(buildSignInUrl())
       return
     }
+
+    const rounded = Math.round(selectedAmount * 100) / 100
+    if (!Number.isFinite(selectedAmount) || rounded < 0.01) return
+    const methodText = selectedMethod === "wxpay" ? (zh ? "微信支付" : "WeChat Pay") : zh ? "支付宝" : "Alipay"
 
     // Official Alipay PC Web Pay (direct integration supporting any amount >= ¥0.01)
     if (selectedMethod === "alipay" && alipayDirectEnabled) {
@@ -635,7 +737,7 @@ if (root) {
       const orderRes = await fetch("/portal/api/topup/orders", {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(true),
         body: JSON.stringify({ packageId: pkg.id, channelId: channel.id }),
       })
       if (!orderRes.ok) {
@@ -670,12 +772,12 @@ if (root) {
       redeemBtn.textContent = zh ? "兑换中…" : "Redeeming…"
     }
     try {
-      if (isCnHost && !walletSignedIn) {
+      if (isCnHost && (!walletChecked || !walletSignedIn)) {
         await ensureWalletReady()
       }
-      if (isCnHost && !walletSignedIn) {
+      if (isCnHost && (!walletSignedIn || !getHubToken())) {
         showNotice(
-          zh ? "请先点击上方按钮使用 GitHub 登录后再兑换充值码。" : "Please sign in with GitHub first to redeem a voucher.",
+          zh ? "当前未登录账号，请先登录后再使用兑换码。" : "Please sign in first to redeem a voucher.",
           "error",
         )
         return
@@ -699,9 +801,9 @@ if (root) {
       showNotice(e instanceof Error ? e.message : zh ? "兑换失败，请稍后重试" : "Redeem failed, please retry", "error")
     } finally {
       if (redeemBtn) {
-        redeemBtn.disabled = false
         redeemBtn.textContent = prevText
       }
+      syncUi()
     }
   })
 

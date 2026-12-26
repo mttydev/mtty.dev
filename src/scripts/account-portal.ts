@@ -903,6 +903,7 @@ const authStage = document.querySelector<HTMLElement>("[data-account-auth]")
 if (authStage) {
   const zh = authStage.dataset.lang === "zh"
   const portalHref = authStage.dataset.portalHref ?? (zh ? "/zh/account/" : "/account/")
+  captureNextParam()
   bindAuthWidget(authStage, zh, portalHref, (token) => {
     setToken(token)
     window.location.assign(portalHref)
@@ -1637,24 +1638,24 @@ if (portalRoot) {
       let ssoTier: TierInfo | null = null
       let referralInfo: ReferralInfo | null = null
       const pendingRef = readStoredRefCode()
-      let ctxRes = await fetch("/portal/api/context", { credentials: "include" })
-      if (!ctxRes.ok && getToken()) {
-        const ssoRes = await fetch("/portal/api/sso", {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            Authorization: `Bearer ${getToken()}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(pendingRef ? { refCode: pendingRef } : {}),
-        })
-        if (ssoRes.ok) {
-          const ssoJson = (await ssoRes.json().catch(() => ({}))) as { tier?: TierInfo; referral?: ReferralInfo }
-          if (ssoJson.tier) ssoTier = ssoJson.tier
-          if (ssoJson.referral) referralInfo = ssoJson.referral
-          ctxRes = await fetch("/portal/api/context", { credentials: "include" })
-        }
-      }
+      const token = getToken()
+      if (!token) return
+      // Always sync the mtok wallet cookie with the active Hub bearer token so
+      // a stale cookie from a previous account can never hijack this session.
+      const ssoRes = await fetch("/portal/api/sso", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(pendingRef ? { refCode: pendingRef } : {}),
+      })
+      if (!ssoRes.ok) return
+      const ssoJson = (await ssoRes.json().catch(() => ({}))) as { tier?: TierInfo; referral?: ReferralInfo }
+      if (ssoJson.tier) ssoTier = ssoJson.tier
+      if (ssoJson.referral) referralInfo = ssoJson.referral
+      const ctxRes = await fetch("/portal/api/context", { credentials: "include" })
       if (!ctxRes.ok) return
       const ctx = (await ctxRes.json()) as { user?: { name?: string } }
       const [usageRes, quotaRes, keysRes, modelsRes, billsRes, refRes] = await Promise.all([
