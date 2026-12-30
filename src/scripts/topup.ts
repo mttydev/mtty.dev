@@ -393,14 +393,26 @@ if (root) {
   const PORTAL_STORAGE_KEY = "mtty.account.portal.v1"
   const getHubToken = (): string | null => {
     try {
-      return sessionStorage.getItem(HUB_TOKEN_KEY)
-    } catch {
+      const persistent = localStorage.getItem(HUB_TOKEN_KEY)
+      if (persistent) return persistent
+      const legacy = sessionStorage.getItem(HUB_TOKEN_KEY)
+      if (legacy) {
+        localStorage.setItem(HUB_TOKEN_KEY, legacy)
+        return legacy
+      }
       return null
+    } catch {
+      try {
+        return sessionStorage.getItem(HUB_TOKEN_KEY)
+      } catch {
+        return null
+      }
     }
   }
 
   const clearWebSession = () => {
     try {
+      localStorage.removeItem(HUB_TOKEN_KEY)
       sessionStorage.removeItem(HUB_TOKEN_KEY)
       const raw = localStorage.getItem(PORTAL_STORAGE_KEY)
       if (raw) {

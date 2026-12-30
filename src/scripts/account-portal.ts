@@ -292,19 +292,52 @@ function saveState(state: PortalState) {
 
 function getToken(): string | null {
   try {
-    return sessionStorage.getItem(TOKEN_KEY)
-  } catch {
+    const persistent = localStorage.getItem(TOKEN_KEY)
+    if (persistent) return persistent
+    const legacy = sessionStorage.getItem(TOKEN_KEY)
+    if (legacy) {
+      localStorage.setItem(TOKEN_KEY, legacy)
+      return legacy
+    }
     return null
+  } catch {
+    try {
+      return sessionStorage.getItem(TOKEN_KEY)
+    } catch {
+      return null
+    }
   }
 }
 
 function setToken(token: string | null) {
   try {
-    if (token) sessionStorage.setItem(TOKEN_KEY, token)
-    else sessionStorage.removeItem(TOKEN_KEY)
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token)
+      sessionStorage.setItem(TOKEN_KEY, token)
+    } else {
+      localStorage.removeItem(TOKEN_KEY)
+      sessionStorage.removeItem(TOKEN_KEY)
+    }
   } catch {
-    // Ignore storage errors.
+    try {
+      if (token) sessionStorage.setItem(TOKEN_KEY, token)
+      else sessionStorage.removeItem(TOKEN_KEY)
+    } catch {
+      // Ignore storage errors.
+    }
   }
+}
+
+function isHubAuthRejection(err: unknown): boolean {
+  const code = err instanceof Error ? err.message.trim().toLowerCase() : ""
+  return (
+    code === "http_401" ||
+    code === "http_403" ||
+    code === "unauthorized" ||
+    code === "invalid_session" ||
+    code === "session_expired" ||
+    code === "invalid_token"
+  )
 }
 
 async function hubFetch<T>(path: string, opts: RequestInit = {}): Promise<T> {
@@ -1849,11 +1882,13 @@ if (portalRoot) {
       if (nextUrl && nextUrl !== window.location.pathname) {
         window.location.assign(nextUrl)
       }
-    } catch {
-      setToken(null)
-      state.signedIn = false
-      state.live = false
-      saveState(state)
+    } catch (err) {
+      if (isHubAuthRejection(err)) {
+        setToken(null)
+        state.signedIn = false
+        state.live = false
+        saveState(state)
+      }
       renderAll()
     }
   }
