@@ -82,6 +82,7 @@ if (root) {
   const resultOrder = root.querySelector<HTMLElement>("[data-result-order]")
   const resultStatus = root.querySelector<HTMLElement>("[data-result-status]")
   const resultCountdown = root.querySelector<HTMLElement>("[data-result-countdown]")
+  const resultAccountLink = root.querySelector<HTMLAnchorElement>("[data-result-account]")
   const resultContinueBtn = root.querySelector<HTMLButtonElement>("[data-result-continue]")
   const presets = root.querySelectorAll<HTMLButtonElement>("[data-amount-preset]")
   const amountInput = root.querySelector<HTMLInputElement>("[data-amount-input]")
@@ -146,6 +147,53 @@ if (root) {
     return TIERS.find((t) => t.level === lv) ?? TIERS[0]
   }
 
+  const RETURN_APP_KEY = "miao.topup.return_app"
+  const HUB_TOKEN_KEY = "mtty.account.hub.token.v1"
+  const PORTAL_STORAGE_KEY = "mtty.account.portal.v1"
+
+  const isFromApp = (() => {
+    try {
+      const searchSource = new URLSearchParams(window.location.search).get("source")?.trim().toLowerCase()
+      if (searchSource === "ios" || searchSource === "app") {
+        sessionStorage.setItem(RETURN_APP_KEY, "1")
+        return true
+      }
+      return sessionStorage.getItem(RETURN_APP_KEY) === "1"
+    } catch {
+      return false
+    }
+  })()
+
+  // Consume optional one-way bearer handoff from the Miao iOS/mobile app via URL
+  // fragment (`#hub_token=...`), which is never sent to servers or Referer headers,
+  // then strip the fragment from browser history immediately.
+  if (isCnHost && window.location.hash.length > 1) {
+    try {
+      const hashParams = new URLSearchParams(window.location.hash.slice(1))
+      const handoffToken = hashParams.get("hub_token")?.trim() || ""
+      if (handoffToken && handoffToken.split(".").length === 3) {
+        const previousToken = localStorage.getItem(HUB_TOKEN_KEY)
+        localStorage.setItem(HUB_TOKEN_KEY, handoffToken)
+        sessionStorage.setItem(HUB_TOKEN_KEY, handoffToken)
+        if (previousToken && previousToken !== handoffToken) {
+          localStorage.removeItem(PORTAL_STORAGE_KEY)
+        }
+        window.dispatchEvent(new CustomEvent("mtty-account-change"))
+        hashParams.delete("hub_token")
+        const restHash = hashParams.toString()
+        const cleanUrl = `${window.location.pathname}${window.location.search}${restHash ? `#${restHash}` : ""}`
+        window.history.replaceState(null, "", cleanUrl)
+      }
+    } catch {
+      // ignore malformed hash or storage restrictions
+    }
+  }
+
+  if (isFromApp && resultAccountLink) {
+    resultAccountLink.href = "miao://wallet-refresh"
+    resultAccountLink.textContent = zh ? "返回 Miao 查看最新余额" : "Return to Miao"
+  }
+
   let toastTimer: number | undefined
   let redirectTimer: number | undefined
   const clearAutoRedirect = () => {
@@ -158,11 +206,18 @@ if (root) {
   const startAutoRedirect = (seconds: number) => {
     clearAutoRedirect()
     let left = seconds
+    const targetHref = isFromApp ? "miao://wallet-refresh" : accountHref
     const render = () => {
       if (!resultCountdown) return
-      resultCountdown.textContent = zh
-        ? `${left} 秒后自动返回账户页面…`
-        : `Returning to your account in ${left}s…`
+      if (isFromApp) {
+        resultCountdown.textContent = zh
+          ? `${left} 秒后自动返回 Miao…`
+          : `Returning to Miao in ${left}s…`
+      } else {
+        resultCountdown.textContent = zh
+          ? `${left} 秒后自动返回账户页面…`
+          : `Returning to your account in ${left}s…`
+      }
       resultCountdown.hidden = false
     }
     render()
@@ -170,7 +225,7 @@ if (root) {
       left -= 1
       if (left <= 0) {
         clearAutoRedirect()
-        window.location.assign(accountHref)
+        window.location.assign(targetHref)
         return
       }
       render()
@@ -389,8 +444,6 @@ if (root) {
     })
   }
 
-  const HUB_TOKEN_KEY = "mtty.account.hub.token.v1"
-  const PORTAL_STORAGE_KEY = "mtty.account.portal.v1"
   const getHubToken = (): string | null => {
     try {
       const persistent = localStorage.getItem(HUB_TOKEN_KEY)
