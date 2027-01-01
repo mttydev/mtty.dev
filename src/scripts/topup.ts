@@ -1,7 +1,9 @@
-// Client controller for the ChatGPT-style Credit Top-Up page (/account/topup).
-// Supports preset amounts + custom amount input, WeChat Pay / Alipay selection,
-// live DeepSeek token estimate, real mtok /portal/api/topup/* checkout submission,
-// and inline voucher code redemption fallback.
+// Client controller for the Miao Cloud Membership & Permanent Credit Top-Up page (/account/topup).
+// Supports:
+//   1. Miao Cloud one-time membership plans (Monthly ¥19 / Quarterly ¥49 / Annual ¥179)
+//   2. Permanent credit top-up (¥0.01+, Cloud 6.0折 / Free 8.5折)
+//   3. Mobile app fragment token handoff (#hub_token=...) & miao://wallet-refresh return
+//   4. Alipay checkout confirmation & voucher redemption
 export {}
 
 interface TopupPackageDto {
@@ -28,6 +30,28 @@ interface TopupPayDto {
   action: string
   method: string
   params: Record<string, string>
+}
+
+interface MembershipInfo {
+  plan: "admin" | "cloud" | "cloud_trial" | "free"
+  nameZh: string
+  nameEn: string
+  isAdmin: boolean
+  isCloudActive: boolean
+  expiresAtMs: number | null
+  daysRemaining: number | null
+  hostsLimit: number | null
+  cloudSyncEnabled: boolean
+  topupDiscount: number
+  monthlyPoolCny: number
+  monthlyPoolUsedCny: number
+  monthlyPoolRemainingCny: number
+}
+
+const PLANS: Record<string, { id: string; nameZh: string; nameEn: string; price: number; days: number }> = {
+  cloud_month: { id: "cloud_month", nameZh: "Miao Cloud 月卡（30 天）", nameEn: "Miao Cloud Monthly (30d)", price: 19, days: 30 },
+  cloud_quarter: { id: "cloud_quarter", nameZh: "Miao Cloud 季卡（90 天）", nameEn: "Miao Cloud Quarterly (90d)", price: 49, days: 90 },
+  cloud_year: { id: "cloud_year", nameZh: "Miao Cloud 年卡（365 天）", nameEn: "Miao Cloud Annual (365d)", price: 179, days: 365 },
 }
 
 const isCnHost = /(^|\.)miao\.biz$/i.test(window.location.hostname)
@@ -67,6 +91,7 @@ if (root) {
   const accountHref = root.dataset.accountHref || (zh ? "/zh/account/" : "/account/")
   const signInHref = root.dataset.signinHref || (zh ? "/zh/account/sign-in" : "/account/sign-in")
   const sym = "¥"
+
   const checkoutCard = root.querySelector<HTMLElement>("[data-topup-card]")
   const resultCard = root.querySelector<HTMLElement>("[data-topup-result]")
   const resultIcon = root.querySelector<HTMLElement>("[data-result-icon]")
@@ -84,11 +109,18 @@ if (root) {
   const resultCountdown = root.querySelector<HTMLElement>("[data-result-countdown]")
   const resultAccountLink = root.querySelector<HTMLAnchorElement>("[data-result-account]")
   const resultContinueBtn = root.querySelector<HTMLButtonElement>("[data-result-continue]")
+
+  const modeTabs = root.querySelectorAll<HTMLButtonElement>("[data-buy-mode]")
+  const membershipPanel = root.querySelector<HTMLElement>("[data-membership-panel]")
+  const topupPanel = root.querySelector<HTMLElement>("[data-topup-panel]")
+  const planCards = root.querySelectorAll<HTMLButtonElement>("[data-plan-id]")
+
   const presets = root.querySelectorAll<HTMLButtonElement>("[data-amount-preset]")
   const amountInput = root.querySelector<HTMLInputElement>("[data-amount-input]")
   const methodBtns = root.querySelectorAll<HTMLButtonElement>("[data-pay-method]")
   const estimateEl = root.querySelector<HTMLElement>("[data-token-estimate]")
   const tierHintEl = root.querySelector<HTMLElement>("[data-topup-tier-hint]")
+  const rateBadgeEl = root.querySelector<HTMLElement>("[data-topup-rate-badge]")
   const mobileAlipayTip = root.querySelector<HTMLElement>("[data-mobile-alipay-tip]")
   const wechatPayTip = root.querySelector<HTMLElement>("[data-wechat-pay-tip]")
   const signinBar = root.querySelector<HTMLElement>("[data-topup-signin-bar]")
@@ -97,7 +129,11 @@ if (root) {
   const switchAccountBtn = root.querySelector<HTMLButtonElement>("[data-topup-switch-account]")
   const summaryAccountRow = root.querySelector<HTMLElement>("[data-summary-account-row]")
   const summaryAccountName = root.querySelector<HTMLElement>("[data-summary-account-name]")
+  const summaryPlanRow = root.querySelector<HTMLElement>("[data-summary-plan-row]")
+  const summaryPlanName = root.querySelector<HTMLElement>("[data-summary-plan-name]")
+  const summaryItemLabel = root.querySelector<HTMLElement>("[data-summary-item-label]")
   const summaryEl = root.querySelector<HTMLElement>("[data-summary-amount]")
+  const summaryNotesEl = root.querySelector<HTMLElement>("[data-summary-notes]")
   const submitBtn = root.querySelector<HTMLButtonElement>("[data-pay-submit]")
   const noticeEl = root.querySelector<HTMLElement>("[data-pay-notice]")
   const redeemForm = root.querySelector<HTMLFormElement>("[data-topup-redeem]")
@@ -109,42 +145,28 @@ if (root) {
     link.href = CONSOLE_URL
   }
 
-  let selectedAmount = 19
+  const initialTab = new URLSearchParams(window.location.search).get("mode")?.toLowerCase()
+    || new URLSearchParams(window.location.search).get("tab")?.toLowerCase()
+  let buyMode: "membership" | "topup" = initialTab === "topup" ? "topup" : "membership"
+  let selectedPlanId: keyof typeof PLANS = "cloud_month"
+  let selectedAmount = 20
   let selectedMethod: "wxpay" | "alipay" = "alipay"
   let livePackages: TopupPackageDto[] = []
   let liveChannels: PaymentChannelDto[] = []
   let walletSignedIn = false
   let walletUserName = ""
+  let membership: MembershipInfo | null = null
   let alipayDirectEnabled = false
   let alipayWapEnabled = false
-  let tierMode: "early_bird" | "formal" = "early_bird"
-  let currentTierLevel = 1
-  let currentCumulativePaid = 0
+
   const isMobileUa = /iphone|ipad|android|mobile|micromessenger|qq\//i.test(navigator.userAgent)
   const isWechatUa = /micromessenger/i.test(navigator.userAgent)
   let walletChecked = !isCnHost
-  if (wechatPayTip) {
-    wechatPayTip.hidden = !isWechatUa
-  }
+  if (wechatPayTip) wechatPayTip.hidden = !isWechatUa
+
   const buildSignInUrl = () => {
     const nextPath = `${window.location.pathname}${window.location.search}${window.location.hash}`
     return `${signInHref}?next=${encodeURIComponent(nextPath)}`
-  }
-
-  const TIERS = [
-    { level: 1, nameZh: "Tier 1 · 起步", nameEn: "Tier 1 · Starter", discount: 7.5, early: 0, formal: 0 },
-    { level: 2, nameZh: "Tier 2 · 进阶", nameEn: "Tier 2 · Plus", discount: 6.5, early: 19, formal: 30 },
-    { level: 3, nameZh: "Tier 3 · 高频", nameEn: "Tier 3 · Active", discount: 5.8, early: 49, formal: 100 },
-    { level: 4, nameZh: "Tier 4 · 最高档", nameEn: "Tier 4 · Top", discount: 5.0, early: 99, formal: 300 },
-  ]
-  const thresholdOf = (t: (typeof TIERS)[number]) => (tierMode === "early_bird" ? t.early : t.formal)
-  const projectedTier = (addAmount: number) => {
-    const projectedPaid = currentCumulativePaid + Math.max(0, addAmount)
-    let lv = currentTierLevel
-    for (const t of TIERS) {
-      if (projectedPaid + 1e-6 >= thresholdOf(t) && t.level > lv) lv = t.level
-    }
-    return TIERS.find((t) => t.level === lv) ?? TIERS[0]
   }
 
   const RETURN_APP_KEY = "miao.topup.return_app"
@@ -164,9 +186,7 @@ if (root) {
     }
   })()
 
-  // Consume optional one-way bearer handoff from the Miao iOS/mobile app via URL
-  // fragment (`#hub_token=...`), which is never sent to servers or Referer headers,
-  // then strip the fragment from browser history immediately.
+  // Consume one-way bearer handoff from the Miao mobile app via URL fragment (#hub_token=...)
   if (isCnHost && window.location.hash.length > 1) {
     try {
       const hashParams = new URLSearchParams(window.location.hash.slice(1))
@@ -185,13 +205,13 @@ if (root) {
         window.history.replaceState(null, "", cleanUrl)
       }
     } catch {
-      // ignore malformed hash or storage restrictions
+      // ignore storage restrictions
     }
   }
 
   if (isFromApp && resultAccountLink) {
     resultAccountLink.href = "miao://wallet-refresh"
-    resultAccountLink.textContent = zh ? "返回 Miao 查看最新余额" : "Return to Miao"
+    resultAccountLink.textContent = zh ? "返回 Miao 查看最新状态" : "Return to Miao"
   }
 
   let toastTimer: number | undefined
@@ -209,15 +229,13 @@ if (root) {
     const targetHref = isFromApp ? "miao://wallet-refresh" : accountHref
     const render = () => {
       if (!resultCountdown) return
-      if (isFromApp) {
-        resultCountdown.textContent = zh
+      resultCountdown.textContent = isFromApp
+        ? zh
           ? `${left} 秒后自动返回 Miao…`
           : `Returning to Miao in ${left}s…`
-      } else {
-        resultCountdown.textContent = zh
+        : zh
           ? `${left} 秒后自动返回账户页面…`
           : `Returning to your account in ${left}s…`
-      }
       resultCountdown.hidden = false
     }
     render()
@@ -257,7 +275,7 @@ if (root) {
     if (resultDesc) resultDesc.textContent = opts.desc
     if (resultAmount) {
       if (opts.amount) {
-        resultAmount.textContent = `+${opts.amount}`
+        resultAmount.textContent = opts.amount
         resultAmount.hidden = false
       } else {
         resultAmount.hidden = true
@@ -320,9 +338,37 @@ if (root) {
     return `${Math.round(millions * 1000)}K`
   }
 
+  const formatPlanLabel = (m: MembershipInfo | null): string => {
+    if (!m) return zh ? "免费版" : "Miao Free"
+    if (m.isAdmin) return zh ? "管理员 · 不受限制" : "Admin · Unlimited"
+    if (m.plan === "cloud") {
+      const rem = m.daysRemaining !== null ? (zh ? `（剩 ${m.daysRemaining} 天）` : ` (${m.daysRemaining}d left)`) : ""
+      return (zh ? "Miao Cloud 会员" : "Miao Cloud") + rem
+    }
+    if (m.plan === "cloud_trial") {
+      const rem = m.daysRemaining !== null ? (zh ? `（剩 ${m.daysRemaining} 天）` : ` (${m.daysRemaining}d left)`) : ""
+      return (zh ? "14 天云服务试用" : "14-Day Trial") + rem
+    }
+    return zh ? "免费版 · 8.5 折" : "Miao Free · 15% off"
+  }
+
   const syncUi = () => {
+    for (const tab of modeTabs) {
+      const active = tab.dataset.buyMode === buyMode
+      tab.classList.toggle("is-active", active)
+      tab.setAttribute("aria-selected", String(active))
+    }
+    if (membershipPanel) membershipPanel.hidden = buyMode !== "membership"
+    if (topupPanel) topupPanel.hidden = buyMode !== "topup"
+
+    for (const card of planCards) {
+      const active = card.dataset.planId === selectedPlanId
+      card.classList.toggle("is-active", active)
+      card.setAttribute("aria-checked", String(active))
+    }
+
     const rounded = Math.round(selectedAmount * 100) / 100
-    const valid = Number.isFinite(selectedAmount) && rounded >= 0.01
+    const topupValid = Number.isFinite(selectedAmount) && rounded >= 0.01
     for (const btn of presets) {
       const val = Number(btn.dataset.amountPreset)
       btn.classList.toggle("is-active", val === rounded)
@@ -333,29 +379,70 @@ if (root) {
       btn.classList.toggle("is-active", active)
       btn.setAttribute("aria-checked", String(active))
     }
-    const formatted = `${sym}${formatAmount(rounded)}`
+
+    const activePlan = PLANS[selectedPlanId] ?? PLANS.cloud_month
+    const dueAmount = buyMode === "membership" ? activePlan.price : rounded
+    const valid = buyMode === "membership" ? true : topupValid
+    const formatted = `${sym}${formatAmount(dueAmount)}`
+
+    if (summaryItemLabel) {
+      summaryItemLabel.textContent =
+        buyMode === "membership"
+          ? zh
+            ? activePlan.nameZh
+            : activePlan.nameEn
+          : zh
+            ? "永久算力加油包"
+            : "Permanent Credit Top-up"
+    }
     if (summaryEl) summaryEl.textContent = formatted
+
+    if (summaryNotesEl) {
+      if (buyMode === "membership") {
+        summaryNotesEl.innerHTML = zh
+          ? `<li>单次买断时长，绝不自动续费，到期静默回退免费版</li>
+             <li>开通即享每月 ¥20 官网标准价算力池（闲时最高当 ¥40）+ 加油包 6.0 折</li>
+             <li>全端（macOS / Windows / iOS / Android）自动同步，零 Apple 抽成</li>`
+          : `<li>One-time purchase, never auto-renews, gracefully returns to Free</li>
+             <li>Includes ¥20/mo list-price compute pool (up to ¥40 off-peak) + 40% off top-ups</li>
+             <li>Synced across macOS / Windows / iOS / Android with zero app-store markup</li>`
+      } else {
+        summaryNotesEl.innerHTML = zh
+          ? `<li>按实际 token 用量扣费，余额永不过期，会员到期后照常使用</li>
+             <li>先扣当月赠送算力池（按 10 折计量），用完再扣永久加油包</li>
+             <li>Miao Cloud 会员直享 6.0 折，非会员按官网 8.5 折计费</li>`
+          : `<li>Pay per token, balance never expires even after membership ends</li>
+             <li>Monthly compute pool is consumed first, followed by permanent balance</li>
+             <li>40% off for Miao Cloud members, 15% off on Free tier</li>`
+      }
+    }
+
     const canTransact = isCnHost && walletChecked && walletSignedIn
     if (accountBar) accountBar.hidden = !canTransact
     if (accountNameEl) accountNameEl.textContent = walletUserName || (zh ? "已登录账号" : "Signed-in account")
     if (summaryAccountRow) summaryAccountRow.hidden = !canTransact
     if (summaryAccountName) summaryAccountName.textContent = walletUserName || (zh ? "已登录账号" : "Signed-in account")
+    if (summaryPlanRow) summaryPlanRow.hidden = !canTransact
+    if (summaryPlanName) summaryPlanName.textContent = formatPlanLabel(membership)
+
     if (redeemInput) {
       redeemInput.disabled = !canTransact
       redeemInput.placeholder = canTransact
         ? redeemInput.dataset.placeholderSignedIn || (zh ? "有兑换码？粘贴到这里兑换" : "Have a voucher code?")
         : redeemInput.dataset.placeholderSignedOut || (zh ? "请先登录后使用兑换码" : "Sign in to redeem a voucher")
     }
-    if (redeemSubmitBtn) {
-      redeemSubmitBtn.disabled = !canTransact
-    }
+    if (redeemSubmitBtn) redeemSubmitBtn.disabled = !canTransact
+
     if (submitBtn) {
       if (isCnHost && !walletChecked) {
         submitBtn.disabled = true
         submitBtn.textContent = zh ? "正在校验登录状态…" : "Checking account…"
       } else if (isCnHost && !walletSignedIn) {
         submitBtn.disabled = false
-        submitBtn.textContent = zh ? "前往登录并继续充值 →" : "Sign in to continue →"
+        submitBtn.textContent = zh ? "前往登录并继续支付 →" : "Sign in to continue →"
+      } else if (buyMode === "membership" && membership?.isAdmin) {
+        submitBtn.disabled = true
+        submitBtn.textContent = zh ? "管理员账号已享无限权限，无需购买" : "Admin account already has unlimited access"
       } else {
         submitBtn.disabled = !valid
         const methodLabel =
@@ -369,60 +456,75 @@ if (root) {
         submitBtn.textContent = valid ? `${methodLabel} ${formatted}` : zh ? "请输入有效金额（最低 ¥0.01）" : "Minimum amount ¥0.01"
       }
     }
-    const effTier = projectedTier(valid ? rounded : 0)
-    if (tierHintEl) {
-      if (!valid) {
-        tierHintEl.textContent = zh
-          ? "内测早鸟：累计额度达 ¥19 / ¥49 / ¥99 自动升档，DeepSeek-V4 / V4.1 享 6.5 / 5.8 / 5.0 折（含赠送与兑换码额度）。"
-          : "Early Bird: ¥19 / ¥49 / ¥99 total credit unlocks 35% / 42% / 50% off DeepSeek-V4 / V4.1."
+
+    const activeDiscount = membership?.isCloudActive ? 6.0 : 8.5
+    if (rateBadgeEl) {
+      if (membership?.isAdmin) {
+        rateBadgeEl.textContent = zh ? "管理员 · 不受限制" : "Admin · Unlimited"
+      } else if (membership?.isCloudActive) {
+        rateBadgeEl.textContent = zh ? "当前会员专享：6.0 折" : "Cloud Member: 40% off"
       } else {
-        const nextT = TIERS.find((t) => t.level === effTier.level + 1)
-        const afterPaid = currentCumulativePaid + rounded
-        if (effTier.level > currentTierLevel) {
-          const formalNote =
-            tierMode === "early_bird" && effTier.formal > effTier.early
-              ? zh
-                ? `（早鸟特惠，原门槛 ¥${effTier.formal}）`
-                : ` (Early Bird; formal ¥${effTier.formal})`
-              : ""
-          tierHintEl.textContent = zh
-            ? `本次充值后将自动升至 ${effTier.nameZh}：DeepSeek-V4 / V4.1 享 ${effTier.discount} 折${formalNote}，已达档位不降级。`
-            : `This top-up unlocks ${effTier.nameEn}: ${Math.round((10 - effTier.discount) * 10)}% off DeepSeek-V4 / V4.1${formalNote}.`
-        } else if (nextT) {
-          const need = Math.max(0, thresholdOf(nextT) - afterPaid)
-          tierHintEl.textContent = zh
-            ? `充值后为 ${effTier.nameZh}（DeepSeek-V4/V4.1 ${effTier.discount} 折）；累计额度再增 ¥${need.toFixed(2)} 即升至 ${nextT.nameZh}（${nextT.discount} 折）。`
-            : `After top-up: ${effTier.nameEn}; ¥${need.toFixed(2)} more unlocks ${nextT.nameEn}.`
-        } else {
-          tierHintEl.textContent = zh
-            ? "已达最高档 Tier 4：DeepSeek-V4 / V4.1 系列享 5.0 折，后续恢复正式门槛后已达档位保留。"
-            : "Max tier Tier 4 unlocked: 50% off DeepSeek-V4 / V4.1 series."
-        }
+        rateBadgeEl.textContent = zh ? "当前免费版：8.5 折（会员 6.0 折）" : "Free: 15% off (Cloud: 40% off)"
       }
     }
+    if (tierHintEl) {
+      if (membership?.isAdmin) {
+        tierHintEl.textContent = zh
+          ? "当前为管理员账号，所有云服务与模型调用均不受限制。"
+          : "Admin account: all cloud services and model usage are unrestricted."
+      } else if (membership?.isCloudActive) {
+        tierHintEl.textContent = zh
+          ? "你已享受 Miao Cloud 6.0 折加油包底价！消耗时先扣每月赠送的 ¥20 标准价算力池，用完再扣永久余额。"
+          : "Miao Cloud active: permanent top-ups are billed at 40% off list price after your ¥20/mo compute pool."
+      } else {
+        tierHintEl.textContent = zh
+          ? "当前免费版加油包按官网 8.5 折计费；切换上方开通 Miao Cloud（¥19/月）立享 6.0 折并每月白得 ¥20 标准价算力池。"
+          : "Free tier top-ups are 15% off list price. Upgrade to Miao Cloud (¥19/mo) for 40% off + ¥20/mo compute pool."
+      }
+    }
+    if (estimateEl) {
+      if (!topupValid) {
+        estimateEl.textContent = zh ? "单笔充值金额最低 ¥0.01，最高不设限" : "Minimum ¥0.01, no upper limit"
+      } else {
+        const discRatio = activeDiscount / 10
+        const inputStr = formatTokens(rounded / (2 * discRatio))
+        const outputStr = formatTokens(rounded / (8 * discRatio))
+        estimateEl.textContent = zh
+          ? `按当前 ${activeDiscount} 折估算：约可调用 DeepSeek-V4.1-Flash 高峰 ${inputStr} 输入 或 ${outputStr} 输出 tokens（闲时翻倍）`
+          : `At ${Math.round((10 - activeDiscount) * 10)}% off: ≈ ${inputStr} input or ${outputStr} output tokens on DeepSeek-V4.1-Flash peak (2× off-peak)`
+      }
+    }
+
     if (mobileAlipayTip) {
       mobileAlipayTip.hidden = !(isMobileUa && !isWechatUa && selectedMethod === "alipay" && !alipayWapEnabled)
     }
     if (signinBar) {
       signinBar.hidden = !(isCnHost && walletChecked && !walletSignedIn)
     }
-    if (estimateEl) {
-      if (!valid) {
-        estimateEl.textContent = zh ? "单笔充值金额最低 ¥0.01，最高不设限" : "Minimum ¥0.01, no upper limit"
-      } else {
-        const discRatio = effTier.discount / 10
-        const inputStr = formatTokens(rounded / (2 * discRatio))
-        const outputStr = formatTokens(rounded / (8 * discRatio))
-        estimateEl.textContent = zh
-          ? `按 ${effTier.discount} 折估算：约可调用 DeepSeek-V4.1-Flash (1214) 高峰 ${inputStr} 输入 或 ${outputStr} 输出 tokens（闲时翻倍）`
-          : `At ${Math.round((10 - effTier.discount) * 10)}% off: ≈ ${inputStr} input or ${outputStr} output tokens on DeepSeek-V4.1-Flash peak (2× off-peak)`
+  }
+
+  for (const tab of modeTabs) {
+    tab.addEventListener("click", () => {
+      buyMode = tab.dataset.buyMode === "topup" ? "topup" : "membership"
+      hideNotice()
+      syncUi()
+    })
+  }
+
+  for (const card of planCards) {
+    card.addEventListener("click", () => {
+      const pid = card.dataset.planId || "cloud_month"
+      if (pid in PLANS) {
+        selectedPlanId = pid as keyof typeof PLANS
       }
-    }
+      hideNotice()
+      syncUi()
+    })
   }
 
   for (const btn of presets) {
     btn.addEventListener("click", () => {
-      selectedAmount = Number(btn.dataset.amountPreset) || 50
+      selectedAmount = Number(btn.dataset.amountPreset) || 20
       if (amountInput) amountInput.value = String(selectedAmount)
       hideNotice()
       syncUi()
@@ -475,7 +577,7 @@ if (root) {
         localStorage.setItem(PORTAL_STORAGE_KEY, JSON.stringify(parsed))
       }
     } catch {
-      // ignore storage errors
+      // ignore
     }
     window.dispatchEvent(new CustomEvent("mtty-account-change"))
   }
@@ -494,10 +596,9 @@ if (root) {
   const resetWalletState = () => {
     walletSignedIn = false
     walletUserName = ""
+    membership = null
     livePackages = []
     liveChannels = []
-    currentTierLevel = 1
-    currentCumulativePaid = 0
   }
 
   const authHeaders = (json = false): Record<string, string> => {
@@ -515,7 +616,7 @@ if (root) {
       try {
         await fetch("/portal/api/logout", { method: "POST", credentials: "include" })
       } catch {
-        // ignore logout network errors before redirect
+        // ignore
       }
     }
     window.location.assign(buildSignInUrl())
@@ -532,12 +633,9 @@ if (root) {
       try {
         const aRes = await fetch("/portal/api/alipay/status", { credentials: "include" })
         if (!aRes.ok) return
-        const status = (await aRes.json()) as { enabled?: boolean; wapEnabled?: boolean; tierMode?: string }
+        const status = (await aRes.json()) as { enabled?: boolean; wapEnabled?: boolean }
         alipayDirectEnabled = Boolean(status.enabled)
         alipayWapEnabled = Boolean(status.wapEnabled)
-        if (status.tierMode === "formal" || status.tierMode === "early_bird") {
-          tierMode = status.tierMode
-        }
       } catch {
         // ignore
       }
@@ -546,9 +644,6 @@ if (root) {
     try {
       const hubToken = getHubToken()
       if (!hubToken) {
-        // Never allow checkout against an orphan wallet cookie when the web
-        // session is not signed in (e.g. a new tab opened from Desktop or a
-        // leftover cookie from another account).
         resetWalletState()
         await loadAlipayStatus()
         walletChecked = true
@@ -589,20 +684,15 @@ if (root) {
 
       const ssoJson = (await ssoRes.json().catch(() => ({}))) as {
         userName?: string
-        tier?: { level?: number; cumulativePaid?: number; mode?: string }
+        membership?: MembershipInfo
       }
       walletSignedIn = true
       walletUserName = readStoredHandle() || ssoJson.userName || ""
-      if (ssoJson.tier) {
-        if (typeof ssoJson.tier.level === "number") currentTierLevel = ssoJson.tier.level
-        if (typeof ssoJson.tier.cumulativePaid === "number") currentCumulativePaid = ssoJson.tier.cumulativePaid
-        if (ssoJson.tier.mode === "formal" || ssoJson.tier.mode === "early_bird") tierMode = ssoJson.tier.mode
-      }
+      if (ssoJson.membership) membership = ssoJson.membership
 
-      const [pRes, cRes, bRes] = await Promise.all([
+      const [pRes, cRes] = await Promise.all([
         fetch("/portal/api/topup/packages", { credentials: "include" }),
         fetch("/portal/api/topup/channels", { credentials: "include" }),
-        fetch("/portal/api/bills", { credentials: "include", headers: authHeaders() }),
       ])
       if (pRes.ok) {
         const pkgs = (await pRes.json()) as TopupPackageDto[]
@@ -611,14 +701,6 @@ if (root) {
       if (cRes.ok) {
         const chs = (await cRes.json()) as PaymentChannelDto[]
         liveChannels = chs.filter((c) => c.enabled)
-      }
-      if (bRes.ok) {
-        const bData = (await bRes.json()) as { tier?: { level?: number; cumulativePaid?: number; mode?: string } }
-        if (bData.tier) {
-          if (typeof bData.tier.level === "number") currentTierLevel = bData.tier.level
-          if (typeof bData.tier.cumulativePaid === "number") currentCumulativePaid = bData.tier.cumulativePaid
-          if (bData.tier.mode === "formal" || bData.tier.mode === "early_bird") tierMode = bData.tier.mode
-        }
       }
       walletChecked = true
       syncUi()
@@ -637,15 +719,20 @@ if (root) {
     const orderId = params.get("out_trade_no")?.trim()
     if (params.get("alipay_return") !== "1" || !orderId) return
 
-    // Remove query parameters from URL without reloading
     const cleanUrl = `${window.location.pathname}${window.location.hash}`
     window.history.replaceState(null, "", cleanUrl)
 
-    // Immediately switch to the dedicated confirmation / success screen
+    const isSub = orderId.startsWith("sub_")
     showResultView({
       state: "loading",
       title: zh ? "正在确认付款结果…" : "Confirming Alipay payment…",
-      desc: zh ? "正在与支付宝核验入账状态，请稍候片刻。" : "Verifying your payment and updating your wallet balance.",
+      desc: isSub
+        ? zh
+          ? "正在核验支付并为你开通 Miao Cloud 权益与当月算力池…"
+          : "Verifying payment and activating Miao Cloud benefits…"
+        : zh
+          ? "正在与支付宝核验入账状态，请稍候片刻。"
+          : "Verifying your payment and updating your wallet balance.",
       method: zh ? "支付宝" : "Alipay",
       orderId,
       statusText: zh ? "核验中" : "Verifying",
@@ -661,21 +748,45 @@ if (root) {
           body: JSON.stringify({ orderId }),
         })
         if (res.ok) {
-          const data = (await res.json()) as { status?: string; amount?: string }
+          const data = (await res.json()) as {
+            status?: string
+            amount?: string
+            kind?: string
+            planName?: string
+            days?: number
+            membership?: MembershipInfo
+          }
+          if (data.membership) membership = data.membership
           if (data.status === "paid") {
             const amt = data.amount ? `¥${data.amount}` : ""
-            showResultView({
-              state: "success",
-              title: zh ? "充值成功" : "Top-up successful",
-              amount: amt || undefined,
-              desc: zh
-                ? "款项已实时入账到你的 miao 算力钱包，现在可以直接使用全部模型。"
-                : "Your miao wallet has been credited and is ready to use immediately.",
-              method: zh ? "支付宝" : "Alipay",
-              orderId,
-              statusText: zh ? "已实时入账 · 余额永久有效" : "Credited · Never expires",
-              autoRedirectSeconds: 3,
-            })
+            if (data.kind === "membership" || isSub) {
+              const pName = data.planName || (zh ? "Miao Cloud 云服务会员" : "Miao Cloud")
+              showResultView({
+                state: "success",
+                title: zh ? `${pName} 开通成功` : `${pName} Activated`,
+                amount: data.days ? `+${data.days}${zh ? " 天" : " days"}` : amt || undefined,
+                desc: zh
+                  ? "多机高速远程、跨端云同步、当月 ¥20 标准价算力池及永久包 6.0 折已全部即时生效。"
+                  : "Multi-host relay, encrypted sync, ¥20/mo compute pool, and 40% off top-ups are now active.",
+                method: zh ? "支付宝" : "Alipay",
+                orderId,
+                statusText: zh ? "已即时生效 · 不自动续费" : "Active · No auto-renew",
+                autoRedirectSeconds: 3,
+              })
+            } else {
+              showResultView({
+                state: "success",
+                title: zh ? "算力加油包充值成功" : "Top-up successful",
+                amount: amt ? `+${amt}` : undefined,
+                desc: zh
+                  ? "款项已实时入账到你的 miao 永久算力钱包，余额永不过期。"
+                  : "Your miao permanent wallet has been credited and never expires.",
+                method: zh ? "支付宝" : "Alipay",
+                orderId,
+                statusText: zh ? "已实时入账 · 余额永久有效" : "Credited · Never expires",
+                autoRedirectSeconds: 3,
+              })
+            }
             return
           }
         }
@@ -689,8 +800,8 @@ if (root) {
       state: "info",
       title: zh ? "支付结果同步中" : "Syncing payment status",
       desc: zh
-        ? "如已完成支付宝扣款，余额通常会在数秒内自动入账。即将前往账户页面查看最新余额。"
-        : "If your Alipay payment completed, your credit will appear within seconds.",
+        ? "如已完成支付宝扣款，权益与余额通常会在数秒内自动到账。"
+        : "If your Alipay payment completed, your credit/plan will appear within seconds.",
       method: zh ? "支付宝" : "Alipay",
       orderId,
       statusText: zh ? "异步入账确认中" : "Confirming asynchronously",
@@ -698,8 +809,6 @@ if (root) {
     })
   }
 
-  // Immediately inspect Alipay return parameters so the confirmation card shows
-  // without flashing the checkout form first, then hydrate wallet metadata.
   if (isCnHost) {
     const params = new URLSearchParams(window.location.search)
     if (params.get("alipay_return") === "1" && params.get("out_trade_no")?.trim()) {
@@ -714,26 +823,33 @@ if (root) {
     if (!isCnHost) {
       showNotice(
         zh
-          ? `人民币在线充值请在国内版 miao.biz 使用，或前往 ${CONSOLE_URL} 完成支付。`
-          : `CNY top-up is served on miao.biz, or visit ${CONSOLE_URL}.`,
+          ? `人民币在线支付请在国内版 miao.biz 使用，或前往 ${CONSOLE_URL} 完成支付。`
+          : `CNY checkout is served on miao.biz, or visit ${CONSOLE_URL}.`,
       )
       return
     }
 
-    if (!walletChecked) {
-      await ensureWalletReady()
-    }
+    if (!walletChecked) await ensureWalletReady()
     if (!walletSignedIn || !getHubToken()) {
       window.location.assign(buildSignInUrl())
       return
     }
 
-    const rounded = Math.round(selectedAmount * 100) / 100
-    if (!Number.isFinite(selectedAmount) || rounded < 0.01) return
-    const methodText = selectedMethod === "wxpay" ? (zh ? "微信支付" : "WeChat Pay") : zh ? "支付宝" : "Alipay"
+    if (selectedMethod === "wxpay") {
+      showNotice(
+        zh
+          ? "微信支付商户正在接入中，当前请先选择「支付宝」完成实时支付，或使用下方兑换码入账。"
+          : "WeChat Pay is being connected. Please select Alipay for instant checkout, or redeem a voucher below.",
+      )
+      return
+    }
 
-    // Official Alipay PC Web Pay (direct integration supporting any amount >= ¥0.01)
-    if (selectedMethod === "alipay" && alipayDirectEnabled) {
+    if (buyMode === "membership") {
+      if (!alipayDirectEnabled) {
+        showNotice(zh ? "当前支付宝通道未就绪，请稍后重试。" : "Alipay channel is unavailable right now.", "error")
+        return
+      }
+      const plan = PLANS[selectedPlanId] ?? PLANS.cloud_month
       const originalText = submitBtn.textContent ?? ""
       submitBtn.disabled = true
       submitBtn.textContent = zh ? "正在跳转支付宝收银台…" : "Redirecting to Alipay…"
@@ -742,16 +858,14 @@ if (root) {
           method: "POST",
           credentials: "include",
           headers: authHeaders(true),
-          body: JSON.stringify({ amount: rounded.toFixed(2), lang: zh ? "zh" : "en" }),
+          body: JSON.stringify({ kind: "membership", planId: plan.id, lang: zh ? "zh" : "en" }),
         })
         if (!createRes.ok) {
           const err = (await createRes.json().catch(() => ({}))) as { error?: string; detail?: string }
-          throw new Error(err.detail || err.error || (zh ? "创建支付宝订单失败" : "Failed to create Alipay order"))
+          throw new Error(err.detail || err.error || (zh ? "创建会员订单失败" : "Failed to create membership order"))
         }
         const data = (await createRes.json()) as { pay?: TopupPayDto }
-        if (!data.pay) {
-          throw new Error(zh ? "未获取到支付宝收银台参数" : "Missing Alipay checkout payload")
-        }
+        if (!data.pay) throw new Error(zh ? "未获取到支付宝收银台参数" : "Missing Alipay payload")
         submitTopupPayment(data.pay)
       } catch (e) {
         showNotice(e instanceof Error ? e.message : zh ? "发起支付宝支付失败，请重试" : "Alipay checkout failed", "error")
@@ -761,43 +875,44 @@ if (root) {
       return
     }
 
-    // Match an enabled payment channel supporting wxpay/alipay (or any non-manual channel)
-    const channel =
-      liveChannels.find(
-        (c) =>
-          c.kind !== "manual" &&
-          (c.methods?.some((m) => m.toLowerCase().includes(selectedMethod === "wxpay" ? "wx" : "ali")) ||
-            c.kind.toLowerCase().includes(selectedMethod === "wxpay" ? "wx" : "ali")),
-      ) ?? liveChannels.find((c) => c.kind !== "manual")
+    const rounded = Math.round(selectedAmount * 100) / 100
+    if (!Number.isFinite(selectedAmount) || rounded < 0.01) return
 
-    if (!channel) {
-      showNotice(
-        zh
-          ? selectedMethod === "wxpay"
-            ? `微信支付商户正在接入中，当前请先选择「支付宝」完成实时充值（支持任意金额，最低 ¥0.01）。`
-            : `已选 ${methodText} ¥${formatAmount(selectedAmount)}。当前后台尚未绑定商户收款通道，请先完成配置或使用下方兑换码入账。`
-          : selectedMethod === "wxpay"
-            ? "WeChat Pay is being connected. Please select Alipay for instant top-up (min ¥0.01)."
-            : `Selected ${methodText} ¥${formatAmount(selectedAmount)}. No online payment channel is configured yet.`,
-      )
+    if (alipayDirectEnabled) {
+      const originalText = submitBtn.textContent ?? ""
+      submitBtn.disabled = true
+      submitBtn.textContent = zh ? "正在跳转支付宝收银台…" : "Redirecting to Alipay…"
+      try {
+        const createRes = await fetch("/portal/api/alipay/create", {
+          method: "POST",
+          credentials: "include",
+          headers: authHeaders(true),
+          body: JSON.stringify({ kind: "topup", amount: rounded.toFixed(2), lang: zh ? "zh" : "en" }),
+        })
+        if (!createRes.ok) {
+          const err = (await createRes.json().catch(() => ({}))) as { error?: string; detail?: string }
+          throw new Error(err.detail || err.error || (zh ? "创建支付宝订单失败" : "Failed to create Alipay order"))
+        }
+        const data = (await createRes.json()) as { pay?: TopupPayDto }
+        if (!data.pay) throw new Error(zh ? "未获取到支付宝收银台参数" : "Missing Alipay payload")
+        submitTopupPayment(data.pay)
+      } catch (e) {
+        showNotice(e instanceof Error ? e.message : zh ? "发起支付宝支付失败，请重试" : "Alipay checkout failed", "error")
+        submitBtn.disabled = false
+        submitBtn.textContent = originalText
+      }
       return
     }
 
-    // Match package by exact CNY price
+    const channel = liveChannels.find((c) => c.kind !== "manual")
     const pkg = livePackages.find((p) => Math.abs(Number(p.price) - selectedAmount) < 0.005)
-    if (!pkg) {
-      const presetList = livePackages.map((p) => `¥${p.price}`).join(" / ") || "¥10 / ¥19 / ¥49 / ¥99"
-      showNotice(
-        zh
-          ? `当前所选通道仅支持预置充值档位（${presetList}），请选择上方预设金额或改用支付宝自定义金额充值。`
-          : `This channel only supports preset packages (${presetList}). Pick a preset or use Alipay for custom amounts.`,
-      )
+    if (!channel || !pkg) {
+      showNotice(zh ? "当前支付通道暂不可用，请稍后重试或使用兑换码。" : "Payment channel unavailable; please retry or use a voucher.")
       return
     }
-
     const originalText = submitBtn.textContent ?? ""
     submitBtn.disabled = true
-    submitBtn.textContent = zh ? `正在跳转${methodText}…` : `Redirecting to ${methodText}…`
+    submitBtn.textContent = zh ? "正在跳转支付…" : "Redirecting…"
     try {
       const orderRes = await fetch("/portal/api/topup/orders", {
         method: "POST",
@@ -805,18 +920,10 @@ if (root) {
         headers: authHeaders(true),
         body: JSON.stringify({ packageId: pkg.id, channelId: channel.id }),
       })
-      if (!orderRes.ok) {
-        const err = (await orderRes.json().catch(() => ({}))) as { error?: { message?: string } }
-        throw new Error(err.error?.message || "创建充值订单失败")
-      }
+      if (!orderRes.ok) throw new Error(zh ? "创建充值订单失败" : "Failed to create order")
       const order = (await orderRes.json()) as { id: string }
-      const payRes = await fetch(`/portal/api/topup/orders/${encodeURIComponent(order.id)}/pay`, {
-        credentials: "include",
-      })
-      if (!payRes.ok) {
-        const err = (await payRes.json().catch(() => ({}))) as { error?: { message?: string } }
-        throw new Error(err.error?.message || "获取支付链接失败")
-      }
+      const payRes = await fetch(`/portal/api/topup/orders/${encodeURIComponent(order.id)}/pay`, { credentials: "include" })
+      if (!payRes.ok) throw new Error(zh ? "获取支付链接失败" : "Failed to get payment URL")
       const pay = (await payRes.json()) as TopupPayDto
       submitTopupPayment(pay)
     } catch (e) {
@@ -837,14 +944,9 @@ if (root) {
       redeemBtn.textContent = zh ? "兑换中…" : "Redeeming…"
     }
     try {
-      if (isCnHost && (!walletChecked || !walletSignedIn)) {
-        await ensureWalletReady()
-      }
+      if (isCnHost && (!walletChecked || !walletSignedIn)) await ensureWalletReady()
       if (isCnHost && (!walletSignedIn || !getHubToken())) {
-        showNotice(
-          zh ? "当前未登录账号，请先登录后再使用兑换码。" : "Please sign in first to redeem a voucher.",
-          "error",
-        )
+        showNotice(zh ? "当前未登录账号，请先登录后再使用兑换码。" : "Please sign in first to redeem a voucher.", "error")
         return
       }
       const res = await fetch("/portal/api/redeem", {
@@ -861,13 +963,11 @@ if (root) {
       redeemForm.reset()
       hideNotice()
       await ensureWalletReady()
-      showToast(zh ? "兑换成功，余额与累计档位已更新" : "Voucher redeemed, balance & tier updated")
+      showToast(zh ? "兑换成功，永久余额已实时入账" : "Voucher redeemed, balance updated")
     } catch (e) {
-      showNotice(e instanceof Error ? e.message : zh ? "兑换失败，请稍后重试" : "Redeem failed, please retry", "error")
+      showNotice(e instanceof Error ? e.message : zh ? "兑换失败，请稍后重试" : "Redeem failed", "error")
     } finally {
-      if (redeemBtn) {
-        redeemBtn.textContent = prevText
-      }
+      if (redeemBtn) redeemBtn.textContent = prevText
       syncUi()
     }
   })

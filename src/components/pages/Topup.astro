@@ -43,33 +43,83 @@ const description = zh
         </div>
 
         <div>
-          <h1 class="topup-title">{zh ? "账户充值" : "Add to credit balance"}</h1>
+          <h1 class="topup-title">{zh ? "Miao Cloud 与算力钱包" : "Miao Cloud & Credit Balance"}</h1>
           <p class="topup-sub">
-            {zh ? "选择或输入充值金额，支持微信支付与支付宝，余额永久有效。" : "Pick or enter an amount. Balance never expires."}
+            {zh
+              ? "全端统一网页支付（零 Apple 抽成），单次买断绝不自动续费；本地软件与自带 API Key 永久免费。"
+              : "Unified web checkout across all platforms (no app-store markup), one-time purchase with zero auto-renewal; local apps and BYOK stay free forever."}
           </p>
         </div>
 
-        <div class="block">
+        <div class="mode-switch" role="tablist" aria-label={zh ? "购买类型" : "Purchase type"}>
+          <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-buy-mode="membership">
+            <strong>{zh ? "Miao Cloud 云服务会员" : "Miao Cloud Membership"}</strong>
+            <span>{zh ? "月 ¥19 · 季 ¥49 · 年 ¥179 · 送 ¥20/月算力" : "¥19/mo · ¥49/qtr · ¥179/yr · +¥20/mo pool"}</span>
+          </button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" data-buy-mode="topup">
+            <strong>{zh ? "永久算力加油包" : "Permanent Credit Top-up"}</strong>
+            <span>{zh ? "¥0.01 起充 · 会员 6 折 / 免费版 8.5 折" : "From ¥0.01 · 40% off Cloud / 15% off Free"}</span>
+          </button>
+        </div>
+
+        <!-- MODE 1: MIAO CLOUD MEMBERSHIP -->
+        <div class="block" data-membership-panel>
           <div class="block-head">
-            <span class="block-label">{zh ? "选择或输入金额" : "Amount"}</span>
-            <span class="early-badge">{zh ? "早鸟特惠：累计 ¥19 / ¥49 / ¥99 升档" : "Early Bird: ¥19 / ¥49 / ¥99 tiers"}</span>
+            <span class="block-label">{zh ? "选择时长（单次买断，不自动续费）" : "Choose duration (one-time, no auto-renew)"}</span>
+            <span class="early-badge">{zh ? "每月送 ¥20 标准价算力池（闲时当 ¥40）" : "+¥20/mo pool (up to ¥40 off-peak)"}</span>
+          </div>
+
+          <div class="plan-grid" role="radiogroup" aria-label={zh ? "会员时长" : "Membership duration"}>
+            <button type="button" class="plan-card is-active" role="radio" aria-checked="true" data-plan-id="cloud_month" data-plan-price="19" data-plan-days="30">
+              <span class="plan-pill">{zh ? "零门槛体验" : "Starter"}</span>
+              <strong class="plan-name">{zh ? "月卡 · 30 天" : "Monthly · 30d"}</strong>
+              <span class="plan-price">¥19</span>
+              <span class="plan-unit">{zh ? "折 ¥19.0 / 月" : "¥19.0 / mo"}</span>
+            </button>
+            <button type="button" class="plan-card" role="radio" aria-checked="false" data-plan-id="cloud_quarter" data-plan-price="49" data-plan-days="90">
+              <span class="plan-pill is-hot">{zh ? "推荐 · 省 ¥8" : "Popular"}</span>
+              <strong class="plan-name">{zh ? "季卡 · 90 天" : "Quarterly · 90d"}</strong>
+              <span class="plan-price">¥49</span>
+              <span class="plan-unit">{zh ? "折 ¥16.3 / 月" : "¥16.3 / mo"}</span>
+            </button>
+            <button type="button" class="plan-card" role="radio" aria-checked="false" data-plan-id="cloud_year" data-plan-price="179" data-plan-days="365">
+              <span class="plan-pill is-best">{zh ? "最划算 · 省 ¥49" : "Best Value"}</span>
+              <strong class="plan-name">{zh ? "年卡 · 365 天" : "Annual · 365d"}</strong>
+              <span class="plan-price">¥179</span>
+              <span class="plan-unit">{zh ? "折 ¥14.9 / 月" : "¥14.9 / mo"}</span>
+            </button>
+          </div>
+
+          <ul class="perk-list">
+            <li>{zh ? "最多 5 台电脑/服务器高速远程直连（免费版 1 台）" : "Up to 5 computers/servers on fast relay (Free: 1)"}</li>
+            <li>{zh ? "手机 ↔ 电脑对话、规则、记忆实时加密云同步 + 大文件高速预览" : "Encrypted cross-device chat/memory sync + fast file preview"}</li>
+            <li>{zh ? "iOS 灵动岛小胶囊保活、完成展开提醒与外部工具（AGY / Codex / Claude）审批推送" : "iOS Dynamic Island status, completion alerts & tool approval push"}</li>
+            <li>{zh ? "每月送 ¥20 官网标准价算力池（客户端闲时 0.5× 最高当 ¥40）+ 加油包直享 6.0 折" : "¥20/mo list-price compute pool (up to ¥40 off-peak) + 40% off top-ups"}</li>
+          </ul>
+        </div>
+
+        <!-- MODE 2: PERMANENT CREDIT TOP-UP -->
+        <div class="block" data-topup-panel hidden>
+          <div class="block-head">
+            <span class="block-label">{zh ? "选择或输入充值金额（余额永不过期）" : "Amount (never expires)"}</span>
+            <span class="early-badge" data-topup-rate-badge>{zh ? "会员 6.0 折 · 免费版 8.5 折" : "Cloud 40% off · Free 15% off"}</span>
           </div>
           <div class="preset-grid" role="group" aria-label={zh ? "预设金额" : "Preset amounts"}>
             <button type="button" class="preset-btn" data-amount-preset="10" aria-pressed="false">
               <strong>¥10</strong>
-              <span>{zh ? "体验 7.5 折" : "Try 25% off"}</span>
+              <span>{zh ? "轻度补充" : "Light"}</span>
             </button>
-            <button type="button" class="preset-btn is-active" data-amount-preset="19" aria-pressed="true">
-              <strong>¥19</strong>
-              <span>{zh ? "直达 6.5 折" : "Tier 2 · 35% off"}</span>
+            <button type="button" class="preset-btn is-active" data-amount-preset="20" aria-pressed="true">
+              <strong>¥20</strong>
+              <span>{zh ? "常用补充" : "Standard"}</span>
             </button>
-            <button type="button" class="preset-btn" data-amount-preset="49" aria-pressed="false">
-              <strong>¥49</strong>
-              <span>{zh ? "直达 5.8 折" : "Tier 3 · 42% off"}</span>
+            <button type="button" class="preset-btn" data-amount-preset="50" aria-pressed="false">
+              <strong>¥50</strong>
+              <span>{zh ? "重度高频" : "Heavy"}</span>
             </button>
-            <button type="button" class="preset-btn" data-amount-preset="99" aria-pressed="false">
-              <strong>¥99</strong>
-              <span>{zh ? "直达 5 折" : "Tier 4 · 50% off"}</span>
+            <button type="button" class="preset-btn" data-amount-preset="100" aria-pressed="false">
+              <strong>¥100</strong>
+              <span>{zh ? "团队/长期" : "Long-term"}</span>
             </button>
           </div>
 
@@ -79,7 +129,7 @@ const description = zh
               type="number"
               min="0.01"
               step="0.01"
-              value="19"
+              value="20"
               inputmode="decimal"
               data-amount-input
               aria-label={zh ? "自定义充值金额" : "Custom amount"}
@@ -88,10 +138,14 @@ const description = zh
             <span class="amount-unit">CNY</span>
           </label>
           <p class="tier-preview" data-topup-tier-hint>
-            {zh ? "内测早鸟：本次充值 ¥19.00 后将升至 Tier 2 · 进阶（DeepSeek-V4/V4.1 6.5 折，原门槛 ¥30，含赠送与兑换码额度）。" : "Early Bird: ¥19.00 unlocks Tier 2 (35% off DeepSeek-V4/V4.1, formal ¥30)."}
+            {zh
+              ? "永久算力加油包：非会员享官网 8.5 折，开通 Miao Cloud 云服务会员直接享 6.0 折，先扣月池再扣永久余额，会员到期后余额照常花。"
+              : "Permanent credits never expire: 15% off on Free, 40% off with Miao Cloud. Monthly pool is consumed first."}
           </p>
           <p class="estimate" data-token-estimate>
-            {zh ? "按 6.5 折估算：约可调用 DeepSeek-V4.1-Flash (1214) 高峰 14.62M 输入 或 3.65M 输出 tokens（闲时翻倍）" : "At 35% off: ≈ 14.62M input or 3.65M output tokens on DeepSeek-V4.1-Flash (1214)"}
+            {zh
+              ? "按会员 6.0 折估算：¥20 约可调用 DeepSeek-V4.1-Flash 高峰 16.67M 输入或 4.17M 输出 tokens（闲时翻倍）"
+              : "At 40% off (Cloud): ≈ 16.67M input or 4.17M output tokens on DeepSeek-V4.1-Flash peak (2× off-peak)"}
           </p>
         </div>
 
@@ -135,18 +189,24 @@ const description = zh
           </div>
 
           <div class="summary-account" data-summary-account-row hidden>
-            <span class="summary-caption">{zh ? "充值账号" : "Target account"}</span>
+            <span class="summary-caption">{zh ? "当前账号" : "Target account"}</span>
             <strong data-summary-account-name></strong>
           </div>
 
+          <div class="summary-account" data-summary-plan-row hidden>
+            <span class="summary-caption">{zh ? "当前身份" : "Current plan"}</span>
+            <strong data-summary-plan-name></strong>
+          </div>
+
           <div class="summary-amount">
-            <span class="summary-caption">{zh ? "应付金额" : "Total due"}</span>
+            <span class="summary-caption" data-summary-item-label>{zh ? "Miao Cloud 月卡（30 天）" : "Miao Cloud Monthly (30d)"}</span>
             <strong data-summary-amount>¥19.00</strong>
           </div>
 
-          <ul class="summary-notes">
-            <li>{zh ? "按实际 token 用量扣费，无月租、余额永不过期" : "Pay per token, no monthly fee, never expires"}</li>
-            <li>{zh ? "阶梯折扣适用于 DeepSeek-V4 / V4.1 系列，实付充值与赠送/兑换码额度均累计计入" : "Tier discounts apply to DeepSeek-V4 / V4.1; paid top-ups and gifted/voucher credits all count"}</li>
+          <ul class="summary-notes" data-summary-notes>
+            <li>{zh ? "单次买断时长，绝不自动续费，到期静默回退免费版" : "One-time purchase, never auto-renews, gracefully returns to Free"}</li>
+            <li>{zh ? "开通即享每月 ¥20 标准价算力池（闲时最高当 ¥40）+ 加油包 6.0 折" : "Includes ¥20/mo list-price pool (up to ¥40 off-peak) + 40% off top-ups"}</li>
+            <li>{zh ? "全端（macOS / Windows / iOS / Android）自动同步，零 Apple 内购抽成" : "Synced across macOS / Windows / iOS / Android with zero app-store cut"}</li>
           </ul>
 
           <div class="signin-bar" data-topup-signin-bar hidden>
@@ -370,6 +430,157 @@ const description = zh
     color: #b45309;
     background: rgb(245 158 11 / 0.14);
     border: 1px solid rgb(245 158 11 / 0.3);
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 5px;
+    border-radius: 12px;
+    background: var(--bg-tint);
+    border: 1px solid var(--border);
+  }
+
+  .mode-tab {
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    text-align: left;
+    display: grid;
+    gap: 2px;
+    cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .mode-tab strong {
+    font-size: 0.88rem;
+    font-weight: 650;
+    color: var(--fg);
+  }
+
+  .mode-tab span {
+    font-size: 0.72rem;
+    color: var(--fg-muted);
+    line-height: 1.3;
+  }
+
+  .mode-tab.is-active {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+  }
+
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .plan-card {
+    padding: 13px 11px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+  }
+
+  .plan-card:hover {
+    border-color: var(--fg);
+    background: var(--bg-tint);
+  }
+
+  .plan-card.is-active {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .plan-pill {
+    align-self: flex-start;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 650;
+    background: var(--bg-tint);
+    color: var(--fg-muted);
+    border: 1px solid var(--border);
+  }
+
+  .plan-pill.is-hot {
+    background: rgb(37 99 235 / 0.14);
+    color: #2563eb;
+    border-color: rgb(37 99 235 / 0.3);
+  }
+
+  .plan-pill.is-best {
+    background: rgb(22 163 74 / 0.14);
+    color: #15803d;
+    border-color: rgb(22 163 74 / 0.3);
+  }
+
+  .plan-card.is-active .plan-pill {
+    background: rgb(255 255 255 / 0.18);
+    color: var(--bg);
+    border-color: rgb(255 255 255 / 0.28);
+  }
+
+  .plan-name {
+    font-size: 0.86rem;
+    font-weight: 650;
+    margin-top: 2px;
+  }
+
+  .plan-price {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .plan-unit {
+    font-size: 0.72rem;
+    color: var(--fg-muted);
+  }
+
+  .plan-card.is-active .plan-unit {
+    color: inherit;
+    opacity: 0.82;
+  }
+
+  .perk-list {
+    margin: 2px 0 0;
+    padding: 11px 14px 11px 28px;
+    border-radius: 10px;
+    background: var(--bg-tint);
+    border: 1px solid var(--border);
+    display: grid;
+    gap: 5px;
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    line-height: 1.45;
+  }
+
+  [data-membership-panel][hidden],
+  [data-topup-panel][hidden] {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .mode-switch,
+    .plan-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   .preset-grid {
