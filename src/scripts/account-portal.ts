@@ -60,6 +60,22 @@ interface ReferralInfo {
   }
 }
 
+interface MembershipInfo {
+  plan: "admin" | "cloud" | "cloud_trial" | "free"
+  nameZh: string
+  nameEn: string
+  isAdmin: boolean
+  isCloudActive: boolean
+  expiresAtMs: number | null
+  daysRemaining: number | null
+  hostsLimit: number | null
+  cloudSyncEnabled: boolean
+  topupDiscount: number
+  monthlyPoolCny: number
+  monthlyPoolUsedCny: number
+  monthlyPoolRemainingCny: number
+}
+
 interface BillingState {
   connected: boolean
   userName: string
@@ -69,6 +85,7 @@ interface BillingState {
   pct: number | null
   models: string[]
   tier?: TierInfo | null
+  membership?: MembershipInfo | null
   referral?: ReferralInfo | null
 }
 
@@ -1381,62 +1398,148 @@ if (portalRoot) {
         modelsStrip.hidden = true
       }
     }
+    const membershipCard = portalRoot.querySelector<HTMLElement>("[data-membership-card]")
+    const activeMembership = state.billing.membership ?? null
+    if (membershipCard) {
+      if (state.live && isCnHost && state.billing.connected && activeMembership) {
+        membershipCard.hidden = false
+        const mBadge = membershipCard.querySelector<HTMLElement>("[data-membership-badge]")
+        const mCta = membershipCard.querySelector<HTMLAnchorElement>("[data-membership-cta]")
+        const mSummary = membershipCard.querySelector<HTMLElement>("[data-membership-summary]")
+        const mExpiry = membershipCard.querySelector<HTMLElement>("[data-membership-expiry]")
+        const mHosts = membershipCard.querySelector<HTMLElement>("[data-membership-hosts]")
+        const mPool = membershipCard.querySelector<HTMLElement>("[data-membership-pool]")
+        const mDiscount = membershipCard.querySelector<HTMLElement>("[data-membership-discount]")
+
+        if (mBadge) mBadge.textContent = zh ? activeMembership.nameZh : activeMembership.nameEn
+        if (mCta) {
+          mCta.hidden = activeMembership.isAdmin
+          mCta.textContent = activeMembership.plan === "cloud"
+            ? zh ? "续期 Miao Cloud" : "Extend Miao Cloud"
+            : zh ? "开通 Miao Cloud" : "Upgrade to Cloud"
+        }
+        if (mSummary) {
+          if (activeMembership.isAdmin) {
+            mSummary.textContent = zh
+              ? "管理员特权已生效：远程主机数量、跨端云同步与模型调用均不受限制。"
+              : "Admin mode active: unlimited hosts, cloud sync, and unrestricted model usage."
+          } else if (activeMembership.plan === "cloud") {
+            mSummary.textContent = zh
+              ? "Miao Cloud 云服务会员生效中：支持最多 5 台电脑高速远程、全端云同步、每月 ¥20 标准价算力池及 6.0 折永久加油包（不自动续费）。"
+              : "Miao Cloud active: up to 5 hosts, encrypted sync, ¥20/mo compute pool, and 40% off permanent top-ups."
+          } else if (activeMembership.plan === "cloud_trial") {
+            mSummary.textContent = zh
+              ? "你正在享受 14 天 Miao Cloud 完整体验与新人体验算力；到期后自动静默回退免费版，本地功能与永久余额 100% 保留。"
+              : "14-day Miao Cloud trial active. Returns gracefully to Free when trial ends."
+          } else {
+            mSummary.textContent = zh
+              ? "本地四端与自带 API Key 永久免费；开通 Miao Cloud（¥19/月 · ¥49/季 · ¥179/年）立享 5 台高速远程、全端云同步、每月 ¥20 算力池与 6.0 折加油包。"
+              : "Local apps & BYOK stay free forever. Upgrade to Miao Cloud for 5 hosts, sync, ¥20/mo pool & 40% off top-ups."
+          }
+        }
+        if (mExpiry) {
+          if (activeMembership.isAdmin) {
+            mExpiry.textContent = zh ? "永久不受限" : "Unlimited"
+          } else if (activeMembership.expiresAtMs) {
+            const d = new Date(activeMembership.expiresAtMs)
+            const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+            mExpiry.textContent = activeMembership.daysRemaining !== null
+              ? zh ? `${ds}（剩 ${activeMembership.daysRemaining} 天）` : `${ds} (${activeMembership.daysRemaining}d)`
+              : ds
+          } else {
+            mExpiry.textContent = zh ? "未开通" : "Free"
+          }
+        }
+        if (mHosts) {
+          mHosts.textContent = activeMembership.hostsLimit === null
+            ? zh ? "不限台数" : "Unlimited"
+            : zh ? `最多 ${activeMembership.hostsLimit} 台` : `Up to ${activeMembership.hostsLimit}`
+        }
+        if (mPool) {
+          if (activeMembership.isAdmin) {
+            mPool.textContent = zh ? "不限额" : "Unlimited"
+          } else if (activeMembership.monthlyPoolCny > 0) {
+            mPool.textContent = `¥${activeMembership.monthlyPoolRemainingCny.toFixed(2)} / ¥${activeMembership.monthlyPoolCny.toFixed(0)}`
+          } else {
+            mPool.textContent = zh ? "未开通" : "None"
+          }
+        }
+        if (mDiscount) {
+          mDiscount.textContent = activeMembership.isAdmin
+            ? zh ? "管理员免限" : "Unlimited"
+            : zh ? `${activeMembership.topupDiscount.toFixed(1)} 折` : `${Math.round((10 - activeMembership.topupDiscount) * 10)}% off`
+        }
+      } else {
+        membershipCard.hidden = true
+      }
+    }
+
     const tierStrip = portalRoot.querySelector<HTMLElement>("[data-tier-strip]")
-    const activeTier = state.billing.tier ?? null
     if (tierStrip) {
-      if (state.live && isCnHost && state.billing.connected && activeTier) {
+      if (state.live && isCnHost && state.billing.connected && activeMembership) {
         tierStrip.hidden = false
         const badgeEl = tierStrip.querySelector<HTMLElement>("[data-tier-badge]")
         const earlyEl = tierStrip.querySelector<HTMLElement>("[data-tier-early-pill]")
         const paidEl = tierStrip.querySelector<HTMLElement>("[data-tier-paid]")
         const fillEl = tierStrip.querySelector<HTMLElement>("[data-tier-fill]")
         const descEl = tierStrip.querySelector<HTMLElement>("[data-tier-desc]")
-        const discLabel = zh ? `${activeTier.discount} 折` : `${Math.round((10 - activeTier.discount) * 10)}% off`
-        if (badgeEl) badgeEl.textContent = `${zh ? activeTier.nameZh : activeTier.nameEn} · ${discLabel}`
-        if (earlyEl) earlyEl.hidden = activeTier.mode !== "early_bird"
+        if (badgeEl) {
+          const discLabel = activeMembership.isAdmin
+            ? zh ? "不受限制" : "Unlimited"
+            : zh ? `加油包 ${activeMembership.topupDiscount.toFixed(1)} 折` : `${Math.round((10 - activeMembership.topupDiscount) * 10)}% off top-ups`
+          badgeEl.textContent = `${zh ? activeMembership.nameZh : activeMembership.nameEn} · ${discLabel}`
+        }
+        if (earlyEl) {
+          earlyEl.hidden = !activeMembership.isCloudActive || activeMembership.isAdmin
+          earlyEl.textContent = activeMembership.plan === "cloud_trial"
+            ? zh ? "14 天试用中" : "14-Day Trial"
+            : zh ? "Miao Cloud 生效中" : "Miao Cloud Active"
+        }
         if (paidEl) {
-          const refBoost = Number(activeTier.referralProgress ?? 0)
-          const boostHint =
-            refBoost > 0
-              ? zh
-                ? `（含邀请加速 +¥${refBoost.toFixed(2)}）`
-                : ` (incl. +¥${refBoost.toFixed(2)} referral boost)`
-              : ""
-          paidEl.textContent = zh
-            ? `累计额度 ¥${activeTier.cumulativePaid.toFixed(2)}${boostHint}`
-            : `Total credited ¥${activeTier.cumulativePaid.toFixed(2)}${boostHint}`
+          if (activeMembership.isAdmin) {
+            paidEl.textContent = zh ? "管理员不限额模式" : "Admin unlimited mode"
+          } else if (activeMembership.monthlyPoolCny > 0) {
+            paidEl.textContent = zh
+              ? `当月算力池剩余 ¥${activeMembership.monthlyPoolRemainingCny.toFixed(2)} / ¥${activeMembership.monthlyPoolCny.toFixed(0)}（标准价）`
+              : `Pool left ¥${activeMembership.monthlyPoolRemainingCny.toFixed(2)} / ¥${activeMembership.monthlyPoolCny.toFixed(0)}`
+          } else {
+            paidEl.textContent = zh ? "当前按 8.5 折计费" : "Billed at 15% off"
+          }
         }
         if (fillEl) {
-          const ratio =
-            activeTier.nextThreshold && activeTier.nextThreshold > 0
-              ? Math.min(100, Math.round((activeTier.cumulativePaid / activeTier.nextThreshold) * 100))
-              : 100
-          fillEl.style.width = `${ratio}%`
+          const pct = activeMembership.isAdmin
+            ? 100
+            : activeMembership.monthlyPoolCny > 0
+              ? Math.min(100, Math.round((activeMembership.monthlyPoolRemainingCny / activeMembership.monthlyPoolCny) * 100))
+              : 0
+          fillEl.style.width = `${pct}%`
         }
         if (descEl) {
-          if (activeTier.nextLevel && activeTier.nextThreshold !== null && activeTier.nextDiscount !== null) {
-            const formalHint =
-              activeTier.mode === "early_bird" && activeTier.nextFormalThreshold
-                ? zh
-                  ? `（早鸟特惠，原门槛 ¥${activeTier.nextFormalThreshold}）`
-                  : ` (Early Bird; formal ¥${activeTier.nextFormalThreshold})`
-                : ""
+          if (activeMembership.isAdmin) {
             descEl.textContent = zh
-              ? `累计额度再增 ¥${activeTier.remainingToNext.toFixed(2)} 即升至 ${activeTier.nextNameZh}（DeepSeek-V4/V4.1 ${activeTier.nextDiscount} 折）${formalHint}，含赠送与兑换码额度，已达档位不降级。`
-              : `¥${activeTier.remainingToNext.toFixed(2)} more unlocks ${activeTier.nextNameEn} (${Math.round((10 - activeTier.nextDiscount) * 10)}% off DeepSeek-V4/V4.1)${formalHint}.`
+              ? "管理员账号：不限远程主机、不限算力额度、支持全部内置模型。"
+              : "Admin account: unlimited hosts, unrestricted quota, and all models enabled."
+          } else if (activeMembership.isCloudActive) {
+            descEl.textContent = zh
+              ? "消耗时先扣每月赠送算力池（官方客户端闲时 0.5× 最高当 ¥40），用完后永久加油包自动按 6.0 折继续计费。"
+              : "Monthly pool is consumed first (0.5× off-peak in official apps), then permanent credits continue at 40% off."
           } else {
             descEl.textContent = zh
-              ? "已达最高档 Tier 4：DeepSeek-V4 / V4.1 系列享 5.0 折，后续恢复正式门槛后已达档位保留不降级。"
-              : "Top tier unlocked: 50% off DeepSeek-V4 / V4.1 series; unlocked tier is kept when formal thresholds return."
+              ? "免费版永久加油包按官网 8.5 折计费；开通 Miao Cloud（¥19/月 · ¥49/季 · ¥179/年）立享 6.0 折并每月白得 ¥20 算力池。"
+              : "Free top-ups are 15% off. Upgrade to Miao Cloud (¥19/mo) for 40% off + ¥20/mo compute pool."
           }
         }
       } else {
         tierStrip.hidden = true
       }
     }
-    for (const row of portalRoot.querySelectorAll<HTMLElement>("[data-tier-row]")) {
-      const lv = Number(row.dataset.tierRow)
-      row.classList.toggle("is-current-tier", Boolean(activeTier && lv === activeTier.level))
+    for (const row of portalRoot.querySelectorAll<HTMLElement>("[data-plan-row]")) {
+      const target = row.dataset.planRow
+      const isMatch = Boolean(
+        activeMembership &&
+          ((target === "cloud" && activeMembership.isCloudActive) || (target === "free" && !activeMembership.isCloudActive)),
+      )
+      row.classList.toggle("is-current-tier", isMatch)
     }
 
     const referralCard = portalRoot.querySelector<HTMLElement>("[data-referral-card]")
@@ -1669,6 +1772,7 @@ if (portalRoot) {
     if (!isCnHost) return
     try {
       let ssoTier: TierInfo | null = null
+      let ssoMembership: MembershipInfo | null = null
       let referralInfo: ReferralInfo | null = null
       const pendingRef = readStoredRefCode()
       const token = getToken()
@@ -1685,8 +1789,13 @@ if (portalRoot) {
         body: JSON.stringify(pendingRef ? { refCode: pendingRef } : {}),
       })
       if (!ssoRes.ok) return
-      const ssoJson = (await ssoRes.json().catch(() => ({}))) as { tier?: TierInfo; referral?: ReferralInfo }
+      const ssoJson = (await ssoRes.json().catch(() => ({}))) as {
+        tier?: TierInfo
+        membership?: MembershipInfo
+        referral?: ReferralInfo
+      }
       if (ssoJson.tier) ssoTier = ssoJson.tier
+      if (ssoJson.membership) ssoMembership = ssoJson.membership
       if (ssoJson.referral) referralInfo = ssoJson.referral
       const ctxRes = await fetch("/portal/api/context", { credentials: "include" })
       if (!ctxRes.ok) return
@@ -1700,8 +1809,9 @@ if (portalRoot) {
         fetch("/portal/api/referral", { credentials: "include" }),
       ])
       if (billsRes.ok) {
-        const billsJson = (await billsRes.json().catch(() => ({}))) as { tier?: TierInfo }
+        const billsJson = (await billsRes.json().catch(() => ({}))) as { tier?: TierInfo; membership?: MembershipInfo }
         if (billsJson.tier) ssoTier = billsJson.tier
+        if (billsJson.membership) ssoMembership = billsJson.membership
       }
       if (refRes.ok) {
         const refJson = (await refRes.json().catch(() => ({}))) as ReferralInfo & { ok?: boolean }
@@ -1770,6 +1880,7 @@ if (portalRoot) {
         pct: limitNum && limitNum > 0 ? Math.min(100, Math.round((costNum / limitNum) * 100)) : null,
         models: modelNames,
         tier: ssoTier,
+        membership: ssoMembership,
         referral: referralInfo,
       }
       if (keysRes.ok) {

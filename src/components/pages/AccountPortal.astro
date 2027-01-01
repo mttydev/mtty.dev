@@ -142,18 +142,58 @@ const description = zh
               </div>
             </div>
 
+            <div class="card membership-card" data-membership-card hidden>
+              <div class="card-head">
+                <div class="row-title">
+                  <h3>{zh ? "Miao Cloud 云服务身份" : "Miao Cloud Plan"}</h3>
+                  <span class="tag online" data-membership-badge>{zh ? "免费版" : "Miao Free"}</span>
+                </div>
+                <div class="row-actions">
+                  <a class="btn-solid compact" href={`${prefix}/account/topup/`} data-membership-cta>
+                    {zh ? "开通 / 续期会员" : "Upgrade / Renew"}
+                  </a>
+                  <a class="btn-ghost compact" href={`${prefix}/account/topup/?mode=topup`}>
+                    {zh ? "算力加油包" : "Add Credit"}
+                  </a>
+                </div>
+              </div>
+              <p class="card-desc" data-membership-summary>
+                {zh
+                  ? "本地软件与自带 API Key 永久免费；开通 Miao Cloud（¥19/月 · ¥49/季 · ¥179/年）享 5 台电脑高速远程、全端云同步、每月 ¥20 标准价算力池及 6.0 折加油包。"
+                  : "Local apps & BYOK stay free forever. Upgrade to Miao Cloud for 5-host fast relay, cloud sync, ¥20/mo compute pool, and 40% off top-ups."}
+              </p>
+              <div class="membership-meta-grid">
+                <div class="ref-stat">
+                  <span class="ref-stat-k">{zh ? "到期 / 权限" : "Status"}</span>
+                  <strong class="ref-stat-v" data-membership-expiry>--</strong>
+                </div>
+                <div class="ref-stat">
+                  <span class="ref-stat-k">{zh ? "远程主机上限" : "Host Limit"}</span>
+                  <strong class="ref-stat-v" data-membership-hosts>1 台</strong>
+                </div>
+                <div class="ref-stat">
+                  <span class="ref-stat-k">{zh ? "当月 ¥20 算力池" : "Monthly Pool"}</span>
+                  <strong class="ref-stat-v accent" data-membership-pool>--</strong>
+                </div>
+                <div class="ref-stat">
+                  <span class="ref-stat-k">{zh ? "永久包折扣" : "Top-up Rate"}</span>
+                  <strong class="ref-stat-v good" data-membership-discount>8.5 折</strong>
+                </div>
+              </div>
+            </div>
+
             <div class="card referral-card" data-referral-card hidden>
               <div class="card-head">
                 <div class="row-title">
-                  <h3>{zh ? "邀请好友双赢福利" : "Invite Friends & Earn Credits"}</h3>
-                  <span class="tier-early-pill">{zh ? "首充各 +8% · 进档 +¥20 · 复充返 5%" : "+8% First Top-up · +¥20 Tier Boost · 5% Rebate"}</span>
+                  <h3>{zh ? "邀请好友双赢福利" : "Invite Friends & Earn Cloud Days"}</h3>
+                  <span class="tier-early-pill">{zh ? "首购会员双方各得 +15 天 Miao Cloud" : "+15 Days Miao Cloud for Both"}</span>
                 </div>
                 <span class="tag online" data-referral-bound-pill hidden></span>
               </div>
               <p class="card-desc">
                 {zh
-                  ? "分享你的专属链接或邀请码给好友：好友首次支付宝实付充值 ≥¥10，双方各得 +8% 算力（封顶 ¥3），你的五折升级进度额外 +¥20；好友后续每笔复充，你持续享 5% 算力返利（单笔封顶 ¥5）。"
-                  : "Share your link or code: when a friend completes their first paid top-up ≥¥10, both earn +8% credit (cap ¥3), you gain +¥20 tier progress, plus 5% ongoing rebate (cap ¥5/order) on repeat top-ups."}
+                  ? "分享你的专属链接或邀请码给好友：好友首次购买任意 Miao Cloud 会员（月 ¥19 / 季 ¥49 / 年 ¥179），双方立即各获赠 +15 天 Miao Cloud 云服务（含月度算力池，可无限叠加）。"
+                  : "Share your link or code: when a friend purchases any Miao Cloud plan (¥19/¥49/¥179), both of you receive +15 days of Miao Cloud immediately."}
               </p>
 
               <div class="referral-share-row">
@@ -303,14 +343,14 @@ const description = zh
                 <div class="tier-strip" data-tier-strip hidden>
                   <div class="tier-strip-top">
                     <div class="tier-strip-title">
-                      <span class="tag online" data-tier-badge>{zh ? "Tier 1 · 起步 · 7.5 折" : "Tier 1 · 25% off"}</span>
-                      <span class="tier-early-pill" data-tier-early-pill>{zh ? "内测早鸟门槛生效中" : "Early-bird thresholds"}</span>
+                      <span class="tag online" data-tier-badge>{zh ? "免费版 · 8.5 折" : "Miao Free · 15% off"}</span>
+                      <span class="tier-early-pill" data-tier-early-pill hidden>{zh ? "Miao Cloud 生效中" : "Miao Cloud Active"}</span>
                     </div>
-                    <span class="tier-paid-text" data-tier-paid>{zh ? "累计额度 ¥0.00" : "Total credited ¥0.00"}</span>
+                    <span class="tier-paid-text" data-tier-paid>{zh ? "当月算力池 --" : "Monthly pool --"}</span>
                   </div>
                   <div class="meter"><div class="meter-fill tier-fill" data-tier-fill style="width: 0%"></div></div>
                   <p class="tier-strip-desc" data-tier-desc>
-                    {zh ? "内测早鸟：累计额度再增 ¥19.00 即升至 Tier 2 · 进阶（DeepSeek-V4/V4.1 6.5 折，含赠送与兑换码额度）。" : "Early bird: ¥19.00 more unlocks Tier 2 (35% off DeepSeek-V4/V4.1, including vouchers & credits)."}
+                    {zh ? "开通 Miao Cloud（¥19/月 · ¥49/季 · ¥179/年）每月白得 ¥20 标准价算力池（闲时最高当 ¥40），永久加油包立享 6.0 折。" : "Upgrade to Miao Cloud for ¥20/mo list-price compute pool and 40% off permanent top-ups."}
                   </p>
                 </div>
               </div>
@@ -379,51 +419,45 @@ const description = zh
             </div>
           </div>
 
-          <!-- TAB 4: MODEL PRICING (Cumulative Tiered Discounts for DeepSeek-V4 / V4.1) -->
+          <!-- TAB 4: MODEL PRICING (Redesigned 3-Part Miao Cloud & Top-up Model) -->
           <div class="panel" data-portal-panel="pricing" hidden>
             <div class="card">
               <div class="card-head">
                 <div class="row-title">
-                  <h3>{zh ? "累计额度阶梯折扣（DeepSeek-V4 / V4.1 专享）" : "Usage Tier Discounts (DeepSeek-V4 / V4.1)"}</h3>
-                  <span class="tag online">{zh ? "早鸟门槛限时特惠" : "Early-Bird Perk"}</span>
+                  <h3>{zh ? "三段式方案与权益（透明无套路 · 绝不自动续费）" : "Plans & Pricing (Transparent · Zero Auto-Renew)"}</h3>
+                  <span class="tag online">{zh ? "全端统一网页支付 · 零苹果税" : "Unified Web Billing"}</span>
                 </div>
-                <span class="card-hint">{zh ? "只升不降 · 余额永不过期 · 含充值与赠送/兑换码额度" : "Never downgrades · Includes top-ups & gifted credits"}</span>
+                <a class="btn-solid compact" href={`${prefix}/account/topup/`}>{zh ? "开通 / 充值" : "Upgrade / Top up"}</a>
               </div>
 
               <div class="price-table-wrap">
                 <table class="price-table tier-table">
                   <thead>
                     <tr>
-                      <th>{zh ? "档位" : "Tier"}</th>
-                      <th>{zh ? "当前早鸟门槛（正式门槛）" : "Early-Bird (Formal)"}</th>
-                      <th>{zh ? "DeepSeek-V4 / V4.1 折扣" : "DeepSeek-V4 / V4.1 Rate"}</th>
-                      <th>{zh ? "适用说明" : "Details"}</th>
+                      <th>{zh ? "方案" : "Plan"}</th>
+                      <th>{zh ? "价格" : "Price"}</th>
+                      <th>{zh ? "云服务与远程权益" : "Cloud & Remote Benefits"}</th>
+                      <th>{zh ? "算力池与加油包折扣" : "Compute Pool & Top-up Rate"}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr data-tier-row="1">
-                      <td><strong>{zh ? "Tier 1 · 起步" : "Tier 1 · Starter"}</strong></td>
-                      <td><strong>¥0</strong></td>
-                      <td><strong>{zh ? "官网 7.5 折" : "25% off"}</strong></td>
-                      <td>{zh ? "注册即享，¥0.01 起充" : "Instant on sign-up"}</td>
+                    <tr data-plan-row="free">
+                      <td><strong>{zh ? "免费版 · Miao Free" : "Miao Free"}</strong></td>
+                      <td><strong>¥0 永久</strong></td>
+                      <td>{zh ? "四端本地全功能 + BYOK 永久免费 · 远程绑 1 台电脑 · 新人送 14 天 Cloud 试用 + ¥2 体验算力" : "Full local apps + BYOK free forever · 1 remote computer · 14-day trial + ¥2 credit"}</td>
+                      <td>{zh ? "永久加油包享官网 8.5 折" : "15% off list price"}</td>
                     </tr>
-                    <tr data-tier-row="2">
-                      <td><strong>{zh ? "Tier 2 · 进阶" : "Tier 2 · Plus"}</strong></td>
-                      <td><strong>¥19</strong> <s>¥30</s></td>
-                      <td><strong>{zh ? "官网 6.5 折" : "35% off"}</strong></td>
-                      <td>{zh ? "达标自动生效，已达档位不降级" : "Auto-applied, never downgrades"}</td>
+                    <tr data-plan-row="cloud">
+                      <td><strong>{zh ? "云服务会员 · Miao Cloud" : "Miao Cloud"}</strong></td>
+                      <td><strong>{zh ? "¥19/月 · ¥49/季 · ¥179/年" : "¥19/mo · ¥49/qtr · ¥179/yr"}</strong></td>
+                      <td>{zh ? "最多 5 台电脑高速远程直连 · 跨端加密云同步 · 大文件预览 · iOS 灵动岛与审批强推送 · 单次买断不续费" : "Up to 5 hosts fast relay · Encrypted sync · File preview · iOS Dynamic Island & push · One-time purchase"}</td>
+                      <td><strong>{zh ? "每月送 ¥20 标准价算力池（闲时当 ¥40）+ 加油包直享 6.0 折" : "¥20/mo pool (up to ¥40 off-peak) + 40% off top-ups"}</strong></td>
                     </tr>
-                    <tr data-tier-row="3">
-                      <td><strong>{zh ? "Tier 3 · 高频" : "Tier 3 · Active"}</strong></td>
-                      <td><strong>¥49</strong> <s>¥100</s></td>
-                      <td><strong>{zh ? "官网 5.8 折" : "42% off"}</strong></td>
-                      <td>{zh ? "达标自动生效，已达档位不降级" : "Auto-applied, never downgrades"}</td>
-                    </tr>
-                    <tr data-tier-row="4">
-                      <td><strong>{zh ? "Tier 4 · 最高档" : "Tier 4 · Top"}</strong></td>
-                      <td><strong>¥99</strong> <s>¥300</s></td>
-                      <td><strong>{zh ? "官网 5.0 折" : "50% off"}</strong></td>
-                      <td>{zh ? "当前 DeepSeek-V4 / V4.1 最低 5.0 折，恢复正式门槛后已达档位保留" : "50% off DeepSeek-V4 / V4.1; unlocked tier is kept when formal ¥300 returns"}</td>
+                    <tr data-plan-row="topup">
+                      <td><strong>{zh ? "永久算力加油包" : "Permanent Top-up"}</strong></td>
+                      <td><strong>{zh ? "¥0.01 起充" : "From ¥0.01"}</strong></td>
+                      <td>{zh ? "独立于会员，余额永不过期；会员到期后余额照常使用" : "Independent from membership; credits never expire"}</td>
+                      <td>{zh ? "先扣月池（10 折计量），用完扣永久包（会员 6 折 / 免费 8.5 折）" : "Monthly pool first, then permanent balance (40% / 15% off)"}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -432,8 +466,8 @@ const description = zh
               <p class="card-desc">
                 {
                   zh
-                    ? "说明：当前阶梯折扣仅适用于 DeepSeek-V4 / V4.1 系列模型（DeepSeek-V4.1-Flash、DeepSeek-V4-Pro），实付充值与兑换码/赠送额度均计入累计额度；后续新上线模型将按届时上游通道成本单独公示定价与折扣。早鸟期间达标的档位在未来恢复正式门槛（¥30 / ¥100 / ¥300）后保留不降级。"
-                    : "Note: Tier discounts apply specifically to the DeepSeek-V4 / V4.1 model family (DeepSeek-V4.1-Flash, DeepSeek-V4-Pro), and both paid top-ups and redeemed/gifted credits count toward tier thresholds. Future models will be priced separately based on upstream costs."
+                    ? "说明：本地 CLI / mtty / Desktop / 手机本地聊天及自带 API Key（BYOK）永久完全免费。外部自建 API Key 开放个人使用（12 RPM / 2 并发，不叠加闲时半价），官方四端客户端内自动享闲时 0.5× 计费。"
+                    : "Note: Local CLI / mtty / Desktop / Mobile chat and BYOK remain free forever. Personal external API keys are rate-limited to 12 RPM / 2 concurrency without off-peak doubling; official clients automatically enjoy 0.5× off-peak pricing."
                 }
               </p>
             </div>
@@ -453,46 +487,46 @@ const description = zh
                     <tr>
                       <th>{zh ? "模型 / 时段" : "Model / Window"}</th>
                       <th>{zh ? "缓存命中" : "Cached"}</th>
-                      <th>{zh ? "输入（Tier 1 → Tier 4）" : "Input (Tier 1 → Tier 4)"}</th>
-                      <th>{zh ? "输出（Tier 1 → Tier 4）" : "Output (Tier 1 → Tier 4)"}</th>
+                      <th>{zh ? "输入（免费版 8.5 折 → 会员 6.0 折）" : "Input (Free 8.5 → Cloud 6.0)"}</th>
+                      <th>{zh ? "输出（免费版 8.5 折 → 会员 6.0 折）" : "Output (Free 8.5 → Cloud 6.0)"}</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "7.5折 → 5折" : "25–50% off"}</span>
+                        <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "8.5折 → 6.0折" : "15–40% off"}</span>
                         <span class="price-sub">{zh ? "默认推荐 · 高峰时段（北京时间周一至周五 09:00–12:00、14:00–18:00）" : "Default · Peak (Mon–Fri 09:00–12:00, 14:00–18:00 UTC+8)"}</span>
                       </td>
                       <td><strong>¥0.04</strong></td>
-                      <td><strong>¥1.50 → ¥1.00</strong> <s>¥2.00</s></td>
-                      <td><strong>¥6.00 → ¥4.00</strong> <s>¥8.00</s></td>
+                      <td><strong>¥1.70 → ¥1.20</strong> <s>¥2.00</s></td>
+                      <td><strong>¥6.80 → ¥4.80</strong> <s>¥8.00</s></td>
                     </tr>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "7.5折 → 5折" : "25–50% off"}</span>
+                        <strong>DeepSeek-V4.1-Flash (1214)</strong> <span class="tag">{zh ? "8.5折 → 6.0折" : "15–40% off"}</span>
                         <span class="price-sub">{zh ? "默认推荐 · 空闲时段（北京时间其余时段及周末全天，高峰半价）" : "Default · Off-peak (All other hours & weekends, 50% of peak)"}</span>
                       </td>
                       <td><strong>¥0.02</strong></td>
-                      <td><strong>¥0.75 → ¥0.50</strong> <s>¥1.00</s></td>
-                      <td><strong>¥3.00 → ¥2.00</strong> <s>¥4.00</s></td>
+                      <td><strong>¥0.85 → ¥0.60</strong> <s>¥1.00</s></td>
+                      <td><strong>¥3.40 → ¥2.40</strong> <s>¥4.00</s></td>
                     </tr>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4-Pro (GA 0813)</strong> <span class="tag">{zh ? "7.5折 → 5折" : "25–50% off"}</span>
+                        <strong>DeepSeek-V4-Pro (GA 0813)</strong> <span class="tag">{zh ? "8.5折 → 6.0折" : "15–40% off"}</span>
                         <span class="price-sub">{zh ? "旗舰推理 · 高峰时段（北京时间周一至周五 09:00–12:00、14:00–18:00）" : "Flagship · Peak (Mon–Fri 09:00–12:00, 14:00–18:00 UTC+8)"}</span>
                       </td>
                       <td><strong>¥0.30</strong></td>
-                      <td><strong>¥6.75 → ¥4.50</strong> <s>¥9.00</s></td>
-                      <td><strong>¥20.25 → ¥13.50</strong> <s>¥27.00</s></td>
+                      <td><strong>¥7.65 → ¥5.40</strong> <s>¥9.00</s></td>
+                      <td><strong>¥22.95 → ¥16.20</strong> <s>¥27.00</s></td>
                     </tr>
                     <tr>
                       <td>
-                        <strong>DeepSeek-V4-Pro (GA 0813)</strong> <span class="tag">{zh ? "7.5折 → 5折" : "25–50% off"}</span>
+                        <strong>DeepSeek-V4-Pro (GA 0813)</strong> <span class="tag">{zh ? "8.5折 → 6.0折" : "15–40% off"}</span>
                         <span class="price-sub">{zh ? "旗舰推理 · 空闲时段（北京时间其余时段及周末全天，高峰半价）" : "Flagship · Off-peak (All other hours & weekends, 50% of peak)"}</span>
                       </td>
                       <td><strong>¥0.15</strong></td>
-                      <td><strong>¥3.38 → ¥2.25</strong> <s>¥4.50</s></td>
-                      <td><strong>¥10.13 → ¥6.75</strong> <s>¥13.50</s></td>
+                      <td><strong>¥3.83 → ¥2.70</strong> <s>¥4.50</s></td>
+                      <td><strong>¥11.48 → ¥8.10</strong> <s>¥13.50</s></td>
                     </tr>
                     <tr>
                       <td>
@@ -508,8 +542,8 @@ const description = zh
               <p class="card-desc">
                 {
                   zh
-                    ? "按实际 token 消耗人民币实时结算，无月租、无最低消费、余额永不过期。峰谷时段与火山引擎方舟一致（北京时间周一至周五 09:00–12:00、14:00–18:00 为高峰，其余时段及周末全天为空闲，不含法定节假日豁免）。"
-                    : "Pay per token in CNY with no monthly fee and no expiration. Peak/off-peak windows match Volcengine Ark (Mon–Fri 09:00–12:00 and 14:00–18:00 UTC+8 peak; all other hours and weekends off-peak; no public-holiday exemption)."
+                    ? "按实际 token 消耗人民币实时结算，余额永不过期。峰谷时段与火山引擎方舟一致（北京时间周一至周五 09:00–12:00、14:00–18:00 为高峰，其余时段及周末全天为空闲，不含法定节假日豁免）。"
+                    : "Pay per token in CNY with no expiration. Peak/off-peak windows match Volcengine Ark (Mon–Fri 09:00–12:00 and 14:00–18:00 UTC+8 peak; all other hours and weekends off-peak; no public-holiday exemption)."
                 }
               </p>
             </div>
@@ -830,6 +864,7 @@ const description = zh
     white-space: nowrap;
   }
 
+  .membership-meta-grid,
   .referral-stats-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -899,6 +934,7 @@ const description = zh
     .referral-share-row {
       grid-template-columns: 1fr;
     }
+    .membership-meta-grid,
     .referral-stats-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
