@@ -392,28 +392,28 @@ if (root) {
             ? activePlan.nameZh
             : activePlan.nameEn
           : zh
-            ? "永久算力加油包"
-            : "Permanent Credit Top-up"
+            ? "算力余额充值"
+            : "Credit Balance Top-up"
     }
     if (summaryEl) summaryEl.textContent = formatted
 
     if (summaryNotesEl) {
       if (buyMode === "membership") {
         summaryNotesEl.innerHTML = zh
-          ? `<li>单次买断时长，绝不自动续费，到期静默回退免费版</li>
-             <li>开通即享每月 ¥20 官网标准价算力池（闲时最高当 ¥40）+ 加油包 6.0 折</li>
-             <li>全端（macOS / Windows / iOS / Android）自动同步，零 Apple 抽成</li>`
-          : `<li>One-time purchase, never auto-renews, gracefully returns to Free</li>
-             <li>Includes ¥20/mo list-price compute pool (up to ¥40 off-peak) + 40% off top-ups</li>
-             <li>Synced across macOS / Windows / iOS / Android with zero app-store markup</li>`
+          ? `<li>按期单次购买，无自动续费，到期后自动转为免费版</li>
+             <li>包含每月 ¥20 官方标准价算力额度（空闲时段 0.5×）及 6.0 折算力费率</li>
+             <li>权益自动同步至 macOS、Windows、iOS 及 Android 全端设备</li>`
+          : `<li>One-time purchase with no auto-renewal; reverts to Free upon expiry</li>
+             <li>Includes ¥20/mo list-price compute credit (0.5× off-peak) and 40% off balance usage</li>
+             <li>Synced automatically across macOS, Windows, iOS, and Android</li>`
       } else {
         summaryNotesEl.innerHTML = zh
-          ? `<li>按实际 token 用量扣费，余额永不过期，会员到期后照常使用</li>
-             <li>先扣当月赠送算力池（按 10 折计量），用完再扣永久加油包</li>
-             <li>Miao Cloud 会员直享 6.0 折，非会员按官网 8.5 折计费</li>`
-          : `<li>Pay per token, balance never expires even after membership ends</li>
-             <li>Monthly compute pool is consumed first, followed by permanent balance</li>
-             <li>40% off for Miao Cloud members, 15% off on Free tier</li>`
+          ? `<li>按实际 token 用量实时结算，充值余额长期有效</li>
+             <li>优先抵扣当月赠送额度，超出后按当前身份费率扣费</li>
+             <li>Miao Cloud 会员享 6.0 折费率，免费版享 8.5 折费率</li>`
+          : `<li>Pay per token in real time; credited balance never expires</li>
+             <li>Monthly compute credit is consumed first, followed by balance</li>
+             <li>40% off for Miao Cloud members, 15% off on Miao Free</li>`
       }
     }
 
@@ -470,16 +470,16 @@ if (root) {
     if (tierHintEl) {
       if (membership?.isAdmin) {
         tierHintEl.textContent = zh
-          ? "当前为管理员账号，所有云服务与模型调用均不受限制。"
+          ? "当前为管理员账户，所有云服务与模型调用均不受限制。"
           : "Admin account: all cloud services and model usage are unrestricted."
       } else if (membership?.isCloudActive) {
         tierHintEl.textContent = zh
-          ? "你已享受 Miao Cloud 6.0 折加油包底价！消耗时先扣每月赠送的 ¥20 标准价算力池，用完再扣永久余额。"
-          : "Miao Cloud active: permanent top-ups are billed at 40% off list price after your ¥20/mo compute pool."
+          ? "当前已启用 Miao Cloud 6.0 折算力费率。调用时优先抵扣当月赠送额度，超出后自动扣除长期有效余额。"
+          : "Miao Cloud active: balance usage is billed at 40% off list price after your ¥20/mo compute credit."
       } else {
         tierHintEl.textContent = zh
-          ? "当前免费版加油包按官网 8.5 折计费；切换上方开通 Miao Cloud（¥19/月）立享 6.0 折并每月白得 ¥20 标准价算力池。"
-          : "Free tier top-ups are 15% off list price. Upgrade to Miao Cloud (¥19/mo) for 40% off + ¥20/mo compute pool."
+          ? "当前为免费版，算力余额按官方标准价 8.5 折计费；开通 Miao Cloud 可享 6.0 折费率及每月 ¥20 赠送额度。"
+          : "Free tier balance is billed at 15% off list price. Upgrade to Miao Cloud for 40% off and ¥20/mo compute credit."
       }
     }
     if (estimateEl) {
@@ -490,7 +490,7 @@ if (root) {
         const inputStr = formatTokens(rounded / (2 * discRatio))
         const outputStr = formatTokens(rounded / (8 * discRatio))
         estimateEl.textContent = zh
-          ? `按当前 ${activeDiscount} 折估算：约可调用 DeepSeek-V4.1-Flash 高峰 ${inputStr} 输入 或 ${outputStr} 输出 tokens（闲时翻倍）`
+          ? `按当前 ${activeDiscount} 折估算：约可调用 DeepSeek-V4.1-Flash 高峰 ${inputStr} 输入 或 ${outputStr} 输出 tokens（空闲时段翻倍）`
           : `At ${Math.round((10 - activeDiscount) * 10)}% off: ≈ ${inputStr} input or ${outputStr} output tokens on DeepSeek-V4.1-Flash peak (2× off-peak)`
       }
     }
@@ -760,30 +760,30 @@ if (root) {
           if (data.status === "paid") {
             const amt = data.amount ? `¥${data.amount}` : ""
             if (data.kind === "membership" || isSub) {
-              const pName = data.planName || (zh ? "Miao Cloud 云服务会员" : "Miao Cloud")
+              const pName = data.planName || (zh ? "Miao Cloud 云服务" : "Miao Cloud")
               showResultView({
                 state: "success",
-                title: zh ? `${pName} 开通成功` : `${pName} Activated`,
+                title: zh ? `${pName} 已生效` : `${pName} Activated`,
                 amount: data.days ? `+${data.days}${zh ? " 天" : " days"}` : amt || undefined,
                 desc: zh
-                  ? "多机高速远程、跨端云同步、当月 ¥20 标准价算力池及永久包 6.0 折已全部即时生效。"
-                  : "Multi-host relay, encrypted sync, ¥20/mo compute pool, and 40% off top-ups are now active.",
+                  ? "多机高速远程、跨端云同步、每月 ¥20 标准价算力额度及 6.0 折算力费率均已即时生效。"
+                  : "Multi-host relay, encrypted sync, ¥20/mo compute credit, and 40% off usage are now active.",
                 method: zh ? "支付宝" : "Alipay",
                 orderId,
-                statusText: zh ? "已即时生效 · 不自动续费" : "Active · No auto-renew",
+                statusText: zh ? "已即时生效 · 无自动续费" : "Active · No auto-renew",
                 autoRedirectSeconds: 3,
               })
             } else {
               showResultView({
                 state: "success",
-                title: zh ? "算力加油包充值成功" : "Top-up successful",
+                title: zh ? "余额充值成功" : "Top-up successful",
                 amount: amt ? `+${amt}` : undefined,
                 desc: zh
-                  ? "款项已实时入账到你的 miao 永久算力钱包，余额永不过期。"
-                  : "Your miao permanent wallet has been credited and never expires.",
+                  ? "款项已实时入账至您的 miao 账户余额，余额长期有效。"
+                  : "Your miao account balance has been credited and never expires.",
                 method: zh ? "支付宝" : "Alipay",
                 orderId,
-                statusText: zh ? "已实时入账 · 余额永久有效" : "Credited · Never expires",
+                statusText: zh ? "已实时入账 · 长期有效" : "Credited · Never expires",
                 autoRedirectSeconds: 3,
               })
             }

@@ -1415,58 +1415,58 @@ if (portalRoot) {
         if (mCta) {
           mCta.hidden = activeMembership.isAdmin
           mCta.textContent = activeMembership.plan === "cloud"
-            ? zh ? "续期 Miao Cloud" : "Extend Miao Cloud"
-            : zh ? "开通 Miao Cloud" : "Upgrade to Cloud"
+            ? zh ? "续费 Miao Cloud" : "Renew Miao Cloud"
+            : zh ? "升级 Miao Cloud" : "Upgrade to Cloud"
         }
         if (mSummary) {
           if (activeMembership.isAdmin) {
             mSummary.textContent = zh
-              ? "管理员特权已生效：远程主机数量、跨端云同步与模型调用均不受限制。"
-              : "Admin mode active: unlimited hosts, cloud sync, and unrestricted model usage."
+              ? "管理员账户：远程主机数量、跨端云同步及模型调用均不受限制。"
+              : "Admin account: unlimited hosts, cloud sync, and unrestricted model usage."
           } else if (activeMembership.plan === "cloud") {
             mSummary.textContent = zh
-              ? "Miao Cloud 云服务会员生效中：支持最多 5 台电脑高速远程、全端云同步、每月 ¥20 标准价算力池及 6.0 折永久加油包（不自动续费）。"
-              : "Miao Cloud active: up to 5 hosts, encrypted sync, ¥20/mo compute pool, and 40% off permanent top-ups."
+              ? "Miao Cloud 云服务生效中：支持最多 5 台远程主机连接、全端加密云同步、每月 ¥20 标准价赠送额度及 6.0 折算力计费（到期不自动续费）。"
+              : "Miao Cloud active: up to 5 remote hosts, encrypted sync, ¥20/mo compute credit, and 40% off balance usage."
           } else if (activeMembership.plan === "cloud_trial") {
             mSummary.textContent = zh
-              ? "你正在享受 14 天 Miao Cloud 完整体验与新人体验算力；到期后自动静默回退免费版，本地功能与永久余额 100% 保留。"
-              : "14-day Miao Cloud trial active. Returns gracefully to Free when trial ends."
+              ? "当前处于 14 天 Miao Cloud 试用期；试用结束后将自动切换为免费版，本地数据与充值余额均完整保留。"
+              : "14-day Miao Cloud trial active. Switches automatically to Free when trial ends, keeping all local data and balance."
           } else {
             mSummary.textContent = zh
-              ? "本地四端与自带 API Key 永久免费；开通 Miao Cloud（¥19/月 · ¥49/季 · ¥179/年）立享 5 台高速远程、全端云同步、每月 ¥20 算力池与 6.0 折加油包。"
-              : "Local apps & BYOK stay free forever. Upgrade to Miao Cloud for 5 hosts, sync, ¥20/mo pool & 40% off top-ups."
+              ? "本地客户端与自带 API Key 永久免费；升级 Miao Cloud（¥19/月 · ¥49/季 · ¥179/年）可解锁多机远程、跨端云同步、每月 ¥20 赠送额度及 6.0 折算力费率。"
+              : "Local apps & BYOK remain free forever. Upgrade to Miao Cloud for multi-host relay, encrypted sync, ¥20/mo credit & 40% off usage."
           }
         }
         if (mExpiry) {
           if (activeMembership.isAdmin) {
-            mExpiry.textContent = zh ? "永久不受限" : "Unlimited"
+            mExpiry.textContent = zh ? "无限制" : "Unlimited"
           } else if (activeMembership.expiresAtMs) {
             const d = new Date(activeMembership.expiresAtMs)
             const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
             mExpiry.textContent = activeMembership.daysRemaining !== null
-              ? zh ? `${ds}（剩 ${activeMembership.daysRemaining} 天）` : `${ds} (${activeMembership.daysRemaining}d)`
+              ? zh ? `${ds}（剩余 ${activeMembership.daysRemaining} 天）` : `${ds} (${activeMembership.daysRemaining}d)`
               : ds
           } else {
-            mExpiry.textContent = zh ? "未开通" : "Free"
+            mExpiry.textContent = zh ? "免费版" : "Free"
           }
         }
         if (mHosts) {
           mHosts.textContent = activeMembership.hostsLimit === null
-            ? zh ? "不限台数" : "Unlimited"
+            ? zh ? "无限制" : "Unlimited"
             : zh ? `最多 ${activeMembership.hostsLimit} 台` : `Up to ${activeMembership.hostsLimit}`
         }
         if (mPool) {
           if (activeMembership.isAdmin) {
-            mPool.textContent = zh ? "不限额" : "Unlimited"
+            mPool.textContent = zh ? "无限制" : "Unlimited"
           } else if (activeMembership.monthlyPoolCny > 0) {
             mPool.textContent = `¥${activeMembership.monthlyPoolRemainingCny.toFixed(2)} / ¥${activeMembership.monthlyPoolCny.toFixed(0)}`
           } else {
-            mPool.textContent = zh ? "未开通" : "None"
+            mPool.textContent = zh ? "未包含" : "Not included"
           }
         }
         if (mDiscount) {
           mDiscount.textContent = activeMembership.isAdmin
-            ? zh ? "管理员免限" : "Unlimited"
+            ? zh ? "管理员权限" : "Admin"
             : zh ? `${activeMembership.topupDiscount.toFixed(1)} 折` : `${Math.round((10 - activeMembership.topupDiscount) * 10)}% off`
         }
       } else {
@@ -1485,25 +1485,25 @@ if (portalRoot) {
         const descEl = tierStrip.querySelector<HTMLElement>("[data-tier-desc]")
         if (badgeEl) {
           const discLabel = activeMembership.isAdmin
-            ? zh ? "不受限制" : "Unlimited"
-            : zh ? `加油包 ${activeMembership.topupDiscount.toFixed(1)} 折` : `${Math.round((10 - activeMembership.topupDiscount) * 10)}% off top-ups`
+            ? zh ? "无限制" : "Unlimited"
+            : zh ? `算力 ${activeMembership.topupDiscount.toFixed(1)} 折` : `${Math.round((10 - activeMembership.topupDiscount) * 10)}% off`
           badgeEl.textContent = `${zh ? activeMembership.nameZh : activeMembership.nameEn} · ${discLabel}`
         }
         if (earlyEl) {
           earlyEl.hidden = !activeMembership.isCloudActive || activeMembership.isAdmin
           earlyEl.textContent = activeMembership.plan === "cloud_trial"
-            ? zh ? "14 天试用中" : "14-Day Trial"
+            ? zh ? "14 天试用期" : "14-Day Trial"
             : zh ? "Miao Cloud 生效中" : "Miao Cloud Active"
         }
         if (paidEl) {
           if (activeMembership.isAdmin) {
-            paidEl.textContent = zh ? "管理员不限额模式" : "Admin unlimited mode"
+            paidEl.textContent = zh ? "管理员无限制权限" : "Admin unlimited access"
           } else if (activeMembership.monthlyPoolCny > 0) {
             paidEl.textContent = zh
-              ? `当月算力池剩余 ¥${activeMembership.monthlyPoolRemainingCny.toFixed(2)} / ¥${activeMembership.monthlyPoolCny.toFixed(0)}（标准价）`
-              : `Pool left ¥${activeMembership.monthlyPoolRemainingCny.toFixed(2)} / ¥${activeMembership.monthlyPoolCny.toFixed(0)}`
+              ? `本月赠送额度剩余 ¥${activeMembership.monthlyPoolRemainingCny.toFixed(2)} / ¥${activeMembership.monthlyPoolCny.toFixed(0)}（标准价）`
+              : `Monthly credit left ¥${activeMembership.monthlyPoolRemainingCny.toFixed(2)} / ¥${activeMembership.monthlyPoolCny.toFixed(0)}`
           } else {
-            paidEl.textContent = zh ? "当前按 8.5 折计费" : "Billed at 15% off"
+            paidEl.textContent = zh ? "当前按标准价 8.5 折计费" : "Billed at 15% off"
           }
         }
         if (fillEl) {
@@ -1517,16 +1517,16 @@ if (portalRoot) {
         if (descEl) {
           if (activeMembership.isAdmin) {
             descEl.textContent = zh
-              ? "管理员账号：不限远程主机、不限算力额度、支持全部内置模型。"
+              ? "管理员账户：远程主机数量、算力调用额度及内置模型权限均不受限制。"
               : "Admin account: unlimited hosts, unrestricted quota, and all models enabled."
           } else if (activeMembership.isCloudActive) {
             descEl.textContent = zh
-              ? "消耗时先扣每月赠送算力池（官方客户端闲时 0.5× 最高当 ¥40），用完后永久加油包自动按 6.0 折继续计费。"
-              : "Monthly pool is consumed first (0.5× off-peak in official apps), then permanent credits continue at 40% off."
+              ? "调用时优先抵扣每月赠送额度（官方客户端空闲时段按 0.5× 计费），超出后自动按 6.0 折扣除长期有效余额。"
+              : "Monthly credit is consumed first (0.5× off-peak in official apps), then balance continues at 40% off."
           } else {
             descEl.textContent = zh
-              ? "免费版永久加油包按官网 8.5 折计费；开通 Miao Cloud（¥19/月 · ¥49/季 · ¥179/年）立享 6.0 折并每月白得 ¥20 算力池。"
-              : "Free top-ups are 15% off. Upgrade to Miao Cloud (¥19/mo) for 40% off + ¥20/mo compute pool."
+              ? "当前为免费版，算力余额按官方标准价 8.5 折计费；升级 Miao Cloud（¥19/月起）可享 6.0 折费率及每月 ¥20 赠送额度。"
+              : "Free balance usage is 15% off. Upgrade to Miao Cloud (from ¥19/mo) for 40% off and ¥20/mo compute credit."
           }
         }
       } else {
